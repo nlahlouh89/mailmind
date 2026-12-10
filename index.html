@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MailMind AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+  :root { --ink:#1d2233; --muted:#5a6173; --paper:#faf7f2; --card:#ffffff; --line:#ddd8cf; --red:#c8371f; --blue:#2647a0; --ok:#1c6b3c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; line-height: 1.15; margin: 0; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  .stripe { height: 10px; background: repeating-linear-gradient(135deg, var(--red) 0 18px, var(--paper) 18px 36px, var(--blue) 36px 54px, var(--paper) 54px 72px); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; padding-bottom: 18px; }
+  .logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--red); }
+  .pilot { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--blue); border: 1.5px solid var(--blue); border-radius: 999px; padding: 4px 10px; }
+  .hero { padding: 36px 0 28px; }
+  .hero h1 { font-size: clamp(36px, 7vw, 60px); max-width: 720px; }
+  .hero p { font-size: 19px; color: var(--muted); max-width: 620px; margin: 16px 0 24px; }
+  .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 8px 0 8px; padding: 0; list-style: none; }
+  .how li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .how b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 17px; margin-bottom: 4px; }
+  .how span { color: var(--muted); font-size: 15px; }
+  .num { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 10px; border: 0; background: var(--red); color: #fff; font: 700 16px Inter, sans-serif; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: #a92d18; }
+  .btn[disabled] { background: #b9b3a8; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  section.step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin: 22px 0; }
+  .step h2 { font-size: 24px; margin-bottom: 4px; }
+  .step .lead { color: var(--muted); margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+  label small { font-weight: 400; color: var(--muted); }
+  .full { grid-column: 1 / -1; }
+  input[type=text], input[type=email], input[type=tel], input[type=url], input[type=password], select, textarea { font: 400 16px Inter, sans-serif; color: var(--ink); padding: 11px 12px; border: 1px solid #b9b3a8; border-radius: 8px; background: #fff; width: 100%; }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid rgba(38,71,160,.3); border-color: var(--blue); }
+  .drop { border: 2px dashed #b9b3a8; border-radius: 12px; padding: 18px; display: grid; gap: 8px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .thumbs img { width: 84px; height: 84px; object-fit: contain; background: #f1ede6; border: 1px solid var(--line); border-radius: 8px; }
+  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .choice { position: relative; border: 2px solid var(--line); border-radius: 12px; padding: 16px; cursor: pointer; display: block; font-weight: 400; }
+  .choice input { position: absolute; opacity: 0; }
+  .choice b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 17px; }
+  .choice span { color: var(--muted); font-size: 14px; }
+  .choice:has(input:checked) { border-color: var(--red); background: #fdf1ee; }
+  .choice:has(input:focus-visible) { outline: 3px solid rgba(38,71,160,.3); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+  .note { border-radius: 10px; padding: 14px 16px; font-size: 15px; margin: 14px 0 0; }
+  .note.warn { background: #fff4d6; color: #5c4400; }
+  .note.err { background: #fde8e4; color: #8a1f0f; }
+  .note.ok { background: #e6f4ea; color: var(--ok); }
+  #results { margin: 22px 0 60px; }
+  .piece { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 16px 0; }
+  .piece-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .piece h3 { font-size: 18px; }
+  .frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #eee; }
+  .frame iframe { display: block; border: 0; background: #fff; }
+  .small { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  footer { color: var(--muted); font-size: 13px; padding: 24px 0 40px; }
+  @media (max-width: 700px) { .how, .grid, .choices { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header><div class="wrap">
+  <a class="logo" href="./">Mail<span>Mind</span> AI</a>
+  <span class="pilot">PILOT</span>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Direct mail for your small business, built in minutes.</h1>
+    <p>Welcome! Tell us about your business, add your logo and photos, and MailMind designs a ready-to-print mail campaign with matching emails and a web page.</p>
+    <ol class="how">
+      <li><div class="num">1</div><b>Add your assets</b><span>Your logo and a few photos.</span></li>
+      <li><div class="num">2</div><b>Answer a few questions</b><span>Your customers, your offer, your style.</span></li>
+      <li><div class="num">3</div><b>Pick a campaign</b><span>MailMind builds it for you to review.</span></li>
+    </ol>
+    <p style="margin:22px 0 0"><a class="btn" href="#start">Get started</a></p>
+  </section>
+
+  <form id="f" novalidate>
+  <section class="step" id="start">
+    <h2>1. Your business</h2>
+    <p class="lead">The basics that go on every piece.</p>
+    <div class="grid">
+      <label>Business name<input type="text" name="business" required autocomplete="organization"></label>
+      <label>Type of business<input type="text" name="type" placeholder="Laundromat, salon, dental lab"></label>
+      <label>Address<input type="text" name="address" autocomplete="street-address"></label>
+      <label>Phone<input type="tel" name="phone" autocomplete="tel"></label>
+      <label>Website<input type="url" name="website" placeholder="https://"></label>
+      <label>Your email<input type="email" name="email" autocomplete="email"></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>2. Your assets</h2>
+    <p class="lead">Add a logo and up to 3 photos. They stay in your browser and are placed into your designs.</p>
+    <div class="grid">
+      <div class="drop"><label>Logo <small>PNG or JPG</small><input type="file" id="logo" accept="image/png,image/jpeg"></label><div class="thumbs" id="logo-thumbs"></div></div>
+      <div class="drop"><label>Photos <small>up to 3: products, your shop, your team</small><input type="file" id="photos" accept="image/png,image/jpeg" multiple></label><div class="thumbs" id="photo-thumbs"></div></div>
+      <label class="full">Brand colors <small>optional, for example navy and gold</small><input type="text" name="colors"></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>3. Your campaign details</h2>
+    <p class="lead">Short answers are fine. Skip anything you don't know yet.</p>
+    <div class="grid">
+      <label class="full">Who are your best customers? <small>age, neighborhood, what they come in for</small><textarea name="audience"></textarea></label>
+      <label>Area to mail <small>ZIP codes or miles from you</small><input type="text" name="area"></label>
+      <label>What makes someone a repeat customer?<input type="text" name="repeat"></label>
+      <label class="full">What product or service do you want to promote?<textarea name="product" required></textarea></label>
+      <label>Your offer <small>for example 20% off a first visit</small><input type="text" name="offer" required></label>
+      <label>How long is the offer good for?<input type="text" name="expires" placeholder="30 days"></label>
+      <label>What should people do? <small>call, visit, scan, book online</small><input type="text" name="cta"></label>
+      <label>How will you track it?
+        <select name="tracking"><option>QR code and promo code</option><option>Promo code only</option><option>Mention this card</option></select></label>
+      <label>Tone
+        <select name="tone"><option>Friendly and neighborly</option><option>Premium and polished</option><option>Bold and energetic</option><option>Clean and professional</option></select></label>
+      <label>Top 3 reasons to choose you<input type="text" name="reasons"></label>
+      <label>What does success look like?
+        <select name="goal"><option>More new customers</option><option>More repeat visits</option><option>Bigger orders</option></select></label>
+      <label>How many households or businesses?<input type="text" name="quantity" placeholder="250"></label>
+      <label>Budget<input type="text" name="budget"></label>
+      <label>When do you want it to mail?<input type="text" name="timing"></label>
+      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo and photos I added, and I agree that my answers and logo are sent to Claude, an AI service, to create my campaign.</span></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>4. Pick your campaign</h2>
+    <p class="lead">You can come back and try another one.</p>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="campaign" value="single"><b>One postcard</b><span>Front and back, 6 x 9 in.</span></label>
+      <label class="choice"><input type="radio" name="campaign" value="series" checked><b>3-postcard series</b><span>Three mailings that build on each other.</span></label>
+      <label class="choice"><input type="radio" name="campaign" value="full"><b>Full campaign</b><span>3 postcards, 3 emails, a web page, a thank-you page and a thank-you email.</span></label>
+    </div>
+    <div class="grid" style="margin-top:18px">
+      <label>Invite code <small>from your MailMind contact</small><input type="password" name="code" autocomplete="off"></label>
+      <div style="display:flex;align-items:flex-end"><button class="btn" type="submit" id="go" style="width:100%">Generate my campaign</button></div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+  </form>
+
+  <section id="results" aria-label="Your campaign"></section>
+</main>
+
+<footer><div class="wrap">MailMind AI pilot. Designs are drafts made with AI. Review everything before it prints or sends.</div></footer>
+
+<script>
+  // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
+  var API_URL = "";
+
+  var NL = String.fromCharCode(10);
+  var CAMPAIGNS = {
+    single: ["pc1f", "pc1b"],
+    series: ["pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b"],
+    full: ["pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"]
+  };
+  var LABELS = { pc1f: "Postcard 1 front", pc1b: "Postcard 1 back", pc2f: "Postcard 2 front", pc2b: "Postcard 2 back", pc3f: "Postcard 3 front", pc3b: "Postcard 3 back", em1: "Email 1", em2: "Email 2", em3: "Email 3", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
+  var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing"];
+  var form = document.getElementById("f");
+  var statusBox = document.getElementById("status");
+  var results = document.getElementById("results");
+  var assets = { logo: "", photos: [] };
+  var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+  // Remember answers on this device so a refresh doesn't lose them.
+  try {
+    var saved = JSON.parse(localStorage.getItem("mailmind-brief") || "{}");
+    FIELDS.forEach(function (k) { if (saved[k] && form.elements[k]) form.elements[k].value = saved[k]; });
+  } catch (e) {}
+  form.addEventListener("input", function () {
+    try { localStorage.setItem("mailmind-brief", JSON.stringify(brief())); } catch (e) {}
+  });
+
+  function brief() {
+    var b = {};
+    FIELDS.forEach(function (k) { b[k] = (form.elements[k].value || "").trim(); });
+    return b;
+  }
+  function note(kind, text) {
+    statusBox.innerHTML = "";
+    if (!text) return;
+    var d = document.createElement("div");
+    d.className = "note " + kind;
+    d.textContent = text;
+    statusBox.appendChild(d);
+  }
+
+  // Shrinks an image in the browser so uploads stay small.
+  function shrink(file, max, type) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onerror = reject;
+      r.onload = function () {
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          var s = Math.min(1, max / Math.max(img.width, img.height));
+          var c = document.createElement("canvas");
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL(type, 0.85));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  function thumbs(id, list) {
+    var box = document.getElementById(id);
+    box.innerHTML = "";
+    list.forEach(function (src) { var i = document.createElement("img"); i.src = src; i.alt = "Uploaded image"; box.appendChild(i); });
+  }
+  document.getElementById("logo").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    shrink(f, 600, "image/png").then(function (d) { assets.logo = d; thumbs("logo-thumbs", [d]); });
+  });
+  document.getElementById("photos").addEventListener("change", function (e) {
+    var files = Array.prototype.slice.call(e.target.files, 0, 3);
+    Promise.all(files.map(function (f) { return shrink(f, 1400, "image/jpeg"); })).then(function (list) { assets.photos = list; thumbs("photo-thumbs", list); });
+  });
+
+  function call(payload) {
+    return fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ("The generator answered with error " + r.status));
+        return j.text || "";
+      }); });
+  }
+  function cleanHtml(t) {
+    var fence = String.fromCharCode(96, 96, 96);
+    t = t.trim();
+    if (t.indexOf(fence) === 0) { t = t.slice(t.indexOf(NL) + 1); var end = t.lastIndexOf(fence); if (end > -1) t = t.slice(0, end); }
+    t = t.split("{{LOGO}}").join(assets.logo || BLANK);
+    for (var i = 1; i <= 3; i++) t = t.split("{{PHOTO_" + i + "}}").join(assets.photos[i - 1] || assets.photos[0] || BLANK);
+    return t;
+  }
+  function download(name, text, type) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function show(id, html, businessName) {
+    var isCard = id.indexOf("pc") === 0;
+    var box = document.createElement("div"); box.className = "piece";
+    var head = document.createElement("div"); head.className = "piece-head";
+    var h = document.createElement("h3"); h.textContent = LABELS[id];
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost small"; b.textContent = "Download";
+    b.addEventListener("click", function () { download(businessName + " - " + LABELS[id] + ".html", html, "text/html"); });
+    head.appendChild(h); head.appendChild(b);
+    var fr = document.createElement("div"); fr.className = "frame";
+    var i = document.createElement("iframe");
+    i.setAttribute("sandbox", ""); i.title = LABELS[id];
+    i.width = isCard ? 864 : "100%"; i.height = isCard ? 576 : 640;
+    if (!isCard) i.style.width = "100%";
+    i.srcdoc = html;
+    fr.appendChild(i); box.appendChild(head); box.appendChild(fr); results.appendChild(box);
+  }
+  function briefText(b, campaign) {
+    var lines = ["MailMind campaign brief", "Campaign: " + campaign, ""];
+    FIELDS.forEach(function (k) { lines.push(k + ": " + b[k]); });
+    lines.push("logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length);
+    return lines.join(NL);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    var b = brief();
+    var campaign = form.elements.campaign.value;
+    var code = form.elements.code.value;
+    var name = b.business.split("/").join(" ") || "MailMind";
+    results.innerHTML = "";
+    if (!API_URL) {
+      note("warn", "Your answers are saved, but the campaign generator isn't connected yet. Your brief was downloaded so the MailMind team can build your campaign.");
+      download(name + " - MailMind brief.txt", briefText(b, campaign), "text/plain");
+      return;
+    }
+    var go = document.getElementById("go");
+    go.disabled = true;
+    var ids = CAMPAIGNS[campaign];
+    var base = { code: code, brief: b, campaign: campaign, hasLogo: !!assets.logo, photoCount: assets.photos.length };
+    note("ok", "Planning your campaign...");
+    call(Object.assign({ step: "plan", logo: assets.logo }, base)).then(function (plan) {
+      var chain = Promise.resolve();
+      ids.forEach(function (id, n) {
+        chain = chain.then(function () {
+          note("ok", "Designing " + LABELS[id] + " (" + (n + 1) + " of " + ids.length + "). Each piece can take a minute.");
+          return call(Object.assign({ step: "piece", piece: id, plan: plan }, base)).then(function (t) { show(id, cleanHtml(t), name); });
+        });
+      });
+      return chain;
+    }).then(function () {
+      note("ok", "Your campaign is ready below. Review every piece before it prints or sends.");
+    }).catch(function (err) {
+      note("err", "Something went wrong: " + err.message + " Pieces already made are still below.");
+    }).then(function () { go.disabled = false; });
+  });
+</script>
+</body>
+</html>
