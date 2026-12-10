@@ -102,3 +102,20 @@ form.tool label.tick input { width: 20px; height: 20px; flex: none; }
   .bars.wide li { grid-template-columns: minmax(0, 1fr) 124px; row-gap: 4px; }
   .bars.wide li > :first-child { grid-column: 1 / -1; }
 }
+/* Print proofs and schedules on the account page. */
+.tag.live { background: #e6f4ea; color: var(--ok); }
+.proof { border-radius: 10px; padding: 14px 16px; margin: 12px 0 0; background: #fffbe0; border: 1px solid var(--yellow); }
+.proof.approved { background: #e6f4ea; border-color: #b7dcc3; } .proof.cancelled, .proof.changes { background: var(--soft); border-color: var(--line); }
+.proof p { margin: 0 0 6px; } .proof p.lead { font-weight: 700; color: var(--navy); }
+.proof .row { margin-top: 10px; }
+.viewer { margin: 12px 0 0; display: grid; gap: 10px; justify-items: start; }
+.viewer img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.viewer iframe { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.changes { margin: 12px 0 0; display: grid; gap: 6px; }
+.changes label.tick { display: flex; gap: 10px; align-items: center; min-height: 36px; }
+.changes label.tick input { width: 20px; height: 20px; flex: none; }
+.changes textarea { width: 100%; min-height: 80px; padding: 8px 12px; border: 1px solid #a9a8c0; border-radius: 8px; font: 400 16px Inter, Arial, sans-serif; }
+details.mini { margin: 10px 0 0; } details.mini > summary { padding: 10px 0; font-size: 15px; }
+details.mini ul { font-size: 14px; color: var(--muted); }
+.camp.focus { outline: 3px solid var(--yellow); outline-offset: 2px; }
+form.tool input[type=date], form.tool input[type=file] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #a9a8c0; border-radius: 8px; font: 400 16px Inter, Arial, sans-serif; background: #fff; }
