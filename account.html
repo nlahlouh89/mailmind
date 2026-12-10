@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="pages.css?v=2">
+<link rel="stylesheet" href="pages.css?v=3">
 </head>
 <body>
 <header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">My account</span></div></header>
@@ -95,6 +95,7 @@
         <li><b>Active</b> means the offer is still running. A campaign moves to Previous when its offer end date passes, or when you press "Mark as finished".</li>
         <li><b>Tracking page</b> shows who scanned a QR code or clicked an email link. It is there when a CSV mailing list was uploaded with the campaign.</li>
         <li>The numbers at the top add up every counted campaign that has a tracking page. Use "Active campaigns" or "All campaigns" to choose which ones count.</li>
+        <li><b>Print proofs:</b> after you deploy a campaign, the team emails you when its print proof is ready. Nothing prints until you approve it, and answering by the date shown keeps your in-home date.</li>
         <li><b>Responded</b> means a person used their personal link at least once. <b>Visits</b> counts every time a link was used.</li>
         <li>Email security tools sometimes open links by themselves, which can add a few extra email visits.</li>
         <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
@@ -105,7 +106,7 @@
 <script src="account.js"></script>
 <script>
 (function () {
-  var TYPES = { single: "One postcard", series: "3-postcard series", full: "Full campaign", email: "Email campaign" };
+  var TYPES = { single: "One mailing", series: "3-mailing series", full: "Full campaign", email: "Email campaign" };
   var views = ["v-wait", "v-signin", "v-finish", "v-home"];
   function $(id) { return document.getElementById(id); }
   function view(id) { views.forEach(function (v) { $(v).hidden = v !== id; }); }
@@ -116,11 +117,14 @@
   var OFFLINE = "The MailMind service could not be reached. Please check your connection and try again.";
 
   // Signing in.
-  var token = "";
+  var token = "", focus = "", shown = false;
   // Takes the one-time code out of the address bar as soon as the page has it.
   function takeToken() {
+    if (location.hash.indexOf("#c=") === 0) { focus = location.hash.slice(3); shown = false; history.replaceState(null, "", location.pathname + location.search); return false; }
     if (location.hash.indexOf("#t=") !== 0) return false;
-    token = location.hash.slice(3);
+    var parts = location.hash.slice(1).split("&");
+    token = "";
+    parts.forEach(function (part) { if (part.indexOf("t=") === 0) token = part.slice(2); if (part.indexOf("c=") === 0) { focus = part.slice(2); shown = false; } });
     history.replaceState(null, "", location.pathname + location.search);
     return true;
   }
@@ -167,16 +171,17 @@
   function fetchStats(c) {
     return fetch(MMAuth.cfg.api + "/stats/" + c.k + "?k=" + c.r, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j) { stats[c.k] = null; return; }
-      var who = {}, touch = {}, events = [];
+      var who = {}, touch = {}, events = [], callers = {};
       (j.events || []).forEach(function (e) {
         if (j.rows[e[0]] === undefined) return;
+        if (e[1] === "call") { callers[e[0]] = 1; return; }
         events.push(e);
         who[e[0]] = 1;
         (touch[e[1]] || (touch[e[1]] = {}))[e[0]] = 1;
       });
       var byTouch = {};
       Object.keys(touch).forEach(function (t) { byTouch[t] = Object.keys(touch[t]).length; });
-      stats[c.k] = { got: Object.keys(who).length, total: j.total || 0, visits: events.length, times: events.map(function (e) { return e[2]; }), touch: byTouch, more: !!j.more };
+      stats[c.k] = { calls: Object.keys(callers).length, got: Object.keys(who).length, total: j.total || 0, visits: events.length, times: events.map(function (e) { return e[2]; }), touch: byTouch, more: !!j.more };
     }).catch(function () { stats[c.k] = null; });
   }
   // Reads every tracked campaign's numbers, a few at a time.
@@ -195,7 +200,7 @@
     var line = el("p", "camp-line quiet", "No tracking page: no CSV mailing list was uploaded with this campaign.");
     if (c.k) {
       var s = stats[c.k];
-      if (s) { line.className = "camp-line"; line.textContent = (s.more ? "At least " : "") + s.got + " of " + s.total + (s.total === 1 ? " person has" : " people have") + " responded (" + pct(s.got, s.total) + "%)."; }
+      if (s) { line.className = "camp-line"; line.textContent = (s.more ? "At least " : "") + s.got + " of " + s.total + (s.total === 1 ? " person has" : " people have") + " responded (" + pct(s.got, s.total) + "%)." + (s.calls ? " " + count(s.calls, "person", "people") + " tapped to call." : ""); }
       else line.textContent = s === null || !loading ? "Open the tracking page to see responses." : "Checking responses...";
     }
     box.appendChild(line);
@@ -205,7 +210,22 @@
     else if (c.e) facts.appendChild(el("li", "", "Offer: " + c.e));
     if (c.p) facts.appendChild(el("li", "", count(c.p, "piece", "pieces")));
     if (c.l) facts.appendChild(el("li", "", count(c.l, "person", "people") + " on the list"));
+    if (c.s) facts.appendChild(el("li", "", (c.t === "email" ? "First send date " : "First in-home date ") + day(new Date(c.s + "T12:00:00").getTime())));
+    if (c.dp) top.appendChild(el("span", "tag live", "Deployed " + shortDay(c.dp)));
+    box.id = "camp-" + c.id;
     box.appendChild(facts);
+    if (c.ps) box.appendChild(proofBox(c));
+    if (c.m) {
+      var mapBox = document.createElement("details"), inner = el("div", ""), steps = el("ul", "");
+      mapBox.className = "mini";
+      mapBox.appendChild(el("summary", "", "Campaign map and schedule"));
+      c.m.split(",").forEach(function (pair) {
+        var bits = pair.split(":"), n = Number(bits[1]) || 0, name = (bits[0].indexOf("em") === 0 ? "Email " : "Mailing ") + bits[0].charAt(2), when = "Day " + n;
+        if (c.s) { var d = new Date(c.s + "T12:00:00"); d.setDate(d.getDate() + n); when = day(d.getTime()); }
+        steps.appendChild(el("li", "", when + ": " + name + (bits[0].indexOf("em") === 0 ? " goes out by email" : " lands in mailboxes")));
+      });
+      inner.appendChild(steps); mapBox.appendChild(inner); box.appendChild(mapBox);
+    }
     var row = el("div", "row");
     if (c.k) {
       var open = el("a", "btn small", "Open tracking page");
@@ -228,6 +248,72 @@
     return box;
   }
 
+  // Print proofs: view the proof, then approve it, ask for changes, or cancel.
+  var REASONS = ["Fix a typo or wording", "Change a photo or the logo", "Change colors or layout", "Change the offer or dates", "Change the mailing list or quantity", "Something else"];
+  function proofBox(c) {
+    var wrap = el("div", "proof " + c.ps), now = Date.now();
+    function decide(body, button) {
+      button.disabled = true;
+      MMAuth.post("?my=decide", Object.assign({ id: c.id }, body)).then(function (res) {
+        if (res.status === 401) { view("v-signin"); return; }
+        if (!res.ok) { button.disabled = false; say("s-home", "err", res.body.error || "That was not saved. Please try again."); return; }
+        c.ps = res.body.state; c.pd = Date.now();
+        if (c.ps === "changes") c.pq = (body.reasons || []).concat(body.note ? [body.note] : []).join("; ").slice(0, 140);
+        if (c.ps === "cancelled") c.d = 1;
+        say("s-home", "ok", c.ps === "approved" ? "Approved. Your campaign is going to print." : (c.ps === "changes" ? "Sent. The MailMind team will make the changes and send a new proof." : "This campaign is cancelled. Nothing will print."));
+        draw();
+      }).catch(function () { button.disabled = false; say("s-home", "err", OFFLINE); });
+    }
+    if (c.ps === "approved") { wrap.appendChild(el("p", "", "You approved the print proof" + (c.pd ? " on " + day(c.pd) : "") + ". It is going to print.")); return wrap; }
+    if (c.ps === "changes") { wrap.appendChild(el("p", "", "You asked for changes" + (c.pq ? ": " + c.pq : "") + ". The MailMind team will send a new proof.")); return wrap; }
+    if (c.ps === "cancelled") { wrap.appendChild(el("p", "", "You cancelled this campaign" + (c.pd ? " on " + day(c.pd) : "") + ". Nothing will print.")); return wrap; }
+    wrap.appendChild(el("p", "lead", "Your print proof is ready to approve."));
+    var due = c.pb ? new Date(c.pb + "T23:59:00").getTime() : 0;
+    wrap.appendChild(el("p", "", due ? (due >= now ? "Please answer by " + day(due) + ". Approving on time keeps your in-home date on schedule. A later answer can move your mail dates." : "The answer-by date was " + day(due) + ". Your mail dates may move, so please answer as soon as you can.") : "Approving promptly keeps your in-home date on schedule. A late answer can move your mail dates."));
+    var row = el("div", "row"), see = el("button", "btn small", "View print proof"), yes = el("button", "btn small", "Approve for print"), no = el("button", "btn ghost small", "Ask for changes or cancel"), viewer = el("div", "viewer");
+    [see, yes, no].forEach(function (b) { b.type = "button"; row.appendChild(b); });
+    viewer.hidden = true;
+    see.addEventListener("click", function () {
+      see.disabled = true; see.textContent = "Loading the proof...";
+      fetch(MMAuth.cfg.api + "?my=proof", { method: "POST", headers: MMAuth.headers("application/json"), body: JSON.stringify({ id: c.id }) }).then(function (r) {
+        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "The proof could not be loaded."); });
+        return r.blob();
+      }).then(function (blob) {
+        var url = URL.createObjectURL(blob), open = el("a", "btn ghost small", "Open the proof in a new tab");
+        viewer.innerHTML = "";
+        if (blob.type.indexOf("image/") === 0) { var img = document.createElement("img"); img.src = url; img.alt = "Print proof for " + (c.n || "your campaign"); viewer.appendChild(img); }
+        else { var pdf = document.createElement("iframe"); pdf.src = url; pdf.title = "Print proof"; viewer.appendChild(pdf); }
+        open.href = url; open.target = "_blank"; open.rel = "noopener";
+        viewer.appendChild(open); viewer.hidden = false;
+        see.textContent = "View print proof"; see.disabled = false;
+      }).catch(function (err) { see.textContent = "View print proof"; see.disabled = false; say("s-home", "err", err.message || OFFLINE); });
+    });
+    yes.addEventListener("click", function () {
+      if (yes.textContent === "Approve for print") { yes.textContent = "Press again to approve"; setTimeout(function () { if (!yes.disabled) yes.textContent = "Approve for print"; }, 6000); return; }
+      decide({ decision: "approve" }, yes);
+    });
+    var form2 = el("div", "changes"), note = document.createElement("textarea"), send = el("button", "btn small", "Send change request"), stop = el("button", "btn ghost small", "Cancel this campaign");
+    form2.hidden = true;
+    form2.appendChild(el("p", "lead", "What needs to change?"));
+    REASONS.forEach(function (r) { var lab = el("label", "tick"), box2 = document.createElement("input"); box2.type = "checkbox"; box2.value = r; lab.appendChild(box2); lab.appendChild(el("span", "", r)); form2.appendChild(lab); });
+    note.placeholder = "Tell us exactly what to change"; note.setAttribute("aria-label", "What to change");
+    form2.appendChild(note);
+    var row2 = el("div", "row"); send.type = "button"; stop.type = "button"; row2.appendChild(send); row2.appendChild(stop); form2.appendChild(row2);
+    form2.appendChild(el("p", "small", "Changes can move your in-home date. Cancelling stops the campaign: nothing will print."));
+    no.addEventListener("click", function () { form2.hidden = !form2.hidden; });
+    send.addEventListener("click", function () {
+      var picked = Array.prototype.filter.call(form2.querySelectorAll("input"), function (x) { return x.checked; }).map(function (x) { return x.value; });
+      if (!picked.length && !note.value.trim()) { say("s-home", "err", "Tick what needs to change, or describe it."); return; }
+      decide({ decision: "changes", reasons: picked, note: note.value.trim() }, send);
+    });
+    stop.addEventListener("click", function () {
+      if (stop.textContent === "Cancel this campaign") { stop.textContent = "Press again to cancel it"; setTimeout(function () { if (!stop.disabled) stop.textContent = "Cancel this campaign"; }, 6000); return; }
+      decide({ decision: "cancel" }, stop);
+    });
+    wrap.appendChild(row); wrap.appendChild(viewer); wrap.appendChild(form2);
+    return wrap;
+  }
+
   // The dashboard: every counted campaign that has a tracking page, added up.
   function bar(list, label, share, value, href, title) {
     var li = document.createElement("li"), name = href ? el("a", "", label) : el("span", "", label);
@@ -248,9 +334,10 @@
     $("scope-all").className = "btn small" + (scope === "all" ? "" : " ghost"); $("scope-all").setAttribute("aria-pressed", String(scope === "all"));
     if (!all.length) { $("h-line").textContent = "You have no campaigns yet. Start your first one below."; return; }
     var tracked = counted.filter(function (c) { return c.k; }), ready = tracked.filter(function (c) { return stats[c.k]; });
-    var total = 0, got = 0, visits = 0, times = [], touch = {}, capped = false;
+    var total = 0, got = 0, visits = 0, times = [], touch = {}, capped = false, calls = 0;
     ready.forEach(function (c) {
       var s = stats[c.k];
+      calls += s.calls;
       total += s.total; got += s.got; visits += s.visits; capped = capped || s.more;
       times = times.concat(s.times);
       Object.keys(s.touch).forEach(function (t) { touch[t] = (touch[t] || 0) + s.touch[t]; });
@@ -268,6 +355,7 @@
     if (untracked) notes.push(count(untracked, "campaign has", "campaigns have") + " no tracking page, so " + (untracked === 1 ? "it is" : "they are") + " not counted here.");
     if (failed) notes.push(count(failed, "campaign's", "campaigns'") + " numbers could not be loaded.");
     if (capped) notes.push("Very busy campaigns count their first 10,000 visits.");
+    if (calls) notes.unshift(count(calls, "person", "people") + " tapped the phone number on a landing page.");
     $("k-note").textContent = notes.join(" "); $("k-note").hidden = !notes.length;
 
     // Response rate by campaign, best first.
@@ -322,6 +410,11 @@
     $("n-active").textContent = active.length;
     $("n-prev").textContent = past.length;
     if (!active.length && past.length) $("d-prev").open = true;
+    // A link from a print proof email opens on that campaign.
+    if (focus) {
+      var spot = document.getElementById("camp-" + focus);
+      if (spot) { if (spot.parentNode === p) $("d-prev").open = true; spot.className += " focus"; if (!shown) { shown = true; spot.scrollIntoView(); } }
+    }
   }
   $("scope-active").addEventListener("click", function () { scope = "active"; if (data) draw(); });
   $("scope-all").addEventListener("click", function () { scope = "all"; if (data) draw(); });
@@ -348,7 +441,7 @@
     if (MMAuth.waiting()) { view("v-wait"); finish(); } else view("v-finish");
     return true;
   }
-  window.addEventListener("hashchange", arrive);
+  window.addEventListener("hashchange", function () { if (!arrive() && focus) load(); });
   if (!arrive()) load();
 })();
 </script>
