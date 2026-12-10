@@ -141,7 +141,8 @@
   /* ---- Hero accents ---- */
   header.nav { border-bottom: 3px solid var(--yellow); }
   .hero2 { position: relative; overflow: hidden; }
-  .hero2 .wrap { position: relative; z-index: 1; }
+  .hero2 .wrap { position: relative; z-index: 1; max-width: 1100px; }
+  .hero2 img { display: block; margin: 0 auto; }
   .hero2::before { content: ""; position: absolute; width: 560px; height: 560px; border-radius: 50%; background: #fff6b8; top: -230px; right: -170px; }
   .hero2::after { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; border: 3px solid var(--yellow); bottom: -170px; left: -100px; }
   .bubbles i { position: absolute; border-radius: 50%; border: 3px solid var(--yellow); animation: rise 7s ease-in-out infinite alternate; }
@@ -154,7 +155,7 @@
   .bubbles i:nth-child(7) { width: 44px; height: 44px; right: 6%; top: 54%; animation-delay: -2.5s; }
   @keyframes rise { from { transform: translateY(10px); } to { transform: translateY(-14px); } }
   @media (prefers-reduced-motion: reduce) { .bubbles i { animation: none; } }
-  .pill { display: inline-block; background: var(--yellow); color: var(--navy); font-weight: 700; font-size: 12px; letter-spacing: .1em; padding: 7px 16px; border-radius: 999px; margin: 30px 0 0; }
+  .pill { display: table; background: var(--yellow); color: var(--navy); font-weight: 700; font-size: 12px; letter-spacing: .1em; padding: 7px 16px; border-radius: 999px; margin: 30px auto 0; }
   .hero2 h1 { margin-top: 20px; }
   .hero2 h1 mark { background: linear-gradient(transparent 60%, var(--yellow) 60%, var(--yellow) 92%, transparent 92%); color: inherit; padding: 0 .06em; }
   .hero2 .btn:not(.ghost) { background: var(--yellow); color: var(--navy); }
