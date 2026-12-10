@@ -23,7 +23,10 @@ var BACK = CARD + " This is the BACK, the address side: the left half carries th
 var EMAIL = "Return one complete HTML email: a 600px wide table layout with inline styles only, no scripts, web-safe fonts, a header with the business name, one clear button, the promo code and expiration date as magenta merge fields, and a footer with the business address and an «Unsubscribe Link».";
 var PAGE = "Return one complete, responsive HTML web page with inline CSS in one style tag and no scripts.";
 
+var TARGET = PAGE + " This page is the targeting plan for the mailing list, written for the business owner. A campaign named single has 1 mailing; series and full have 3 mailings. Use these sections in this order. Who to reach: the audience in two sentences and 3 to 5 traits, from the brief. Where to mail: the area from the brief; list ZIP codes only when the brief names them or names a city or a distance, and label every ZIP code you add yourself as to verify. How many pieces: pieces per mailing, the number of mailings and the total, from the quantity and budget in the brief, with the arithmetic shown. List source: for households recommend USPS Every Door Direct Mail routes or a purchased consumer list; for businesses recommend a purchased business list by business type; give the exact filters to ask a list provider for. What each record needs: Full Name, Business or Household, Address Line 1, Address Line 2, City, ST ZIP, plus the Unique Promo Code and Personalized QR Code that MailMind adds. Questions to confirm: anything the brief leaves open. Never invent how many households or businesses are in an area: where a count is not in the brief, write to be confirmed with the list provider. Do not use images on this page.";
+
 var PIECES = {
+  tp: TARGET,
   pc1f: FRONT + " Postcard 1 introduces the offer.",
   pc1b: BACK + " Postcard 1.",
   pc2f: FRONT + " Postcard 2 is the reminder. Lead with the strongest reasons to choose this business, then restate the offer.",
