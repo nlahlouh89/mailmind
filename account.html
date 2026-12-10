@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>My campaigns | MailMind AI</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">My account</span></div></header>
+<main class="wrap">
+  <p class="eyebrow">MAILMIND ACCOUNT</p>
+
+  <section id="v-wait"><h1>One moment...</h1></section>
+
+  <section id="v-signin" hidden>
+    <h1>Sign in</h1>
+    <p class="headline">Enter your email and we will send you a sign-in link. No password needed.</p>
+    <form class="tool" id="f-signin">
+      <label class="full">Your email<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+      <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="b-send">Email me a sign-in link</button></div>
+    </form>
+    <div id="s-signin" role="status" aria-live="polite"></div>
+    <details>
+      <summary>How signing in works</summary>
+      <div><ul>
+        <li>The link works once and lasts 15 minutes.</li>
+        <li>Accounts are set up by the MailMind team. If no email arrives, check your spam folder, then ask your MailMind contact to add your address.</li>
+        <li>You stay signed in on this device for 30 days.</li>
+        <li>MailMind stores your email address and business name to sign you in, and a list of your campaigns.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <section id="v-finish" hidden>
+    <h1>Finish signing in</h1>
+    <p class="headline">Press the button to finish signing in on this device.</p>
+    <div class="row"><button class="btn" type="button" id="b-finish">Sign me in</button></div>
+    <div id="s-finish" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="v-home" hidden>
+    <h1>My campaigns</h1>
+    <p class="sub" id="h-who"></p>
+    <p class="headline" id="h-line"></p>
+    <div class="row"><a class="btn" href="./#build">Start a new campaign</a><button class="btn ghost" type="button" id="b-refresh">Refresh</button><button class="btn ghost" type="button" id="b-out">Sign out</button></div>
+    <div id="s-home" role="status" aria-live="polite"></div>
+    <h2 class="sec">Active campaigns</h2>
+    <div id="l-active" class="camps"></div>
+    <details id="d-prev">
+      <summary>Previous campaigns (<span id="n-prev">0</span>)</summary>
+      <div><div id="l-prev" class="camps"></div></div>
+    </details>
+    <details>
+      <summary>How this page works</summary>
+      <div><ul>
+        <li><b>Active</b> means the offer is still running. A campaign moves to Previous when its offer end date passes, or when you press "Mark as finished".</li>
+        <li><b>Tracking page</b> shows who scanned a QR code or clicked an email link. It is there when a CSV mailing list was uploaded with the campaign.</li>
+        <li>Response counts here are people who visited their personal link at least once.</li>
+        <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
+      </ul></div>
+    </details>
+  </section>
+</main>
+<script src="account.js"></script>
+<script>
+(function () {
+  var TYPES = { single: "One postcard", series: "3-postcard series", full: "Full campaign", email: "Email campaign" };
+  var views = ["v-wait", "v-signin", "v-finish", "v-home"];
+  function $(id) { return document.getElementById(id); }
+  function view(id) { views.forEach(function (v) { $(v).hidden = v !== id; }); }
+  function say(where, kind, text) { var box = $(where); box.innerHTML = ""; if (!text) return; var d = document.createElement("div"); d.className = "note " + kind; d.textContent = text; box.appendChild(d); }
+  function day(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function count(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  var OFFLINE = "The MailMind service could not be reached. Please check your connection and try again.";
+
+  // Signing in.
+  var token = "";
+  // Takes the one-time code out of the address bar as soon as the page has it.
+  function takeToken() {
+    if (location.hash.indexOf("#t=") !== 0) return false;
+    token = location.hash.slice(3);
+    history.replaceState(null, "", location.pathname + location.search);
+    return true;
+  }
+  function finish() {
+    $("b-finish").disabled = true;
+    say("s-finish", "warn", "Signing you in...");
+    MMAuth.post("?auth=finish", { token: token }).then(function (res) {
+      token = "";
+      MMAuth.waiting(false);
+      if (!res.ok && MMAuth.get()) { load(); return; }
+      if (!res.ok) { view("v-signin"); say("s-signin", "err", res.body.error || "That sign-in link did not work. Please ask for a new one."); return; }
+      MMAuth.set({ sid: res.body.session, email: res.body.email, name: res.body.name });
+      load();
+    }).catch(function () { $("b-finish").disabled = false; view("v-finish"); say("s-finish", "err", OFFLINE); });
+  }
+  $("b-finish").addEventListener("click", finish);
+  $("f-signin").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = this.elements.email.value.trim(), b = $("b-send");
+    if (!email) return;
+    b.disabled = true;
+    say("s-signin", "warn", "Sending...");
+    MMAuth.post("?auth=start", { email: email }).then(function (res) {
+      if (!res.ok) { say("s-signin", "err", res.body.error || "That did not work. Please try again."); return; }
+      MMAuth.waiting(true);
+      say("s-signin", "ok", "Check your email. If " + email + " has a MailMind account, a sign-in link is on its way. It lasts 15 minutes.");
+    }).catch(function () { say("s-signin", "err", OFFLINE); }).then(function () { setTimeout(function () { b.disabled = false; }, 4000); });
+  });
+  $("b-out").addEventListener("click", function () {
+    MMAuth.post("?auth=out").catch(function () {}).then(function () { MMAuth.clear(); view("v-signin"); say("s-signin", "ok", "You are signed out."); });
+  });
+
+  // My campaigns.
+  // An offer counts as running through the end of its last day (20 hours past the stored midday).
+  var GRACE = 72000000;
+  function isActive(c, now) { return c.d === 2 || (c.d !== 1 && (!c.x || c.x + GRACE >= now)); }
+  function card(c, now, active) {
+    var box = el("article", "camp" + (active ? "" : " past"));
+    var top = el("div", "camp-top");
+    top.appendChild(el("h3", "", c.n || "Campaign"));
+    if (TYPES[c.t]) top.appendChild(el("span", "tag", TYPES[c.t]));
+    box.appendChild(top);
+    var line = el("p", "camp-line quiet", c.k ? "Checking responses..." : "No tracking page: no CSV mailing list was uploaded with this campaign.");
+    box.appendChild(line);
+    var facts = el("ul", "facts");
+    facts.appendChild(el("li", "", "Started " + day(c.c)));
+    if (c.x) facts.appendChild(el("li", "", (c.x + GRACE >= now ? "Offer ends " : "Offer ended ") + day(c.x)));
+    else if (c.e) facts.appendChild(el("li", "", "Offer: " + c.e));
+    if (c.p) facts.appendChild(el("li", "", count(c.p, "piece", "pieces")));
+    if (c.l) facts.appendChild(el("li", "", count(c.l, "person", "people") + " on the list"));
+    box.appendChild(facts);
+    var row = el("div", "row");
+    if (c.k) {
+      var open = el("a", "btn small", "Open tracking page");
+      open.href = "results.html#" + c.k + "." + c.r; open.target = "_blank"; open.rel = "noopener";
+      row.appendChild(open);
+      responses(c, line);
+    }
+    var move = el("button", "btn ghost small", active ? "Mark as finished" : "Move back to active");
+    move.type = "button";
+    move.addEventListener("click", function () {
+      move.disabled = true;
+      MMAuth.post("?my=set", { id: c.id, done: active }).then(function (res) {
+        if (res.status === 401) { view("v-signin"); return; }
+        if (!res.ok) { move.disabled = false; say("s-home", "err", res.body.error || "That change was not saved. Please try again."); return; }
+        c.d = active ? 1 : 2;
+        draw();
+      }).catch(function () { move.disabled = false; say("s-home", "err", OFFLINE); });
+    });
+    row.appendChild(move);
+    box.appendChild(row);
+    return box;
+  }
+  // The response count for one tracked campaign, read from the same numbers its tracking page uses.
+  var seen = {};
+  function responses(c, line) {
+    function write(s) {
+      if (!s) { line.textContent = "Open the tracking page to see responses."; return; }
+      line.className = "camp-line";
+      line.textContent = (s.more ? "At least " : "") + s.got + " of " + s.total + (s.total === 1 ? " person has" : " people have") + " responded" + (s.total ? " (" + (Math.round(s.got / s.total * 1000) / 10) + "%)" : "") + ".";
+    }
+    if (seen[c.k] !== undefined) { write(seen[c.k]); return; }
+    fetch(MMAuth.cfg.api + "/stats/" + c.k + "?k=" + c.r).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) { seen[c.k] = null; write(null); return; }
+      var who = {};
+      (j.events || []).forEach(function (e) { if (j.rows[e[0]] !== undefined) who[e[0]] = 1; });
+      seen[c.k] = { got: Object.keys(who).length, total: j.total, more: !!j.more };
+      write(seen[c.k]);
+    }).catch(function () { write(null); });
+  }
+  var data = null;
+  function draw() {
+    var now = Date.now(), list = data.campaigns.slice().sort(function (a, b) { return b.c - a.c; });
+    var active = list.filter(function (c) { return isActive(c, now); }), past = list.filter(function (c) { return !isActive(c, now); });
+    $("h-who").textContent = "Signed in as " + data.email + (data.name ? " (" + data.name + ")" : "");
+    $("h-line").textContent = list.length ? "You have " + count(active.length, "active campaign", "active campaigns") + " and " + count(past.length, "previous campaign", "previous campaigns") + "." : "You have no campaigns yet. Start your first one below.";
+    var a = $("l-active"), p = $("l-prev");
+    a.innerHTML = ""; p.innerHTML = "";
+    if (!active.length) a.appendChild(el("div", "empty", list.length ? "No active campaigns right now." : "Your campaigns will show here after you build one."));
+    active.forEach(function (c) { a.appendChild(card(c, now, true)); });
+    if (!past.length) p.appendChild(el("div", "empty", "No previous campaigns yet."));
+    past.forEach(function (c) { p.appendChild(card(c, now, false)); });
+    $("n-prev").textContent = past.length;
+    if (!active.length && past.length) $("d-prev").open = true;
+  }
+  function load() {
+    if (!MMAuth.get()) { view("v-signin"); return; }
+    $("b-refresh").disabled = true;
+    MMAuth.post("?my=list").then(function (res) {
+      if (res.status === 401) { view("v-signin"); say("s-signin", "warn", "Please sign in again."); return; }
+      if (!res.ok) { view("v-home"); say("s-home", "err", res.body.error || "Your campaigns could not be loaded. Please try again."); return; }
+      data = res.body; seen = {};
+      say("s-home", "", "");
+      view("v-home");
+      draw();
+    }).catch(function () { view(data ? "v-home" : "v-signin"); say(data ? "s-home" : "s-signin", "err", OFFLINE); }).then(function () { $("b-refresh").disabled = false; });
+  }
+  $("b-refresh").addEventListener("click", load);
+
+  // A link opened in the browser that asked for it finishes by itself. Anywhere else it waits for one press,
+  // so a mail scanner that opens links cannot use the link up.
+  function arrive() {
+    if (!takeToken()) return false;
+    $("b-finish").disabled = false; say("s-finish", "", "");
+    if (MMAuth.waiting()) { view("v-wait"); finish(); } else view("v-finish");
+    return true;
+  }
+  window.addEventListener("hashchange", arrive);
+  if (!arrive()) load();
+})();
+</script>
+</body>
+</html>
