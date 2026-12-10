@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Start a campaign | MailMind AI</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css?v=1">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./" aria-label="MailMind AI home"><span class="mark" aria-hidden="true"></span></a>
+  <nav class="menu" aria-label="Pages">
+    <a href="what-we-do.html">What we do</a>
+    <a href="why-it-matters.html">Why it matters</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="account.html" id="nav-account">Sign in</a>
+  </nav>
+  <a class="cta" href="start.html" aria-current="page">Start a campaign</a>
+</div></header>
+
+<main class="wrap" id="build">
+  <div class="build-head">
+    <p class="eyebrow">START A CAMPAIGN</p>
+    <h1>Let's build yours.</h1>
+    <p>Five short parts. Your answers are saved on this device as you go.</p>
+  </div>
+
+  <form id="f" novalidate>
+  <section class="step" id="start">
+    <h2>1. Your business</h2>
+    <p class="lead">The basics that go on every piece.</p>
+    <div class="grid">
+      <label>Business name<input type="text" name="business" required autocomplete="organization"></label>
+      <label>Type of business<input type="text" name="type" placeholder="Laundromat, salon, dental lab"></label>
+      <label>Address<input type="text" name="address" autocomplete="street-address"></label>
+      <label>Phone<input type="tel" name="phone" autocomplete="tel"></label>
+      <label>Website<input type="url" name="website" placeholder="https://"></label>
+      <label>Your email<input type="email" name="email" autocomplete="email"></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>2. Your assets</h2>
+    <p class="lead">Add a logo, up to 3 photos and your brand guidelines if you have them. No logo? You can make one below.</p>
+    <div class="grid">
+      <div class="drop"><label>Logo <small>PNG or JPG</small><input type="file" id="logo" accept="image/png,image/jpeg"></label><div class="thumbs" id="logo-thumbs"></div></div>
+      <div class="drop"><label>Photos <small>up to 3: products, your shop, your team</small><input type="file" id="photos" accept="image/png,image/jpeg" multiple></label><div class="thumbs" id="photo-thumbs"></div></div>
+      <div class="drop full"><label>Brand guidelines <small>optional: PDF, PNG or JPG, up to 4 MB</small><input type="file" id="guide" accept="application/pdf,image/png,image/jpeg"></label><div class="filehint" id="guide-name" role="status"></div></div>
+      <details class="maker full">
+        <summary>No logo yet? Make one here</summary>
+        <p class="filehint" style="margin:10px 0 0">Build a simple starter logo in seconds. You can swap it for another one any time.</p>
+        <div class="maker-grid">
+          <div class="maker-fields">
+            <label>Initials <small>up to 3 letters</small><input type="text" id="mk-initials" maxlength="3" autocomplete="off"></label>
+            <label>Shape<select id="mk-shape"><option value="circle">Circle</option><option value="shield">Shield</option><option value="square">Rounded square</option><option value="hexagon">Hexagon</option></select></label>
+            <label>Main color<input type="color" id="mk-main" value="#221f5e"></label>
+            <label>Accent color<input type="color" id="mk-accent" value="#ffde17"></label>
+            <label>Lettering<select id="mk-font"><option value="serif">Classic</option><option value="sans">Modern</option></select></label>
+            <label class="check" style="align-self:end"><input type="checkbox" id="mk-name" checked><span>Show my business name</span></label>
+            <div class="full" style="display:flex;flex-wrap:wrap;gap:10px">
+              <button type="button" class="btn small" id="mk-use">Use this logo</button>
+              <button type="button" class="btn ghost small" id="mk-dl">Download it</button>
+            </div>
+            <div class="full" id="ai-logo" hidden>
+              <label>Or describe a logo and let MailMind draw 6 ideas <small>for example: a coffee cup with steam, friendly and round</small><input type="text" id="ai-idea"></label>
+              <label style="margin-top:10px">Logo style<select id="ai-style"><option value="">Best fit for my business</option><option>Modern and minimal</option><option>Classic and trustworthy</option><option>Bold and energetic</option><option>Friendly and playful</option><option>Elegant and premium</option><option>Vintage badge</option></select></label>
+              <p style="margin:10px 0"><button type="button" class="btn ghost small" id="ai-go">Draw 6 logo ideas</button></p>
+              <div class="ai-ideas" id="ai-ideas"></div>
+            </div>
+            <div class="filehint full" id="mk-msg" role="status"></div>
+          </div>
+          <div id="logo-preview" aria-label="Logo preview"></div>
+        </div>
+      </details>
+      <label class="full">Brand colors <small>optional, for example navy and gold</small><input type="text" name="colors"></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>3. Your campaign details</h2>
+    <p class="lead">Short answers are fine. Skip anything you don't know yet.</p>
+    <div class="grid">
+      <label class="full">Who are your best customers? <small>age, neighborhood, what they come in for</small><textarea name="audience"></textarea></label>
+      <label>Area to mail <small>ZIP codes or miles from you</small><input type="text" name="area"></label>
+      <label>What makes someone a repeat customer?<input type="text" name="repeat"></label>
+      <label class="full">What product or service do you want to promote?<textarea name="product" required></textarea></label>
+      <label>Your offer <small>for example 20% off a first visit</small><input type="text" name="offer" required></label>
+      <label>How long is the offer good for?<input type="text" name="expires" placeholder="30 days"></label>
+      <label>What should people do? <small>call, visit, scan, book online</small><input type="text" name="cta"></label>
+      <label>How will you track it?
+        <select name="tracking"><option>QR code and promo code</option><option>Promo code only</option><option>Mention this card</option></select></label>
+      <label>Tone
+        <select name="tone"><option>Friendly and neighborly</option><option>Premium and polished</option><option>Bold and energetic</option><option>Clean and professional</option></select></label>
+      <label>Top 3 reasons to choose you<input type="text" name="reasons"></label>
+      <label>What does success look like?
+        <select name="goal"><option>More new customers</option><option>More repeat visits</option><option>Bigger orders</option></select></label>
+      <label>How many households or businesses?<input type="text" name="quantity" placeholder="250"></label>
+      <label>Budget<input type="text" name="budget"></label>
+      <input type="hidden" name="timing">
+      <div class="full" id="list-part">
+        <span class="list-q">Your mailing list</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="list" value="I will upload my own list"><b>I have a list</b><span>Upload a spreadsheet of names and addresses.</span></label>
+          <label class="choice"><input type="radio" name="list" value="Please get a list for me"><b>Get a list for me</b><span>MailMind finds one that matches your answers. You approve the price before anything is bought.</span></label>
+          <label class="choice"><input type="radio" name="list" value="Not sure yet" checked><b>Not sure yet</b><span>We will go over the options together.</span></label>
+        </div>
+        <div class="drop" id="list-drop" hidden><label>Mailing list file <small>CSV or Excel, up to 5 MB</small><input type="file" id="listfile" accept=".csv,.xlsx,.xls,text/csv"></label><div class="filehint" id="list-name" role="status"></div><div class="tpl"><button type="button" class="btn ghost small" id="list-template">Download the list template (CSV)</button><details><summary>How to fill it in</summary><ul><li>One row for each address. Keep the column names in the first row as they are.</li><li>State is the 2-letter code, like FL.</li><li>Format the ZIP column as text so a leading zero is not lost.</li><li>Put a suite or unit number in Address Line 2.</li><li>Email is only needed if your campaign includes emails.</li><li>Delete the example row before you upload.</li><li>Upload it as a CSV and MailMind adds a tracking code and personal link for each person.</li></ul></details></div></div>
+      </div>
+      <div class="full" id="email-part">
+        <span class="list-q">Your email list <small>for campaigns that include emails</small></span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="emaillist" value="I have my own email list"><b>I have emails</b><span>They are in my mailing list file, or I will upload a separate file.</span></label>
+          <label class="choice"><input type="radio" name="emaillist" value="Please get email addresses for me"><b>Get emails for me</b><span>MailMind asks for email addresses with the list it finds. You approve the price first.</span></label>
+          <label class="choice"><input type="radio" name="emaillist" value="Not sure yet" checked><b>Not sure yet</b><span>Print only for now, or we will go over it together.</span></label>
+        </div>
+        <div class="drop" id="email-drop" hidden><label>Email list file <small>CSV or Excel, up to 5 MB. Skip this if the emails are already a column in your mailing list file.</small><input type="file" id="emailfile" accept=".csv,.xlsx,.xls,text/csv"></label><div class="filehint" id="email-name" role="status"></div></div>
+      </div>
+      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo, photos, mailing list and email list I added. I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, logo, photos, mailing list and email list. My mailing and email lists are not sent to the AI service. If I upload a CSV list, each person on it gets a code and a link so responses can be counted, and MailMind stores those codes and first names.</span></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2>4. Pick your campaign</h2>
+    <p class="lead">Every campaign comes with a targeting plan: who to mail, where and how many pieces, using your list or one we find for you. You can come back and try another one.</p>
+    <div class="choices two">
+      <label class="choice"><input type="radio" name="campaign" value="single"><b>One mailing</b><span>One mail piece, both sides.</span></label>
+      <label class="choice"><input type="radio" name="campaign" value="series" checked><b>3-mailing series</b><span>Three mailings that build on each other.</span></label>
+      <label class="choice"><input type="radio" name="campaign" value="full"><b>Full campaign</b><span>3 mailings, 3 emails, a web page, a thank-you page and a thank-you email.</span></label>
+      <label class="choice"><input type="radio" name="campaign" value="email"><b>Email campaign</b><span>3 emails, a web page, a thank-you page and a thank-you email. Nothing is printed.</span></label>
+    </div>
+    <div id="print-part">
+      <h3 class="sub">Print specs</h3>
+      <p class="lead">Pick what gets mailed. Everything prints digitally, so short runs and a personal name and code on every piece are no problem.</p>
+      <div class="choices" id="format-choices">
+        <label class="choice"><input type="radio" name="format" value="postcard" checked><b>Postcard</b><span>Two sides, no envelope. The fastest and lowest-cost choice.</span></label>
+        <label class="choice"><input type="radio" name="format" value="letter"><b>Letter in an envelope</b><span>A personal one-page letter in a #10 window envelope.</span></label>
+        <label class="choice"><input type="radio" name="format" value="mailer"><b>Folded self-mailer</b><span>A tri-fold with room for more story. No envelope.</span></label>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <label>Size<select name="size"></select></label>
+        <label>Paper<select name="paper"></select></label>
+      </div>
+      <fieldset class="finishes">
+        <legend>Finishing <small>optional, and each one adds cost</small></legend>
+        <label><input type="checkbox" name="finish" value="Clear gloss highlights"><span><b>Clear gloss highlights</b> A shiny clear layer on chosen spots, such as a photo or logo.</span></label>
+        <label><input type="checkbox" name="finish" value="Metallic gold ink"><span><b>Metallic gold ink</b> Real metallic shine on a headline, border or logo.</span></label>
+        <label><input type="checkbox" name="finish" value="Metallic silver ink"><span><b>Metallic silver ink</b> A cool metallic accent.</span></label>
+        <label><input type="checkbox" name="finish" value="White ink"><span><b>White ink</b> Lets a design print on dark or colored paper.</span></label>
+        <label><input type="checkbox" name="finish" value="Fluorescent pink ink"><span><b>Fluorescent pink ink</b> A bright pop that normal printing cannot make.</span></label>
+        <label><input type="checkbox" name="finish" value="Gloss UV coating"><span><b>Gloss UV coating</b> A shiny, tough coat over the whole side.</span></label>
+        <label><input type="checkbox" name="finish" value="Soft-touch coating"><span><b>Soft-touch coating</b> A velvety matte feel.</span></label>
+        <label><input type="checkbox" name="finish" value="Rounded corners"><span><b>Rounded corners</b> A softer, friendlier shape.</span></label>
+        <label><input type="checkbox" name="finish" value="Tear-off coupon"><span><b>Tear-off coupon</b> A perforated strip people can bring in.</span></label>
+      </fieldset>
+      <label style="margin-top:14px">Need something else? <small>a brochure, catalog, booklet, magnet or box mailer: describe it and the team will follow up</small><input type="text" name="otherformat"></label>
+      <p class="filehint">After your designs are made, MailMind looks at them and suggests finishes that fit. The team confirms paper and finishes for your press run before anything prints.</p>
+    </div>
+  </section>
+
+  <section class="step" id="schedule-part">
+    <h2>5. Your schedule</h2>
+    <p class="lead">Tell us when your mail should arrive, and see every touch of your campaign on a map.</p>
+    <h3 class="sub" id="inhome-title">In-home date</h3>
+    <p class="filehint" id="inhome-lead">The in-home date is the day your first mail piece should land in mailboxes. Everything is planned backward from it.</p>
+    <div class="grid">
+      <label><span id="inhome-label">In-home date for your first mailing</span><input type="date" name="inhome"></label>
+      <div id="speed-box" class="speed" role="status" aria-live="polite"></div>
+    </div>
+    <details class="times" id="times">
+      <summary>Normal production times and rush charges</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Timing</th><th>In-home date is</th><th>Rush charge</th></tr></thead>
+        <tbody>
+          <tr><td><b>Standard</b></td><td>15 or more business days after you approve</td><td>None</td></tr>
+          <tr><td><b>Faster</b></td><td>10 to 14 business days after you approve</td><td>About 25%</td></tr>
+          <tr><td><b>Rush</b></td><td>6 to 9 business days after you approve</td><td>About 50%, mailed First-Class</td></tr>
+          <tr><td><b>Sooner</b></td><td>Under 6 business days</td><td>Talk to the team first</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><b>Where the time goes:</b> print proof and your approval 2 days, printing 3 to 5 days, addressing and mail prep 2 to 3 days, then the post office: 3 to 10 business days by Marketing Mail, or 1 to 5 by First-Class.</li>
+        <li>Rush charges apply to printing and mailing, not postage. These are typical times: your final schedule and price are confirmed before anything prints.</li>
+        <li>The post office does not guarantee delivery days, so plan a few days of cushion before a dated event.</li>
+      </ul>
+    </details>
+    <h3 class="sub">Campaign map</h3>
+    <p class="filehint">A campaign map shows every touch in your campaign and the day it lands. Pick a template, or build your own.</p>
+    <div class="choices two" id="map-choices">
+      <label class="choice"><input type="radio" name="maptype" value="steady" checked><b>Steady</b><span id="map-steady"></span></label>
+      <label class="choice"><input type="radio" name="maptype" value="fast"><b>Fast</b><span id="map-fast"></span></label>
+      <label class="choice"><input type="radio" name="maptype" value="slow"><b>Slow build</b><span id="map-slow"></span></label>
+      <label class="choice"><input type="radio" name="maptype" value="own"><b>Build my own</b><span>Set the day for each touch yourself.</span></label>
+    </div>
+    <div class="own" id="own-rows" hidden></div>
+    <ol class="map" id="map-view" aria-label="Your campaign map"></ol>
+    <p class="filehint" id="map-note"></p>
+    <input type="hidden" name="map">
+    <div class="grid" style="margin-top:18px">
+      <label id="code-label">Invite code <small>from your MailMind contact</small><input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="signed" id="signed-in" hidden><b>Signed in as <span id="signed-email"></span></b><span>This campaign will be saved to <a href="account.html">My campaigns</a>.</span></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn" type="submit" id="go" style="width:100%">Generate my campaign</button></div>
+    </div>
+    <p class="signin-hint" id="signin-hint">Have a MailMind account? <a href="account.html">Sign in</a> and you will not need a code.</p>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+  </form>
+
+  <section id="results" aria-label="Your campaign"></section>
+</main>
+
+<footer><div class="wrap">MailMind AI pilot. Designs are drafts made with AI. Review everything before it prints or sends.</div></footer>
+
+<script src="account.js"></script>
+<script src="track.js"></script>
+<script>
+  // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
+  var API_URL = "https://mailmind.natasha-975.workers.dev";
+
+  var NL = String.fromCharCode(10);
+  var CAMPAIGNS = {
+    single: ["tp", "pc1f", "pc1b"],
+    series: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b"],
+    full: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"],
+    email: ["tp", "em1", "em2", "em3", "lp", "ty", "tyem"]
+  };
+  var LABELS = { tp: "Targeting plan", pc1f: "Postcard 1 front", pc1b: "Postcard 1 back", pc2f: "Postcard 2 front", pc2b: "Postcard 2 back", pc3f: "Postcard 3 front", pc3b: "Postcard 3 back", em1: "Email 1", em2: "Email 2", em3: "Email 3", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
+  var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing", "list", "emaillist"];
+  var form = document.getElementById("f");
+  var statusBox = document.getElementById("status");
+  var results = document.getElementById("results");
+  var assets = { logo: "", photos: [], guide: "", guideName: "", list: null, listRows: 0, listEmails: false, emailFile: null, emailRows: 0 };
+  var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+  // Remember answers on this device so a refresh doesn't lose them.
+  try {
+    var saved = JSON.parse(localStorage.getItem("mailmind-brief") || "{}");
+    FIELDS.forEach(function (k) { if (saved[k] && form.elements[k]) form.elements[k].value = saved[k]; });
+  } catch (e) {}
+  form.addEventListener("input", function () {
+    try { localStorage.setItem("mailmind-brief", JSON.stringify(brief())); } catch (e) {}
+  });
+
+  // Signed-in customers build without an invite code, and their campaigns are added to their account.
+  function signedIn() { return window.MMAuth ? MMAuth.get() : null; }
+  function showSession() {
+    var s = signedIn();
+    document.getElementById("code-label").hidden = !!s;
+    document.getElementById("signin-hint").hidden = !!s;
+    document.getElementById("signed-in").hidden = !s;
+    document.getElementById("signed-email").textContent = s ? s.email : "";
+    document.getElementById("nav-account").textContent = s ? "My campaigns" : "Sign in";
+  }
+  showSession();
+  function brief() {
+    var b = {};
+    FIELDS.forEach(function (k) { b[k] = (form.elements[k].value || "").trim(); });
+    return b;
+  }
+  function note(kind, text) {
+    statusBox.innerHTML = "";
+    if (!text) return;
+    var d = document.createElement("div");
+    d.className = "note " + kind;
+    d.textContent = text;
+    statusBox.appendChild(d);
+  }
+
+  // Shrinks an image in the browser so uploads stay small.
+  function shrink(file, max, type) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onerror = reject;
+      r.onload = function () {
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          var s = Math.min(1, max / Math.max(img.width, img.height));
+          var c = document.createElement("canvas");
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL(type, 0.85));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  function thumbs(id, list) {
+    var box = document.getElementById(id);
+    box.innerHTML = "";
+    list.forEach(function (src) { var i = document.createElement("img"); i.src = src; i.alt = "Uploaded image"; box.appendChild(i); });
+  }
+  document.getElementById("logo").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    shrink(f, 600, "image/png").then(function (d) { assets.logo = d; thumbs("logo-thumbs", [d]); });
+  });
+  document.getElementById("photos").addEventListener("change", function (e) {
+    var files = Array.prototype.slice.call(e.target.files, 0, 3);
+    Promise.all(files.map(function (f) { return shrink(f, 1400, "image/jpeg"); })).then(function (list) { assets.photos = list; thumbs("photo-thumbs", list); });
+  });
+
+  // Brand guidelines (optional): sent to Claude with the campaign plan.
+  document.getElementById("guide").addEventListener("change", function (e) {
+    var f = e.target.files[0], hint = document.getElementById("guide-name");
+    assets.guide = ""; assets.guideName = "";
+    if (!f) { hint.textContent = ""; return; }
+    if (f.size > 4 * 1024 * 1024) { hint.textContent = "That file is over 4 MB. Please add a smaller one."; e.target.value = ""; return; }
+    var r = new FileReader();
+    r.onload = function () { assets.guide = r.result; assets.guideName = f.name; hint.textContent = "Added: " + f.name; };
+    r.readAsDataURL(f);
+  });
+
+  // Mailing list: the owner can upload their own, ask MailMind to get one, or decide later. The file is saved with the campaign and is never sent to the AI.
+  function listChoice() { document.getElementById("list-drop").hidden = form.elements.list.value.indexOf("upload") < 0; }
+  Array.prototype.forEach.call(form.elements.list, function (r) { r.addEventListener("change", listChoice); });
+  listChoice();
+  document.getElementById("listfile").addEventListener("change", function (e) {
+    var f = e.target.files[0], hint = document.getElementById("list-name");
+    assets.list = null; assets.listRows = 0; assets.listEmails = false; assets.listMissing = "";
+    if (!f) { hint.textContent = ""; return; }
+    var ext = f.name.split(".").pop().toLowerCase();
+    if (["csv", "xlsx", "xls"].indexOf(ext) < 0) { hint.textContent = "Please add a CSV or Excel file."; e.target.value = ""; return; }
+    if (f.size > 5 * 1024 * 1024) { hint.textContent = "That file is over 5 MB. Please add a smaller one."; e.target.value = ""; return; }
+    assets.list = f;
+    hint.textContent = "Added: " + f.name;
+    if (ext !== "csv") return;
+    var r = new FileReader();
+    r.onload = function () {
+      var lines = String(r.result).split(NL).filter(function (line) { return line.trim(); }), rows = lines.length - 1;
+      if (rows > 0 && assets.list === f) {
+        assets.listRows = rows; assets.listEmails = /e-?mail/i.test(lines[0]);
+        var head = lines[0].toLowerCase(), missing = [];
+        if (head.indexOf("address") < 0) missing.push("Address Line 1");
+        if (head.indexOf("city") < 0) missing.push("City");
+        if (head.indexOf("state") < 0) missing.push("State");
+        if (head.indexOf("zip") < 0 && head.indexOf("postal") < 0) missing.push("ZIP");
+        assets.listMissing = missing.join(", ");
+        hint.textContent = "Added: " + f.name + " (about " + rows + " addresses, " + (assets.listEmails ? "email column found" : "no email column found") + ")" + (missing.length ? ". Missing columns: " + assets.listMissing + ". The template below shows the layout the mailroom needs." : "");
+      }
+    };
+    r.readAsText(f);
+  });
+  function listNote() { return assets.list ? assets.list.name + (assets.listRows ? " (about " + assets.listRows + " rows, " + (assets.listEmails ? "has an email column" : "no email column") + (assets.listMissing ? ", missing columns: " + assets.listMissing : "") + ")" : "") : ""; }
+
+  // Mailing list template: the column layout the mailroom needs, as a CSV the owner can fill in.
+  document.getElementById("list-template").addEventListener("click", function () {
+    var END = String.fromCharCode(13) + NL;
+    var rows = ["Title,First Name,Last Name,Business Name,Address Line 1,Address Line 2,City,State,ZIP,Email", "Dr.,Maria,Lopez,Example Dental (delete this row),123 Main St,Suite 200,Boca Raton,FL,33431,maria@example.com"];
+    download("MailMind mailing list template.csv", rows.join(END) + END, "text/csv");
+  });
+
+  // Email list: for campaigns with emails. The emails can be a column in the mailing list file, a separate file, or ordered with the list.
+  function emailChoice() { document.getElementById("email-drop").hidden = form.elements.emaillist.value.indexOf("own email") < 0; }
+  Array.prototype.forEach.call(form.elements.emaillist, function (r) { r.addEventListener("change", emailChoice); });
+  emailChoice();
+  document.getElementById("emailfile").addEventListener("change", function (e) {
+    var f = e.target.files[0], hint = document.getElementById("email-name");
+    assets.emailFile = null; assets.emailRows = 0;
+    if (!f) { hint.textContent = ""; return; }
+    var ext = f.name.split(".").pop().toLowerCase();
+    if (["csv", "xlsx", "xls"].indexOf(ext) < 0) { hint.textContent = "Please add a CSV or Excel file."; e.target.value = ""; return; }
+    if (f.size > 5 * 1024 * 1024) { hint.textContent = "That file is over 5 MB. Please add a smaller one."; e.target.value = ""; return; }
+    assets.emailFile = f;
+    hint.textContent = "Added: " + f.name;
+    if (ext !== "csv") return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = String(r.result).split(NL).filter(function (line) { return line.indexOf("@") > 0; }).length;
+      if (assets.emailFile === f) { assets.emailRows = rows; hint.textContent = "Added: " + f.name + (rows ? " (about " + rows + " email addresses)" : " (no email addresses found in it)"); }
+    };
+    r.readAsText(f);
+  });
+  function emailNote() { return assets.emailFile ? assets.emailFile.name + " (about " + assets.emailRows + " email addresses)" : ""; }
+
+  // Starter logo maker: builds a simple logo right in the browser.
+  var mk = { initials: document.getElementById("mk-initials"), shape: document.getElementById("mk-shape"), main: document.getElementById("mk-main"), accent: document.getElementById("mk-accent"), font: document.getElementById("mk-font"), showName: document.getElementById("mk-name"), preview: document.getElementById("logo-preview"), msg: document.getElementById("mk-msg") };
+  function esc(s) { return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
+  function initialsOf(name) { return name.trim().split(" ").filter(function (x) { return x; }).slice(0, 3).map(function (x) { return x.charAt(0); }).join("").toUpperCase(); }
+  function isLight(hex) { var n = parseInt(hex.slice(1), 16); return (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 160; }
+  function makerSvg() {
+    var name = (form.elements.business.value || "").trim();
+    var ini = (mk.initials.value.trim() || initialsOf(name) || "AB").slice(0, 3).toUpperCase();
+    var main = mk.main.value, acc = mk.accent.value;
+    var font = mk.font.value === "serif" ? "Georgia, 'Times New Roman', serif" : "Arial, Helvetica, sans-serif";
+    var ink = isLight(main) ? "#1b1a33" : "#ffffff";
+    var shapes = {
+      circle: '<circle cx="120" cy="104" r="96" fill="' + main + '"/><circle cx="120" cy="104" r="84" fill="none" stroke="' + acc + '" stroke-width="4"/>',
+      square: '<rect x="24" y="8" width="192" height="192" rx="34" fill="' + main + '"/><rect x="36" y="20" width="168" height="168" rx="24" fill="none" stroke="' + acc + '" stroke-width="4"/>',
+      shield: '<path d="M120 6 L212 34 V108 C212 156 170 188 120 204 C70 188 28 156 28 108 V34 Z" fill="' + main + '"/><path d="M120 22 L198 45 V108 C198 147 163 174 120 188 C77 174 42 147 42 108 V45 Z" fill="none" stroke="' + acc + '" stroke-width="4"/>',
+      hexagon: '<polygon points="120,6 206,55 206,153 120,202 34,153 34,55" fill="' + main + '"/><polygon points="120,22 192,63 192,145 120,186 48,145 48,63" fill="none" stroke="' + acc + '" stroke-width="4"/>'
+    };
+    var size = ini.length === 1 ? 118 : (ini.length === 2 ? 88 : 64);
+    var showName = mk.showName.checked && name;
+    var h = showName ? 262 : 212;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 ' + h + '" width="480" height="' + (h * 2) + '">' + shapes[mk.shape.value] +
+      '<text x="120" y="104" text-anchor="middle" dominant-baseline="central" font-family="' + font + '" font-weight="700" font-size="' + size + '" fill="' + ink + '">' + esc(ini) + '</text>';
+    if (showName) svg += '<text x="120" y="244" text-anchor="middle" font-family="' + font + '" font-weight="700" font-size="' + Math.max(11, Math.min(24, Math.floor(400 / name.length))) + '" fill="' + (isLight(main) ? "#1b1a33" : main) + '">' + esc(name) + '</text>';
+    return svg + '</svg>';
+  }
+  function drawMaker() { mk.preview.innerHTML = makerSvg(); }
+  function useSvg(svg) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas");
+      c.width = 600; c.height = Math.round(600 * (img.height || 600) / (img.width || 600));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      assets.logo = c.toDataURL("image/png");
+      thumbs("logo-thumbs", [assets.logo]);
+      mk.msg.textContent = "Logo added to your assets.";
+    };
+    img.onerror = function () { mk.msg.textContent = "That logo could not be used. Please try another."; };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  form.addEventListener("input", drawMaker);
+  drawMaker();
+  document.getElementById("mk-use").addEventListener("click", function () { useSvg(makerSvg()); });
+  document.getElementById("mk-dl").addEventListener("click", function () {
+    download(((form.elements.business.value || "My").trim().split("/").join(" ")) + " logo.svg", makerSvg(), "image/svg+xml");
+  });
+
+  // AI logo ideas: shown only once the generator service is connected.
+  if (API_URL) document.getElementById("ai-logo").hidden = false;
+  function drawLogos(like) {
+    var out = document.getElementById("ai-ideas"), code = form.elements.code.value;
+    if (!code && !signedIn()) { mk.msg.textContent = "Enter your invite code in part 5 first, or sign in."; return; }
+    mk.msg.textContent = like ? "Drawing 4 versions of that idea. This can take a minute." : "Drawing 6 logo ideas. This can take a couple of minutes.";
+    call({ step: "logo", code: code, brief: brief(), idea: document.getElementById("ai-idea").value, style: document.getElementById("ai-style").value, like: like || "" }).then(function (t) {
+      out.innerHTML = "";
+      t.split("</svg>").forEach(function (part) {
+        var i = part.indexOf("<svg");
+        if (i < 0) return;
+        var svg = part.slice(i) + "</svg>";
+        var wrap = document.createElement("div"); wrap.className = "idea";
+        var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Use this logo idea");
+        var im = document.createElement("img"); im.alt = "Logo idea"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        b.appendChild(im);
+        b.addEventListener("click", function () { useSvg(svg); });
+        var more = document.createElement("button"); more.type = "button"; more.className = "more"; more.textContent = "More like this";
+        more.addEventListener("click", function () { drawLogos(svg); });
+        wrap.appendChild(b); wrap.appendChild(more); out.appendChild(wrap);
+      });
+      mk.msg.textContent = out.children.length ? "Pick the one you like, or press More like this under an idea." : "No ideas came back. Please try again.";
+    }).catch(function (err) { mk.msg.textContent = "Something went wrong: " + err.message; });
+  }
+  document.getElementById("ai-go").addEventListener("click", function () { drawLogos(""); });
+
+  function call(payload) {
+    return fetch(API_URL, { method: "POST", headers: MMAuth.headers("application/json"), body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && j.signin) { MMAuth.clear(); showSession(); }
+        if (!r.ok) throw new Error(j.error || ("The generator answered with error " + r.status));
+        return j.text || "";
+      }); });
+  }
+  function cleanHtml(t) {
+    var fence = String.fromCharCode(96, 96, 96);
+    t = t.trim();
+    if (t.indexOf(fence) === 0) { t = t.slice(t.indexOf(NL) + 1); var end = t.lastIndexOf(fence); if (end > -1) t = t.slice(0, end); }
+    t = t.split("{{LOGO}}").join(assets.logo || BLANK);
+    for (var i = 1; i <= 3; i++) t = t.split("{{PHOTO_" + i + "}}").join(assets.photos[i - 1] || assets.photos[0] || BLANK);
+    return t;
+  }
+  // The service sends designs with stand-ins for the logo and photos. These swap the real images in and back out.
+  function bare(t) {
+    var fence = String.fromCharCode(96, 96, 96);
+    t = String(t || "").trim();
+    if (t.indexOf(fence) === 0) { t = t.slice(t.indexOf(NL) + 1); var end = t.lastIndexOf(fence); if (end > -1) t = t.slice(0, end); }
+    return t;
+  }
+  function withImages(t) {
+    t = t.split("{{LOGO}}").join(assets.logo || BLANK);
+    for (var i = 1; i <= 3; i++) t = t.split("{{PHOTO_" + i + "}}").join(assets.photos[i - 1] || assets.photos[0] || BLANK);
+    return t;
+  }
+  function withTokens(html) {
+    if (assets.logo) html = html.split(assets.logo).join("{{LOGO}}");
+    assets.photos.forEach(function (ph, n) { html = html.split(ph).join("{{PHOTO_" + (n + 1) + "}}"); });
+    return html;
+  }
+  // Files a copy of the finished campaign with the MailMind team. It runs quietly in the background and never changes what the owner sees.
+  function newSaver(code) {
+    var bytes = new Uint8Array(16), id = "", names = [], queue = Promise.resolve();
+    crypto.getRandomValues(bytes);
+    for (var i = 0; i < 16; i++) id += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+    function send(query, body, type) {
+      return fetch(API_URL + "?save=" + query + "&id=" + id, { method: "POST", headers: MMAuth.headers(type, code), body: body });
+    }
+    return {
+      add: function (name, body, type) {
+        queue = queue.then(function () {
+          return send("put&name=" + encodeURIComponent(name), body, type).then(function (r) { if (r.ok) names.push(name); });
+        }).catch(function () {});
+      },
+      image: function (name, dataUrl) {
+        var cut = dataUrl.indexOf(";base64,");
+        if (cut < 0) return;
+        var bin = atob(dataUrl.slice(cut + 8)), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        this.add(name, new Blob([arr]), dataUrl.slice(5, cut));
+      },
+      finish: function (folder) {
+        queue = queue.then(function () {
+          if (!names.length) return;
+          return send("done", JSON.stringify({ folder: folder, names: names }), "application/json");
+        }).catch(function () {});
+        return queue;
+      }
+    };
+  }
+  function stamp() {
+    var d = new Date();
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + two(d.getMinutes());
+  }
+  // Response tracking: gives every row of an uploaded CSV list its own code and personal links, and registers them with the
+  // generator service so scans can be counted. The list itself stays in the browser and in the saved campaign folder.
+  function addTracking(code, name, b, campaign, landing) {
+    var file = null;
+    function isCsv(f) { return f && f.name.split(".").pop().toLowerCase() === "csv"; }
+    if (assets.list && b.list.indexOf("upload") > -1 && isCsv(assets.list)) file = assets.list;
+    else if (campaign === "email" && assets.emailFile && b.emaillist.indexOf("own email") > -1 && isCsv(assets.emailFile)) file = assets.emailFile;
+    if (!file || !(code || signedIn()) || !API_URL || !window.MMTrack) return Promise.resolve(null);
+    return MMTrack.read(file).then(function (text) {
+      return MMTrack.start({ api: API_URL, invite: code, text: text, type: campaign, name: name, dest: b.website, email: b.email, phone: b.phone, exp: b.expires, landing: landing });
+    }).then(function (t) { showTracking(t); return t; });
+  }
+  function showTracking(t) {
+    var box = document.createElement("div");
+    box.className = "note " + (t.error ? "warn" : "ok");
+    box.id = "tracking-box";
+    if (t.error) { box.textContent = "Tracking codes were not added to your list. " + t.error; results.insertBefore(box, results.firstChild); return; }
+    var line = document.createElement("p");
+    line.style.margin = "0 0 10px";
+    line.innerHTML = "<b>Response tracking is on for " + t.count + (t.count === 1 ? " person" : " people") + ".</b> Each one now has a MailMind ID, a promo code and a personal link." + (t.hosted ? " The links open your landing page." : "");
+    var open = document.createElement("a");
+    open.className = "btn small"; open.href = t.results; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Open the results page";
+    var get = document.createElement("button");
+    get.type = "button"; get.className = "btn ghost small"; get.style.marginLeft = "8px"; get.textContent = "Download the list with codes";
+    get.addEventListener("click", function () { download("Mailing list with tracking codes.csv", t.csv, "text/csv"); });
+    box.appendChild(line); box.appendChild(open); box.appendChild(get);
+    results.insertBefore(box, results.firstChild);
+  }
+  // Puts the finished campaign on the signed-in customer's My campaigns page.
+  function addToAccount() {
+    var t = S.track;
+    return MMAuth.post("?my=add", { name: S.name, type: S.campaign, exp: S.b.expires, pieces: S.made, camp: t ? t.camp : "", key: t ? t.key : "", start: form.elements.inhome.value, map: mapCompact() }).then(function (res) {
+      var box = document.createElement("div");
+      box.className = "note " + (res.ok ? "ok" : "warn");
+      box.id = "account-box";
+      if (res.ok) { S.record = res.body.id || ""; box.innerHTML = "<b>Saved to your account.</b> Find this campaign any time on <a href=\"account.html\">My campaigns</a>."; }
+      else { box.textContent = "This campaign could not be added to My campaigns. " + (res.body.error || "") + " Your files are still below."; showSession(); }
+      results.insertBefore(box, results.firstChild);
+    });
+  }
+  function download(name, text, type) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  // ----- Print specs. Sizes are in pixels at 96 to the inch: side one, then side two when it differs. -----
+  var SPECS = {
+    postcard: { name: "Postcard", sides: ["front", "back"], pick: 2, sizes: [["4 x 6 in", 576, 384], ["5 x 7 in", 672, 480], ["6 x 9 in", 864, 576], ["6 x 11 in", 1056, 576]], papers: ["16pt gloss cover (thick and shiny)", "16pt matte cover (thick, no shine)", "14pt gloss cover", "14pt uncoated cover (easy to write on)"] },
+    letter: { name: "Letter", sides: ["page", "envelope"], pick: 0, sizes: [["8.5 x 11 in", 816, 1056, 912, 396]], papers: ["70 lb uncoated text (classic letter feel)", "80 lb matte text", "80 lb gloss text"] },
+    mailer: { name: "Self-mailer", sides: ["outside", "inside"], pick: 0, sizes: [["8.5 x 11 in tri-fold", 1056, 816], ["8.5 x 14 in tri-fold", 1344, 816]], papers: ["100 lb gloss text", "100 lb matte text", "80 lb gloss cover (heavier)"] }
+  };
+  function campaignType() { return form.elements.campaign.value; }
+  function fmt() { return campaignType() === "email" ? "" : form.elements.format.value; }
+  function fillSpecs() {
+    var sp = SPECS[form.elements.format.value], size = form.elements.size, paper = form.elements.paper;
+    size.innerHTML = ""; paper.innerHTML = "";
+    sp.sizes.forEach(function (z, n) { var o = el("option", "", z[0]); if (n === sp.pick) o.selected = true; size.appendChild(o); });
+    sp.papers.forEach(function (name) { paper.appendChild(el("option", "", name)); });
+  }
+  function spec() {
+    var k = fmt();
+    if (!k) return null;
+    var z = SPECS[k].sizes[form.elements.size.selectedIndex] || SPECS[k].sizes[0];
+    return { format: k, size: z[0], w: z[1], h: z[2], w2: z[3] || z[1], h2: z[4] || z[2] };
+  }
+  function finishes() { return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+  function specText() {
+    var z = spec();
+    if (!z) return "Email only, nothing printed";
+    var other = form.elements.otherformat.value.trim();
+    return SPECS[z.format].name + ", " + z.size + ", " + form.elements.paper.value + ", " + (finishes().length ? "finishes: " + finishes().join(", ") : "no special finishes") + ", printed digitally" + (other ? ". Also asked about: " + other : "");
+  }
+  function label(id) {
+    if (id.indexOf("pc") !== 0) return LABELS[id];
+    var sp = SPECS[(S && S.spec && S.spec.format) || fmt() || "postcard"];
+    return sp.name + " " + id.charAt(2) + " " + sp.sides[id.charAt(3) === "f" ? 0 : 1];
+  }
+
+  // ----- Schedule: the in-home date, how fast that is, and the campaign map. -----
+  var GAPS = { steady: [10, 3], fast: [7, 2], slow: [14, 4] }, EMAIL_DAYS = { steady: [0, 4, 9], fast: [0, 3, 6], slow: [0, 7, 14] };
+  function shortDate(d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+  function businessDays(day) {
+    var target = new Date(day + "T12:00:00"), t = new Date();
+    t.setHours(12, 0, 0, 0);
+    if (isNaN(target.getTime())) return null;
+    if (target < t) return -1;
+    for (var n = 0; t < target && n < 400;) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0 && t.getDay() !== 6) n++; }
+    return n;
+  }
+  function speed() {
+    var day = form.elements.inhome.value;
+    if (campaignType() === "email") return { key: "email", cls: "ok", text: day ? "Emails start " + shortDate(new Date(day + "T12:00:00")) + ". There is nothing to print, so no rush charge." : "Pick the day your first email should go out." };
+    if (!day) return { key: "", cls: "", text: "Pick a date to see your timing and any rush charge." };
+    var n = businessDays(day), when = shortDate(new Date(day + "T12:00:00"));
+    if (n === null || n < 0) return { key: "past", cls: "err", text: "That date has passed. Please pick a later one." };
+    var away = when + " is " + n + " business " + (n === 1 ? "day" : "days") + " away. ";
+    if (n < 6) return { key: "soon", cls: "err", text: away + "That is sooner than mail can usually arrive. Pick a later date, or talk to the MailMind team first." };
+    if (n < 10) return { key: "rush", cls: "warn", text: away + "Rush timing: about a 50% rush charge on printing and mailing, sent First-Class." };
+    if (n < 15) return { key: "faster", cls: "warn", text: away + "Faster timing: about a 25% rush charge on printing and mailing." };
+    return { key: "standard", cls: "ok", text: away + "Standard timing: no rush charge." };
+  }
+  function touches() {
+    var c = campaignType(), mail = c === "single" ? 1 : (c === "email" ? 0 : 3), mails = c === "full" || c === "email" ? 3 : 0, out = [];
+    for (var n = 1; n <= 3; n++) { if (n <= mail) out.push("pc" + n); if (n <= mails) out.push("em" + n); }
+    return out;
+  }
+  function templateDay(kind, k) {
+    var n = Number(k.charAt(2)) - 1;
+    if (campaignType() === "email") return EMAIL_DAYS[kind][n];
+    return n * GAPS[kind][0] + (k.indexOf("em") === 0 ? GAPS[kind][1] : 0);
+  }
+  function campaignMap() {
+    var kind = form.elements.maptype.value;
+    return touches().map(function (k) {
+      var own = document.getElementById("own-" + k);
+      var day = kind === "own" ? Number(own && own.value) || 0 : templateDay(kind, k);
+      return { k: k, day: Math.max(0, Math.min(365, Math.round(day))) };
+    }).sort(function (a, b) { return a.day - b.day || (a.k < b.k ? -1 : 1); });
+  }
+  function mapCompact() { return campaignMap().map(function (m) { return m.k + ":" + m.day; }).join(","); }
+  function touchName(k) { return k.indexOf("em") === 0 ? "Email " + k.charAt(2) : SPECS[fmt() || "postcard"].name + " " + k.charAt(2); }
+  function touchDoes(k) { return k.indexOf("em") === 0 ? "goes out by email" : "lands in mailboxes"; }
+  function dateFor(day) {
+    var start = form.elements.inhome.value;
+    if (!start) return null;
+    var d = new Date(start + "T12:00:00");
+    d.setDate(d.getDate() + day);
+    return d;
+  }
+  function scheduleLines() {
+    return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k); });
+  }
+  function scheduleText() {
+    var lines = ["MailMind campaign map and schedule", "", "Business: " + ((S && S.name) || form.elements.business.value), "Timing: " + speed().text, "Print specs: " + specText(), ""].concat(scheduleLines());
+    if (campaignType() === "full" || campaignType() === "email") lines.push("", "Landing page and thank-you page: live from day 0.", "Thank-you email: sent when someone responds.");
+    return lines.join(String.fromCharCode(13) + NL) + String.fromCharCode(13) + NL;
+  }
+  function describe(kind) {
+    var t = touches();
+    if (t.length === 1) return "One mailing, on your in-home date.";
+    if (campaignType() === "email") return "Emails on days " + EMAIL_DAYS[kind].join(", ") + ".";
+    return "Mailings " + GAPS[kind][0] + " days apart." + (campaignType() === "full" ? " Each email follows its mailing by " + GAPS[kind][1] + " days." : "");
+  }
+  function drawSchedule() {
+    var email = campaignType() === "email", sp = speed(), box = document.getElementById("speed-box");
+    document.getElementById("print-part").hidden = email;
+    document.getElementById("times").hidden = email;
+    document.getElementById("inhome-title").textContent = email ? "Start date" : "In-home date";
+    document.getElementById("inhome-lead").textContent = email ? "Pick the day your first email should go out." : "The in-home date is the day your first mail piece should land in mailboxes. Everything is planned backward from it.";
+    document.getElementById("inhome-label").textContent = email ? "Send date for your first email" : "In-home date for your first mailing";
+    box.className = "speed " + sp.cls; box.textContent = sp.text;
+    ["steady", "fast", "slow"].forEach(function (kind) { document.getElementById("map-" + kind).textContent = describe(kind); });
+    // Build-my-own rows: one day box per touch, keeping what was typed.
+    var rows = document.getElementById("own-rows"), keep = {};
+    Array.prototype.forEach.call(rows.querySelectorAll("input"), function (inp) { keep[inp.id] = inp.value; });
+    rows.innerHTML = "";
+    touches().forEach(function (k) {
+      var lab = el("label", "", touchName(k) + ": day"), inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0"; inp.max = "365"; inp.id = "own-" + k;
+      inp.value = keep[inp.id] !== undefined ? keep[inp.id] : templateDay("steady", k);
+      inp.addEventListener("input", drawMap);
+      lab.appendChild(inp); rows.appendChild(lab);
+    });
+    rows.hidden = form.elements.maptype.value !== "own";
+    drawMap();
+  }
+  function drawMap() {
+    var view = document.getElementById("map-view"), list = campaignMap();
+    view.innerHTML = "";
+    list.forEach(function (m) {
+      var li = el("li", m.k.indexOf("em") === 0 ? "em" : ""), d = dateFor(m.day), what = el("span", "what");
+      li.appendChild(el("span", "day", "Day " + m.day));
+      li.appendChild(el("span", "when", d ? shortDate(d) : "date to come"));
+      what.appendChild(el("b", "", touchName(m.k))); what.appendChild(document.createTextNode(" " + touchDoes(m.k)));
+      li.appendChild(what); view.appendChild(li);
+    });
+    var note2 = campaignType() === "full" || campaignType() === "email" ? "The landing page and thank-you page are live from day 0. The thank-you email goes out when someone responds. " : "";
+    document.getElementById("map-note").textContent = note2 + "Day 0 is your " + (campaignType() === "email" ? "first send date" : "first in-home date") + ". You can change the map any time before you deploy.";
+    form.elements.map.value = scheduleLines().join("; ");
+    form.elements.timing.value = speed().text;
+  }
+  Array.prototype.forEach.call(form.elements.format, function (r) { r.addEventListener("change", function () { fillSpecs(); drawSchedule(); }); });
+  Array.prototype.forEach.call(form.elements.campaign, function (r) { r.addEventListener("change", drawSchedule); });
+  Array.prototype.forEach.call(form.elements.maptype, function (r) { r.addEventListener("change", drawSchedule); });
+  form.elements.inhome.addEventListener("change", drawSchedule);
+  fillSpecs(); drawSchedule();
+
+  // ----- The campaign being worked on, and its pieces. -----
+  var S = null, LOOK_NAMES = { a: "Bold", b: "Clean", c: "Warm" };
+  function fullBrief() { var b = brief(); b.timing = speed().text; b.printspecs = specText(); b.map = scheduleLines().join("; "); return b; }
+  function briefText(b, campaign) {
+    var lines = ["MailMind campaign brief", "Campaign: " + campaign, ""];
+    FIELDS.forEach(function (k) { lines.push(k + ": " + b[k]); });
+    lines.push("print specs: " + b.printspecs, "campaign map: " + b.map, "logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length, "brand guidelines uploaded: " + (assets.guideName || "no"), "mailing list file: " + (listNote() || "no"), "email list file: " + (emailNote() || "no"));
+    return lines.join(NL);
+  }
+  function frameSize(id) {
+    var z = S && S.spec;
+    if (id.indexOf("pc") === 0 && z) return id.charAt(3) === "f" ? [z.w, z.h] : [z.w2, z.h2];
+    return null;
+  }
+  // Designs are shown in a locked-down frame: no scripts can run in it, and the page can still read it back after an edit.
+  function makeFrame(id, html) {
+    var size = frameSize(id), i = document.createElement("iframe");
+    i.setAttribute("sandbox", "allow-same-origin"); i.title = label(id);
+    if (size) { i.width = size[0]; i.height = size[1]; } else { i.width = "100%"; i.height = 640; i.style.width = "100%"; }
+    i.srcdoc = html;
+    return i;
+  }
+  function show(id) {
+    var old = document.getElementById("piece-" + id), html = S.html[id];
+    var box = el("div", "piece"); box.id = "piece-" + id;
+    var head = el("div", "piece-head"), tools = el("div", "tools");
+    head.appendChild(el("h3", "", label(id)));
+    var edit = el("button", "btn ghost small", "Edit text"), ask = el("button", "btn ghost small", "Ask for a change"), undo = el("button", "btn ghost small", "Undo last change"), get = el("button", "btn ghost small", "Download");
+    [edit, ask, undo, get].forEach(function (b) { b.type = "button"; tools.appendChild(b); });
+    undo.hidden = !(S.prev && S.prev[id]);
+    head.appendChild(tools);
+    var hint = el("p", "hint", ""); hint.hidden = true;
+    var change = el("div", "change"), words = document.createElement("textarea"), send = el("button", "btn small", "Make this change");
+    change.hidden = true; send.type = "button";
+    words.placeholder = "Say what to change, such as: make the headline shorter, use a darker blue background, move the phone number to the top";
+    words.setAttribute("aria-label", "What should change on " + label(id));
+    change.appendChild(words); change.appendChild(send);
+    var fr = el("div", "frame"), frame = makeFrame(id, html);
+    fr.appendChild(frame);
+    box.appendChild(head); box.appendChild(hint); box.appendChild(change); box.appendChild(fr);
+    if (old) results.replaceChild(box, old); else results.appendChild(box);
+    function say(text) { hint.textContent = text; hint.hidden = !text; }
+    var editing = false;
+    edit.addEventListener("click", function () {
+      var doc = frame.contentDocument;
+      if (!doc) { say("This piece is still loading. Try again in a moment."); return; }
+      if (!editing) {
+        doc.designMode = "on"; editing = true; fr.className = "frame editing";
+        edit.textContent = "Done editing"; edit.className = "btn small";
+        say("Click any words in the piece and type. Press Done editing when you finish.");
+      } else {
+        doc.designMode = "off";
+        keep(id, "<!doctype html>" + NL + doc.documentElement.outerHTML);
+      }
+    });
+    ask.addEventListener("click", function () { change.hidden = !change.hidden; if (!change.hidden) words.focus(); });
+    send.addEventListener("click", function () {
+      var wish = words.value.trim();
+      if (!wish) { say("Type what you would like changed first."); return; }
+      send.disabled = true; say("Making that change. This can take a minute.");
+      call(Object.assign({ step: "revise", piece: id, plan: S.plan, html: withTokens(S.html[id]), change: wish }, S.base)).then(function (t) {
+        var next = withImages(bare(t));
+        if (next.indexOf("<") < 0) throw new Error("No design came back.");
+        keep(id, next);
+      }).catch(function (err) { send.disabled = false; say("That change did not work: " + err.message); });
+    });
+    undo.addEventListener("click", function () { var back = S.prev[id]; delete S.prev[id]; S.html[id] = back; changed(id); });
+    get.addEventListener("click", function () { download(S.name + " - " + label(id) + ".html", S.html[id], "text/html"); });
+  }
+  function keep(id, html) { S.prev[id] = S.html[id]; S.html[id] = html; changed(id); }
+  // After any edit: redraw the piece, and if it is the landing page that tracking links open, store the new version.
+  function changed(id) {
+    S.edited = true;
+    show(id);
+    if (id === "lp" && S.track && S.track.hosted) fetch(API_URL + "?track=page&camp=" + S.track.camp + "&key=" + S.track.key, { method: "POST", headers: MMAuth.headers("text/html", S.code), body: S.html.lp }).catch(function () {});
+  }
+
+  // Step 1 of a build: three looks for the first piece. The owner picks one and the rest follows it.
+  function showOptions(opts) {
+    results.innerHTML = "";
+    var box = el("section", "options piece"), grid = el("div", "opt-grid"), size = frameSize(S.lead) || [640, 760];
+    box.id = "options";
+    box.appendChild(el("h3", "", "Pick your look"));
+    box.appendChild(el("p", "hint", "These are " + opts.length + " takes on your " + label(S.lead).toLowerCase() + ". Pick one and every other piece will match it. You can still edit anything afterward."));
+    opts.forEach(function (o) {
+      var card = el("div", "opt"), view = el("div", "opt-view"), frame = makeFrame(S.lead, withImages(o.raw)), use = el("button", "btn small", "Use this look");
+      card.appendChild(el("h4", "", LOOK_NAMES[o.look]));
+      frame.removeAttribute("width"); frame.removeAttribute("height");
+      frame.style.width = size[0] + "px"; frame.style.height = size[1] + "px"; frame.style.transformOrigin = "0 0";
+      function fit() { var k = view.clientWidth / size[0]; frame.style.transform = "scale(" + k + ")"; view.style.height = Math.round(size[1] * k) + "px"; }
+      view.appendChild(frame); card.appendChild(view);
+      use.type = "button"; use.setAttribute("aria-label", "Use the " + LOOK_NAMES[o.look] + " look");
+      use.addEventListener("click", function () {
+        Array.prototype.forEach.call(grid.querySelectorAll("button"), function (b) { b.disabled = true; });
+        S.look = o.look; S.sample = o.raw;
+        buildRest();
+      });
+      card.appendChild(use); grid.appendChild(card);
+      setTimeout(fit, 0); window.addEventListener("resize", fit);
+    });
+    box.appendChild(grid); results.appendChild(box);
+  }
+  // Step 2: every piece of the campaign, in the chosen look.
+  function buildRest() {
+    var go = document.getElementById("go"), chain = Promise.resolve();
+    results.innerHTML = "";
+    S.ids.forEach(function (id, n) {
+      chain = chain.then(function () {
+        note("ok", "Designing " + label(id) + " (" + (n + 1) + " of " + S.ids.length + "). Each piece can take a minute.");
+        var match = id === "tp" ? {} : { look: S.look, sample: S.sample };
+        var got = id === S.lead ? Promise.resolve(S.sample) : call(Object.assign({ step: "piece", piece: id, plan: S.plan }, match, S.base)).then(bare);
+        return got.then(function (raw) { S.html[id] = withImages(raw); S.made++; show(id); });
+      });
+    });
+    chain.then(function () {
+      note("ok", "Your campaign is ready below. Edit anything you like, then press Deploy at the bottom.");
+    }).catch(function (err) {
+      note("err", "Something went wrong: " + err.message + " Pieces already made are still below.");
+    }).then(function () { go.disabled = false; wrapUp(); });
+  }
+  // Step 3: file a draft copy, switch on tracking, add it to the account, then offer finishing ideas and Deploy.
+  function wrapUp() {
+    var b = S.b, saver = S.saver;
+    S.ids.forEach(function (id) { if (S.html[id]) saver.add(label(id) + ".html", S.html[id], "text/html"); });
+    saver.add("Brief.txt", briefText(b, S.campaign), "text/plain");
+    saver.add("Campaign map and schedule.txt", scheduleText(), "text/plain");
+    if (assets.logo) saver.image("Uploaded logo.png", assets.logo);
+    assets.photos.forEach(function (ph, n) { saver.image("Uploaded photo " + (n + 1) + ".jpg", ph); });
+    if (assets.list && b.list.indexOf("upload") > -1) saver.add("Uploaded mailing list." + assets.list.name.split(".").pop().toLowerCase(), assets.list, assets.list.type || "application/octet-stream");
+    if (assets.emailFile && b.emaillist.indexOf("own email") > -1) saver.add("Uploaded email list." + assets.emailFile.name.split(".").pop().toLowerCase(), assets.emailFile, assets.emailFile.type || "application/octet-stream");
+    var folder = S.name + " - " + stamp() + (b.list.indexOf("get a list") > -1 || b.emaillist.indexOf("get email") > -1 ? " - list requested" : "");
+    (S.made ? addTracking(S.code, S.name, b, S.campaign, S.html.lp || "") : Promise.resolve(null)).then(function (t) {
+      if (t && !t.error) { S.track = t; saver.add("Mailing list with tracking codes.csv", t.csv, "text/csv"); saver.add("Results link.txt", t.note, "text/plain"); }
+    }).catch(function () {}).then(function () {
+      saver.finish(folder);
+      if (S.made && signedIn()) return addToAccount();
+    }).catch(function () {}).then(function () {
+      if (!S.made) return;
+      if (S.spec && S.html.pc1f) adviseFinishes();
+      showDeploy();
+    });
+  }
+
+  // MailMind looks at the finished designs and the owner's photos and suggests finishes that suit them.
+  function adviseFinishes() {
+    var box = el("section", "piece"), list = el("ul", "ideas-list");
+    box.id = "finish-ideas";
+    box.appendChild(el("h3", "", "Finishing ideas for your design"));
+    var line = el("p", "hint", "Looking at your design and photos...");
+    box.appendChild(line); box.appendChild(list); results.appendChild(box);
+    call(Object.assign({ step: "finish", html: withTokens(S.html.pc1f) + NL + withTokens(S.html.pc1b || ""), photos: assets.photos.slice(0, 3) }, S.base)).then(function (t) {
+      var ideas = t.split(NL).map(function (row) { return row.split("|").map(function (x) { return x.trim(); }); }).filter(function (r) { return r.length >= 3 && r[0] && r[0].toLowerCase() !== "none"; }).slice(0, 3);
+      if (!ideas.length) { line.textContent = "Plain printing suits this design. No extra finish is needed."; return; }
+      line.textContent = "Optional extras that would suit this design. Each one adds cost, and the team confirms it for your press run.";
+      ideas.forEach(function (r) {
+        var li = document.createElement("li"), box2 = Array.prototype.filter.call(form.elements.finish, function (c) { return r[0].toLowerCase().indexOf(c.value.toLowerCase()) === 0 || c.value.toLowerCase().indexOf(r[0].toLowerCase()) === 0; })[0];
+        li.appendChild(el("b", "", r[0])); li.appendChild(document.createTextNode(" on " + r[1].replace(/\.$/, "") + ". " + r[2] + " "));
+        if (box2) {
+          var add = el("button", "btn ghost small", box2.checked ? "Added" : "Add to my print specs");
+          add.type = "button"; add.disabled = box2.checked;
+          add.addEventListener("click", function () { box2.checked = true; add.textContent = "Added"; add.disabled = true; var sp = document.getElementById("dep-specs"); if (sp) sp.textContent = "Print specs: " + specText() + "."; });
+          li.appendChild(add);
+        }
+        list.appendChild(li);
+      });
+    }).catch(function () { line.textContent = "Finishing ideas are not available right now. You can still pick finishes in part 4."; });
+  }
+
+  // Deploy: the owner approves the designs. The final files, print specs and schedule go to the MailMind team.
+  function showDeploy() {
+    var box = el("section", "piece"), ul = document.createElement("ul"), email = S.campaign === "email";
+    box.id = "deploy";
+    box.appendChild(el("h3", "", "Deploy this campaign"));
+    [email ? "Sends your final emails and pages, and your schedule, to the MailMind team to set up." : "Sends your final designs, print specs and schedule to the MailMind team for printing and mailing.",
+     email ? "The team confirms your send dates before anything goes out." : "You get an email when your print proof is ready. Nothing prints until you approve it, and the price is confirmed first.",
+     email ? "" : "Approve the proof by the date in that email to keep your in-home date."].forEach(function (t) { if (t) ul.appendChild(el("li", "", t)); });
+    ul.className = "ideas-list"; box.appendChild(ul);
+    var grid = el("div", "grid"), lab = el("label", "", email ? "Send date for your first email" : "In-home date for your first mailing"), date = document.createElement("input"), sp = el("div", "speed");
+    date.type = "date"; date.id = "dep-date"; date.value = form.elements.inhome.value;
+    lab.appendChild(date); grid.appendChild(lab); grid.appendChild(sp); box.appendChild(grid);
+    var sched = el("ol", "map"), specs = el("p", "hint", ""), agree = el("label", "check"), tick = document.createElement("input"), go = el("button", "btn", "Deploy campaign"), status = el("div", "");
+    specs.id = "dep-specs"; sched.id = "dep-schedule";
+    tick.type = "checkbox"; tick.id = "dep-ok";
+    agree.appendChild(tick); agree.appendChild(el("span", "", "I have reviewed every piece and it is ready" + (email ? " to send." : " for a print proof.")));
+    go.type = "button"; go.id = "dep-go"; status.setAttribute("role", "status");
+    box.appendChild(sched); box.appendChild(specs); box.appendChild(agree);
+    var row = el("p", ""); row.style.margin = "14px 0 0"; row.appendChild(go); box.appendChild(row); box.appendChild(status);
+    results.appendChild(box);
+    function fill() {
+      var s = speed();
+      sp.className = "speed " + s.cls; sp.textContent = s.text;
+      sched.innerHTML = document.getElementById("map-view").innerHTML;
+      specs.textContent = "Print specs: " + specText() + ".";
+    }
+    function tell(kind, text) { status.innerHTML = ""; var d = el("div", "note " + kind, text); status.appendChild(d); }
+    date.addEventListener("change", function () { form.elements.inhome.value = date.value; drawSchedule(); fill(); });
+    fill();
+    go.addEventListener("click", function () {
+      var s = speed();
+      if (!date.value || s.key === "past") { tell("err", "Pick " + (email ? "a send date" : "an in-home date") + " first."); date.focus(); return; }
+      if (s.key === "soon") { tell("err", "That date is too soon for mail. Pick a later date, or talk to the MailMind team first."); return; }
+      if (!tick.checked) { tell("err", "Tick the box to confirm you have reviewed every piece."); return; }
+      go.disabled = true; tell("warn", "Sending your campaign to the MailMind team...");
+      var fin = newSaver(S.code), folder = S.name + " - DEPLOYED " + stamp(), lines = scheduleLines();
+      S.ids.forEach(function (id) { if (S.html[id]) fin.add(label(id) + ".html", S.html[id], "text/html"); });
+      fin.add("Campaign map and schedule.txt", scheduleText(), "text/plain");
+      fin.add("Print order.txt", ["MailMind print order", "", "Business: " + S.name, "Campaign: " + S.campaign, "Print specs: " + specText(), "Timing: " + s.text, "Quantity: " + S.b.quantity, "Mailing list: " + (listNote() || S.b.list), "Contact: " + S.b.email + " " + S.b.phone, ""].concat(lines).join(String.fromCharCode(13) + NL), "text/plain");
+      if (S.track) fin.add("Mailing list with tracking codes.csv", S.track.csv, "text/csv");
+      fin.finish(folder).then(function () {
+        return fetch(API_URL + "?deploy=send", { method: "POST", headers: MMAuth.headers("application/json", S.code), body: JSON.stringify({ business: S.name, type: S.campaign, start: date.value, map: mapCompact(), speed: s.key, schedule: lines, pieces: S.made, quantity: S.b.quantity, specs: specText(), list: listNote() || S.b.list, folder: folder, email: S.b.email, phone: S.b.phone, id: S.record, camp: S.track ? S.track.camp : "" }) });
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The order could not be sent."); }); }).then(function () {
+        S.deployed = true; go.textContent = "Deployed";
+        tell("ok", email ? "Deployed. The MailMind team has your campaign and will confirm your send dates." : "Deployed. The MailMind team has your order. Watch your email for the print proof: approving it on time keeps your in-home date.");
+      }).catch(function (err) { go.disabled = false; tell("err", err.message + " Please try again."); });
+    });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    var b = fullBrief(), campaign = campaignType();
+    var code = signedIn() ? "" : form.elements.code.value.trim();
+    var name = b.business.split("/").join(" ") || "MailMind";
+    results.innerHTML = "";
+    if (!API_URL) {
+      note("warn", "Your answers are saved, but the campaign generator isn't connected yet. Your brief was downloaded so the MailMind team can build your campaign.");
+      download(name + " - MailMind brief.txt", briefText(b, campaign), "text/plain");
+      return;
+    }
+    if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
+    var go = document.getElementById("go");
+    go.disabled = true;
+    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: CAMPAIGNS[campaign], lead: campaign === "email" ? "em1" : "pc1f", plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
+    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, listFile: listNote(), emailFile: emailNote() };
+    note("ok", "Planning your campaign...");
+    call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
+      S.plan = plan;
+      S.saver.add("Creative plan.txt", plan || "No plan text.", "text/plain");
+      note("ok", "Designing 3 looks for your " + label(S.lead).toLowerCase() + ". This can take a couple of minutes.");
+      return Promise.all(["a", "b", "c"].map(function (k) {
+        return call(Object.assign({ step: "piece", piece: S.lead, plan: plan, look: k }, S.base)).then(function (t) { return { look: k, raw: bare(t) }; }).catch(function (err) { return { look: k, error: err.message }; });
+      }));
+    }).then(function (opts) {
+      var good = opts.filter(function (o) { return o.raw && o.raw.indexOf("<") > -1; });
+      if (!good.length) throw new Error(opts[0].error || "No designs came back.");
+      showOptions(good);
+      note("ok", "Pick the look you like best. The rest of your campaign will match it.");
+    }).catch(function (err) {
+      note("err", "Something went wrong: " + err.message);
+      go.disabled = false;
+    });
+  });
+</script>
+</body>
+</html>
