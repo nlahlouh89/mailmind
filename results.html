@@ -27,6 +27,7 @@
       <li class="tile"><b id="t-rate">0%</b><span>response rate</span></li>
       <li class="tile"><b id="t-visits">0</b><span>total visits</span></li>
     </ul>
+    <p class="small" id="r-calls" hidden></p>
     <div class="row"><button type="button" class="btn ghost" id="refresh">Refresh</button><span class="small" id="updated"></span></div>
 
     <section class="card" id="touch-card">
@@ -72,7 +73,7 @@
 <script>
 (function () {
   var state = document.getElementById("state"), report = document.getElementById("report");
-  var TYPES = { single: "One postcard", series: "3-postcard series", full: "Full campaign", email: "Email campaign" };
+  var TYPES = { single: "One mailing", series: "3-mailing series", full: "Full campaign", email: "Email campaign" };
   var ORDER = ["p1", "p2", "p3", "em", "direct"];
   var data = null, names = {};
   function el(id) { return document.getElementById(id); }
@@ -100,6 +101,9 @@
     el("r-sub").textContent = (TYPES[data.type] || "Campaign") + " · tracking since " + dateText(data.created) + " · code " + data.camp;
     el("r-headline").textContent = who.length ? who.length + " of " + total + (total === 1 ? " person has" : " people have") + " responded (" + rate + "%)." : "No responses yet. A visit shows up here within about a minute of someone using their link.";
     el("t-total").textContent = total; el("t-resp").textContent = who.length; el("t-rate").textContent = rate + "%"; el("t-visits").textContent = visits;
+    var tapped = Object.keys(data.callers || {}).length;
+    el("r-calls").textContent = tapped ? tapped + (tapped === 1 ? " person" : " people") + " tapped the phone number on the landing page." : "";
+    el("r-calls").hidden = !tapped;
     el("updated").textContent = "Updated " + timeText(Date.now()) + (data.more ? ". Showing the first 10,000 visits." : "");
 
     // By touch: one bar per link type that has been used.
@@ -165,7 +169,12 @@
     el("refresh").disabled = true;
     fetch(MMTrack.cfg.api + "/stats/" + encodeURIComponent(parts[0]) + "?k=" + encodeURIComponent(parts[1]), { cache: "no-store" }).then(function (r) {
       return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Results could not be loaded."); return j; });
-    }).then(function (j) { j.camp = parts[0]; data = j; render(); }).catch(function (e) {
+    }).then(function (j) {
+      // Taps on the landing page's phone number are counted apart from visits.
+      j.camp = parts[0]; j.callers = {};
+      j.events = (j.events || []).filter(function (e) { if (e[1] !== "call") return true; j.callers[e[0]] = 1; return false; });
+      data = j; render();
+    }).catch(function (e) {
       if (!data) report.hidden = true;
       say("err", e && e.message && e.message.indexOf("results link") > -1 ? e.message : "Results could not be loaded right now. Please try again in a minute.");
     }).then(function () { el("refresh").disabled = false; });
