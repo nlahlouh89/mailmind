@@ -5,6 +5,7 @@
 //   ACCESS_CODE        the invite code business owners type on the site
 //   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive
 // Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
+// STORE also keeps response tracking: one record per tracked campaign, its landing page, and one small entry per visit.
 var ALLOWED_ORIGIN = "https://nlahlouh89.github.io";
 var MODEL = "claude-sonnet-5-5";
 var NL = String.fromCharCode(10);
@@ -38,7 +39,7 @@ var PIECES = {
   em1: EMAIL + " Email 1 follows postcard 1 and introduces the offer.",
   em2: EMAIL + " Email 2 follows postcard 2 and leads with the reasons to choose this business.",
   em3: EMAIL + " Email 3 is the last call before the offer ends.",
-  lp: PAGE + " This is the landing page the QR code opens. It greets «First Name», shows the offer and «Unique Promo Code», lists the reasons to choose the business, and has a short contact form (name, phone, email, message) whose action is [FORM ADDRESS].",
+  lp: PAGE + " This is the landing page the QR code opens. It greets «First Name», shows the offer and «Unique Promo Code», lists the reasons to choose the business, and has a short contact form (name, phone, email, message) whose action is [FORM ADDRESS]. Show an expiration date only when the brief gives an exact date.",
   ty: PAGE + " This is the thank-you page shown after the form is sent. Confirm the request and say what happens next in 3 steps.",
   tyem: EMAIL + " This is the thank-you email sent after someone responds. Confirm the request and say what happens next."
 };
@@ -67,6 +68,25 @@ function typeFor(n) {
   return "text/plain; charset=utf-8";
 }
 
+// Response tracking. Campaign and person codes use letters and digits that are hard to misread.
+var CODE_RULE = /^[A-HJKMNP-Z2-9]{6}$/;
+var KEY_RULE = /^[A-HJKMNP-Z2-9]{20}$/;
+var SOURCES = { p1: 1, p2: 1, p3: 1, em: 1 };
+var PAGE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src https: data:; form-action mailto:; base-uri 'none'" };
+var STATS_HEADERS = { "Content-Type": "application/json", "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Cache-Control": "no-store" };
+function esc(s) { return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
+function plainPage(status, inner) {
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MailMind</title></head><body style="font-family:Arial,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;color:#221f5e">' + inner + "</body></html>", { status: status, headers: PAGE_HEADERS });
+}
+// Puts one person's details into the campaign's landing page. Anything still in guillemets afterwards is removed.
+function fillPage(html, camp, code, person) {
+  var first = esc(person[1] || "there");
+  var form = camp.email ? "mailto:" + esc(camp.email) + "?subject=" + encodeURIComponent(camp.name + " offer " + code) : "#";
+  var out = html.split("«First Name»").join(first).split("«Full Name»").join(first).split("«Unique Promo Code»").join(code).split("[FORM ADDRESS]").join(form);
+  out = out.split("«Offer Expiration Date»").join(camp.exp ? esc(camp.exp) : "soon");
+  return out.replace(/«[^»<]{1,60}»/g, "");
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors() });
@@ -79,8 +99,75 @@ export default {
       if (!parked) return new Response("Not found", { status: 404 });
       return new Response(parked, { headers: { "Content-Type": typeFor(wanted), "Content-Disposition": "attachment", "Content-Security-Policy": "sandbox", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
     }
+    // Response tracking: a personal link. It records the visit against its list row, then shows the campaign's landing page.
+    if (request.method === "GET" && url.pathname.indexOf("/go/") === 0 && env.STORE) {
+      var seg = url.pathname.slice(4).split("/");
+      var camp = CODE_RULE.test(seg[0] || "") ? await env.STORE.get("c/" + seg[0], { type: "json" }) : null;
+      var person = camp && CODE_RULE.test(seg[1] || "") ? camp.rows[seg[1]] : null;
+      if (!person) return plainPage(404, "<h1>This link is not active.</h1><p>Please check the code on your mailer and try again.</p>");
+      var purpose = (request.headers.get("Sec-Purpose") || request.headers.get("Purpose") || "").toLowerCase();
+      if (purpose.indexOf("prefetch") < 0) {
+        var now = Date.now();
+        await env.STORE.put("ev/" + seg[0] + "/" + ("00000000" + now.toString(36)).slice(-9) + "-" + Math.random().toString(36).slice(2, 6), "", { metadata: { c: seg[1], s: SOURCES[seg[2]] ? seg[2] : "direct", t: now } });
+      }
+      var landing = camp.hosted ? await env.STORE.get("lp/" + seg[0]) : null;
+      if (landing) return new Response(fillPage(landing, camp, seg[1], person), { headers: PAGE_HEADERS });
+      if (camp.dest) return Response.redirect(camp.dest + (camp.dest.indexOf("?") < 0 ? "?" : "&") + "promo=" + seg[1], 302);
+      return plainPage(200, "<h1>" + esc(camp.name) + "</h1><p>Your promo code is <b>" + seg[1] + "</b>.</p>" + (camp.phone ? "<p>Call " + esc(camp.phone) + " and mention this code.</p>" : ""));
+    }
+    // Response tracking: the numbers behind a campaign's results page. The private key in the results link is required.
+    if (request.method === "GET" && url.pathname.indexOf("/stats/") === 0 && env.STORE) {
+      var sc = url.pathname.slice(7), sk = url.searchParams.get("k") || "";
+      var rec = CODE_RULE.test(sc) && KEY_RULE.test(sk) ? await env.STORE.get("c/" + sc, { type: "json" }) : null;
+      if (!rec || rec.key !== sk) return new Response(JSON.stringify({ error: "That results link is not right." }), { status: 404, headers: STATS_HEADERS });
+      var events = [], cursor = null, pages = 0;
+      do {
+        var batch = await env.STORE.list(cursor ? { prefix: "ev/" + sc + "/", cursor: cursor } : { prefix: "ev/" + sc + "/" });
+        batch.keys.forEach(function (k) { if (k.metadata) events.push([k.metadata.c, k.metadata.s, k.metadata.t]); });
+        cursor = batch.list_complete ? null : batch.cursor;
+        pages++;
+      } while (cursor && pages < 10);
+      var numbers = {};
+      Object.keys(rec.rows).forEach(function (c) { numbers[c] = rec.rows[c][0]; });
+      return new Response(JSON.stringify({ name: rec.name, type: rec.type, created: rec.created, total: rec.n, hosted: !!rec.hosted, dest: rec.dest, rows: numbers, events: events, more: !!cursor }), { headers: STATS_HEADERS });
+    }
     if (request.method !== "POST") return reply(405, { error: "Use POST." });
     if (request.headers.get("Origin") !== ALLOWED_ORIGIN) return reply(403, { error: "This site is not allowed." });
+    // Response tracking: registering a campaign's codes, and storing the landing page its links open.
+    var track = url.searchParams.get("track");
+    if (track) {
+      if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+      if (!env.STORE) return reply(200, { tracked: false });
+      if (track === "new") {
+        if (Number(request.headers.get("Content-Length") || 0) > 1500000) return reply(413, { error: "That list is too long to track." });
+        var reg;
+        try { reg = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
+        if (!CODE_RULE.test(reg.camp || "") || !KEY_RULE.test(reg.key || "") || !Array.isArray(reg.rows) || !reg.rows.length || reg.rows.length > 5000) return reply(400, { error: "Unknown request." });
+        if (await env.STORE.get("c/" + reg.camp)) return reply(409, { error: "That campaign code is taken." });
+        var people = {};
+        for (var i = 0; i < reg.rows.length; i++) {
+          var pc = String((reg.rows[i] || [])[0] || "");
+          if (!CODE_RULE.test(pc) || people[pc]) return reply(400, { error: "Unknown request." });
+          people[pc] = [i + 1, String(reg.rows[i][1] || "").slice(0, 40)];
+        }
+        var dest = String(reg.dest || "").trim().slice(0, 300);
+        if (!/^https?:[/][/][^ "<>]+$/.test(dest)) dest = "";
+        var mail = String(reg.email || "").trim().slice(0, 120);
+        if (!/^[^@ "<>?&]+@[^@ "<>?&]+$/.test(mail)) mail = "";
+        await env.STORE.put("c/" + reg.camp, JSON.stringify({ v: 1, name: String(reg.name || "Campaign").slice(0, 120), type: String(reg.type || "").slice(0, 12), dest: dest, email: mail, phone: String(reg.phone || "").slice(0, 40), exp: String(reg.exp || "").slice(0, 60), key: reg.key, created: Date.now(), n: reg.rows.length, rows: people }));
+        return reply(200, { tracked: true, camp: reg.camp, count: reg.rows.length });
+      }
+      if (track === "page") {
+        var tc = url.searchParams.get("camp") || "";
+        var owner = CODE_RULE.test(tc) ? await env.STORE.get("c/" + tc, { type: "json" }) : null;
+        if (!owner || owner.key !== url.searchParams.get("key")) return reply(400, { error: "Unknown request." });
+        if (Number(request.headers.get("Content-Length") || 0) > 4000000) return reply(413, { error: "That page is too large to host." });
+        await env.STORE.put("lp/" + tc, request.body);
+        if (!owner.hosted) { owner.hosted = true; await env.STORE.put("c/" + tc, JSON.stringify(owner)); }
+        return reply(200, { hosted: true });
+      }
+      return reply(400, { error: "Unknown request." });
+    }
     // Saving a copy of a finished campaign. Each file is parked in STORE, then one short note tells the
     // OneDrive automation where to pick the files up. Large bodies are passed through without being read here.
     var save = url.searchParams.get("save");
