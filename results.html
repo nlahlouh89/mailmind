@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Campaign results | MailMind AI</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">Campaign results</span></div></header>
+<main class="wrap">
+  <div id="state" class="note warn" role="status">Loading your results...</div>
+  <div id="report" hidden>
+    <p class="eyebrow">RESPONSE TRACKING</p>
+    <h1 id="r-name"></h1>
+    <p class="sub" id="r-sub"></p>
+    <p class="headline" id="r-headline"></p>
+    <ul class="tiles">
+      <li class="tile"><b id="t-total">0</b><span>people on the list</span></li>
+      <li class="tile"><b id="t-resp">0</b><span>responded</span></li>
+      <li class="tile"><b id="t-rate">0%</b><span>response rate</span></li>
+      <li class="tile"><b id="t-visits">0</b><span>total visits</span></li>
+    </ul>
+    <div class="row"><button type="button" class="btn ghost" id="refresh">Refresh</button><span class="small" id="updated"></span></div>
+
+    <section class="card" id="touch-card">
+      <h2>People who responded, by touch</h2>
+      <p class="hint">Which mailing or email brought each person in. Someone who used two links is counted under both.</p>
+      <ul class="bars" id="touch-bars"></ul>
+    </section>
+
+    <section class="card" id="day-card">
+      <h2>Visits by day</h2>
+      <p class="hint" id="day-hint"></p>
+      <div class="days" id="day-cols" role="img"></div>
+      <div class="axis"><span id="day-first"></span><span id="day-last"></span></div>
+    </section>
+
+    <details id="who">
+      <summary>Who responded</summary>
+      <div>
+        <div class="row" style="margin-top:0">
+          <label class="btn ghost" style="cursor:pointer">Add my coded list to see names<input type="file" id="names" accept=".csv,text/csv" hidden></label>
+          <button type="button" class="btn ghost" id="export">Download this table</button>
+        </div>
+        <p class="small" id="names-hint">Names are not stored with these results. Add your "Mailing list with tracking codes" file and it is matched on this device only.</p>
+        <div class="scroll"><table><thead><tr><th>MailMind ID</th><th>Promo code</th><th id="th-name" hidden>Name</th><th>First visit</th><th>Last visit</th><th class="num">Visits</th><th>Came from</th></tr></thead><tbody id="who-rows"></tbody></table></div>
+      </div>
+    </details>
+    <details>
+      <summary>Mail delivery tracking</summary>
+      <div><ul><li>Not connected yet.</li><li>Delivery scans come from the mailroom's USPS barcode data. Once that is shared, delivered counts will show here.</li></ul></div>
+    </details>
+    <details>
+      <summary>How to read these numbers</summary>
+      <div><ul>
+        <li>A visit is counted each time a personal link or QR code is opened.</li>
+        <li>A person counts as responded once, however many times they visit.</li>
+        <li>Email security tools sometimes open links before a person does. That can add visits under Email.</li>
+        <li>Phone calls and walk-ins that give a promo code are not counted here.</li>
+      </ul></div>
+    </details>
+  </div>
+</main>
+<script src="track.js"></script>
+<script>
+(function () {
+  var state = document.getElementById("state"), report = document.getElementById("report");
+  var TYPES = { single: "One postcard", series: "3-postcard series", full: "Full campaign", email: "Email campaign" };
+  var ORDER = ["p1", "p2", "p3", "em", "direct"];
+  var data = null, names = {};
+  function el(id) { return document.getElementById(id); }
+  function say(kind, text) { state.className = "note " + kind; state.textContent = text; state.hidden = false; }
+  function day(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function dateText(t) { return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
+  function timeText(t) { return new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+  function pad(n, total) { var d = String(total).length < 4 ? 4 : String(total).length; n = String(n); while (n.length < d) n = "0" + n; return n; }
+
+  function people() {
+    var by = {};
+    data.events.forEach(function (e) {
+      var p = by[e[0]] || (by[e[0]] = { code: e[0], first: e[2], last: e[2], visits: 0, touches: {} });
+      p.visits++; p.touches[e[1]] = true;
+      if (e[2] < p.first) p.first = e[2];
+      if (e[2] > p.last) p.last = e[2];
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.last - a.last; });
+  }
+
+  function render() {
+    var who = people(), total = data.total, visits = data.events.length;
+    var rate = total ? Math.round(who.length / total * 1000) / 10 : 0;
+    el("r-name").textContent = data.name;
+    el("r-sub").textContent = (TYPES[data.type] || "Campaign") + " · tracking since " + dateText(data.created) + " · code " + data.camp;
+    el("r-headline").textContent = who.length ? who.length + " of " + total + (total === 1 ? " person has" : " people have") + " responded (" + rate + "%)." : "No responses yet. A visit shows up here within about a minute of someone using their link.";
+    el("t-total").textContent = total; el("t-resp").textContent = who.length; el("t-rate").textContent = rate + "%"; el("t-visits").textContent = visits;
+    el("updated").textContent = "Updated " + timeText(Date.now()) + (data.more ? ". Showing the first 10,000 visits." : "");
+
+    // By touch: one bar per link type that has been used.
+    var counts = {};
+    who.forEach(function (p) { Object.keys(p.touches).forEach(function (s) { counts[s] = (counts[s] || 0) + 1; }); });
+    var used = ORDER.filter(function (s) { return counts[s]; });
+    var top = Math.max.apply(null, used.map(function (s) { return counts[s]; }).concat([1]));
+    var bars = el("touch-bars"); bars.innerHTML = "";
+    used.forEach(function (s) {
+      var li = document.createElement("li"), label = MMTrack.TOUCH_NAMES[s] || s;
+      li.title = label + ": " + counts[s] + (counts[s] === 1 ? " person" : " people");
+      li.innerHTML = "<span></span><span class='track'><span class='fill'></span></span><span class='n'></span>";
+      li.children[0].textContent = label;
+      li.children[1].firstChild.style.width = (counts[s] / top * 100) + "%";
+      li.children[2].textContent = counts[s];
+      bars.appendChild(li);
+    });
+    el("touch-card").hidden = !used.length;
+
+    // By day: one thin column per day from the first visit to today, at most the last 60 days.
+    var cols = el("day-cols"); cols.innerHTML = "";
+    el("day-card").hidden = !visits;
+    if (visits) {
+      var perDay = {}, firstDay = day(Date.now());
+      data.events.forEach(function (e) { var d = day(e[2]); perDay[d] = (perDay[d] || 0) + 1; if (d < firstDay) firstDay = d; });
+      var today = day(Date.now()), list = [];
+      for (var d = new Date(today), i = 0; i < 60 && d.getTime() >= firstDay; i++) { list.unshift(d.getTime()); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); }
+      while (list.length < 7) { var f = new Date(list[0]); list.unshift(new Date(f.getFullYear(), f.getMonth(), f.getDate() - 1).getTime()); }
+      var peak = Math.max.apply(null, list.map(function (t) { return perDay[t] || 0; }).concat([1]));
+      list.forEach(function (t) {
+        var n = perDay[t] || 0, col = document.createElement("div");
+        col.className = "col"; col.tabIndex = 0;
+        col.innerHTML = "<span class='tip'></span><i></i>";
+        col.firstChild.textContent = dateText(t) + ": " + n + (n === 1 ? " visit" : " visits");
+        col.lastChild.style.height = n ? Math.max(3, n / peak * 100) + "%" : "0";
+        cols.appendChild(col);
+      });
+      cols.setAttribute("aria-label", "Visits per day from " + dateText(list[0]) + " to " + dateText(list[list.length - 1]) + ". Busiest day had " + peak + ".");
+      el("day-first").textContent = dateText(list[0]); el("day-last").textContent = "Today";
+      el("day-hint").textContent = "Busiest day: " + peak + (peak === 1 ? " visit." : " visits.") + " Point at a bar for its date and count.";
+    }
+
+    // Table of responders.
+    var rows = el("who-rows"); rows.innerHTML = "";
+    var showNames = Object.keys(names).length > 0;
+    el("th-name").hidden = !showNames;
+    who.forEach(function (p) {
+      var tr = document.createElement("tr");
+      var cells = [data.camp + "-" + pad(data.rows[p.code] || 0, total), p.code];
+      if (showNames) cells.push(names[p.code] || "");
+      cells.push(timeText(p.first), timeText(p.last), p.visits, ORDER.filter(function (s) { return p.touches[s]; }).map(function (s) { return MMTrack.TOUCH_NAMES[s]; }).join(", "));
+      cells.forEach(function (c, i) { var td = document.createElement("td"); td.textContent = c; if (c === p.visits && i === cells.length - 2) td.className = "num"; tr.appendChild(td); });
+      rows.appendChild(tr);
+    });
+    if (!who.length) { var tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.textContent = "Nobody has used their link yet."; tr.appendChild(td); rows.appendChild(tr); }
+    el("who").querySelector("summary").textContent = "Who responded (" + who.length + ")";
+    state.hidden = true; report.hidden = false;
+  }
+
+  function load() {
+    var parts = location.hash.replace("#", "").split(".");
+    if (parts.length !== 2 || !parts[0] || !parts[1]) { report.hidden = true; say("warn", "Open this page from the results link in your MailMind campaign folder."); return; }
+    el("refresh").disabled = true;
+    fetch(MMTrack.cfg.api + "/stats/" + encodeURIComponent(parts[0]) + "?k=" + encodeURIComponent(parts[1]), { cache: "no-store" }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Results could not be loaded."); return j; });
+    }).then(function (j) { j.camp = parts[0]; data = j; render(); }).catch(function (e) {
+      if (!data) report.hidden = true;
+      say("err", e && e.message && e.message.indexOf("results link") > -1 ? e.message : "Results could not be loaded right now. Please try again in a minute.");
+    }).then(function () { el("refresh").disabled = false; });
+  }
+
+  el("refresh").addEventListener("click", load);
+  window.addEventListener("hashchange", load);
+  el("names").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    MMTrack.read(f).then(function (text) {
+      var rows = MMTrack.parseCsv(text), head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
+      var at = head.indexOf("promo code"), first = head.indexOf("first name"), last = head.indexOf("last name"), full = head.indexOf("full name"), biz = head.indexOf("business name");
+      if (full < 0) full = head.indexOf("name");
+      if (at < 0) { el("names-hint").textContent = "That file has no Promo Code column. Use the list with tracking codes from your campaign folder."; return; }
+      names = {}; var found = 0;
+      rows.slice(1).forEach(function (r) {
+        var n = first > -1 || last > -1 ? [(r[first] || ""), (r[last] || "")].join(" ").trim() : (full > -1 ? (r[full] || "").trim() : "");
+        if (biz > -1 && (r[biz] || "").trim()) n = n ? n + ", " + r[biz].trim() : r[biz].trim();
+        if (r[at] && data && data.rows[r[at].trim()]) { names[r[at].trim()] = n; found++; }
+      });
+      el("names-hint").textContent = found ? "Matched " + found + " people from your list. Names stay on this device." : "None of the codes in that file belong to this campaign.";
+      if (data) render();
+    });
+  });
+  el("export").addEventListener("click", function () {
+    if (!data) return;
+    var out = [["MailMind ID", "Promo Code", "Name", "First visit", "Last visit", "Visits", "Came from"]];
+    people().forEach(function (p) {
+      out.push([data.camp + "-" + pad(data.rows[p.code] || 0, data.total), p.code, names[p.code] || "", new Date(p.first).toISOString(), new Date(p.last).toISOString(), p.visits, ORDER.filter(function (s) { return p.touches[s]; }).map(function (s) { return MMTrack.TOUCH_NAMES[s]; }).join("; ")]);
+    });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([MMTrack.toCsv(out)], { type: "text/csv" }));
+    a.download = data.name + " - responders.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  load();
+})();
+</script>
+</body>
+</html>
