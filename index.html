@@ -123,7 +123,7 @@
   @media (max-width: 800px) {
     .band { padding: 76px 0; } .hero2 { padding: 72px 0 84px; }
     .cards, .versus, .steps3 { grid-template-columns: minmax(0, 1fr); }
-    .logo > span:last-child { display: none; }
+    
   }
   .filehint { font-size: 14px; color: var(--muted); font-weight: 400; }
   .maker { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
@@ -143,33 +143,16 @@
   .hero2 { position: relative; overflow: hidden; }
   .hero2 .wrap { position: relative; z-index: 1; max-width: 1100px; }
   .hero2 img { display: block; margin: 0 auto; }
-  .hero2::before { content: ""; position: absolute; width: 560px; height: 560px; border-radius: 50%; background: #fff6b8; top: -230px; right: -170px; }
-  .hero2::after { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; border: 3px solid var(--yellow); bottom: -170px; left: -100px; }
-  .bubbles i { position: absolute; border-radius: 50%; border: 3px solid var(--yellow); animation: rise 7s ease-in-out infinite alternate; }
-  .bubbles i:nth-child(1) { width: 22px; height: 22px; left: 9%; top: 64%; }
-  .bubbles i:nth-child(2) { width: 12px; height: 12px; left: 13%; top: 45%; background: var(--yellow); animation-delay: -2s; }
-  .bubbles i:nth-child(3) { width: 34px; height: 34px; left: 17%; top: 25%; animation-delay: -4s; }
-  .bubbles i:nth-child(4) { width: 14px; height: 14px; right: 19%; top: 60%; background: var(--yellow); animation-delay: -1s; }
-  .bubbles i:nth-child(5) { width: 26px; height: 26px; right: 11%; top: 76%; animation-delay: -3s; }
-  .bubbles i:nth-child(6) { width: 10px; height: 10px; right: 15%; top: 43%; background: var(--yellow); animation-delay: -5s; }
-  .bubbles i:nth-child(7) { width: 44px; height: 44px; right: 6%; top: 54%; animation-delay: -2.5s; }
-  @keyframes rise { from { transform: translateY(10px); } to { transform: translateY(-14px); } }
-  @media (prefers-reduced-motion: reduce) { .bubbles i { animation: none; } }
   .pill { display: table; background: var(--yellow); color: var(--navy); font-weight: 700; font-size: 12px; letter-spacing: .1em; padding: 7px 16px; border-radius: 999px; margin: 30px auto 0; }
   .hero2 h1 { margin-top: 20px; }
   .hero2 h1 mark { background: linear-gradient(transparent 60%, var(--yellow) 60%, var(--yellow) 92%, transparent 92%); color: inherit; padding: 0 .06em; }
   .hero2 .btn:not(.ghost) { background: var(--yellow); color: var(--navy); }
   .hero2 .btn:not(.ghost):hover { background: #f2cf00; }
-  @media (max-width: 800px) {
-    .bubbles i:nth-child(n+4) { display: none; }
-    .bubbles i { left: 5% !important; }
-    .hero2::before { width: 300px; height: 300px; top: -150px; right: -130px; }
-  }
-</style>
+  </style>
 </head>
 <body>
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#top" aria-label="MailMind AI, back to top"><span class="mark" aria-hidden="true"></span><span aria-hidden="true">MailM<i>i</i>nd AI</span></a>
+  <a class="logo" href="#top" aria-label="MailMind AI, back to top"><span class="mark" aria-hidden="true"></span></a>
   <nav class="menu" aria-label="Sections">
     <a href="#what">What we do</a>
     <a href="#why">Why it matters</a>
@@ -178,7 +161,7 @@
   </nav>
 </div></header>
 
-<section class="hero2" id="top"><div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="wrap">
+<section class="hero2" id="top"><div class="wrap">
   <img src="images/logo.png" alt="MailMind AI" width="340" height="254">
   <p class="pill">AI-POWERED DIRECT MAIL FOR SMALL BUSINESS</p>
   <h1>Beer budget?<br><span style="white-space:nowrap">We pour <mark>champagne</mark></span> anyway.</h1>
