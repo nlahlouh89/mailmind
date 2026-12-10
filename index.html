@@ -89,6 +89,10 @@
   .menu a:hover { background: var(--soft); }
   .menu a.cta { background: var(--navy); color: #fff; margin-left: 6px; }
   .menu a.cta:hover { background: var(--navy-2); }
+  .signed { display: grid; gap: 2px; align-content: center; background: #e6f4ea; color: #1c6b3c; border-radius: 10px; padding: 10px 14px; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+  .signed a, .signin-hint a { color: var(--navy); font-weight: 600; }
+  .signin-hint { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+  @media (max-width: 700px) { .menu a.sec { display: none; } .menu a { padding: 10px 8px; font-size: 14px; } .menu a.cta { padding: 10px 12px; margin-left: 2px; } }
   .band { padding: 112px 0; }
   .band .wrap { max-width: 1100px; }
   .band.soft { background: var(--soft); }
@@ -165,9 +169,10 @@
 <header class="nav"><div class="wrap">
   <a class="logo" href="#top" aria-label="MailMind AI, back to top"><span class="mark" aria-hidden="true"></span></a>
   <nav class="menu" aria-label="Sections">
-    <a href="#what">What we do</a>
-    <a href="#why">Why it matters</a>
-    <a href="#how">How it works</a>
+    <a class="sec" href="#what">What we do</a>
+    <a class="sec" href="#why">Why it matters</a>
+    <a class="sec" href="#how">How it works</a>
+    <a href="account.html" id="nav-account">Sign in</a>
     <a class="cta" href="#build">Start a campaign</a>
   </nav>
 </div></header>
@@ -344,9 +349,11 @@
       <label class="choice"><input type="radio" name="campaign" value="email"><b>Email campaign</b><span>3 emails, a web page, a thank-you page and a thank-you email. No postcards.</span></label>
     </div>
     <div class="grid" style="margin-top:18px">
-      <label>Invite code <small>from your MailMind contact</small><input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label id="code-label">Invite code <small>from your MailMind contact</small><input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="signed" id="signed-in" hidden><b>Signed in as <span id="signed-email"></span></b><span>This campaign will be saved to <a href="account.html">My campaigns</a>.</span></div>
       <div style="display:flex;align-items:flex-end"><button class="btn" type="submit" id="go" style="width:100%">Generate my campaign</button></div>
     </div>
+    <p class="signin-hint" id="signin-hint">Have a MailMind account? <a href="account.html">Sign in</a> and you will not need a code.</p>
     <div id="status" role="status" aria-live="polite"></div>
   </section>
   </form>
@@ -356,6 +363,7 @@
 
 <footer><div class="wrap">MailMind AI pilot. Designs are drafts made with AI. Review everything before it prints or sends.</div></footer>
 
+<script src="account.js"></script>
 <script src="track.js"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
@@ -385,6 +393,17 @@
     try { localStorage.setItem("mailmind-brief", JSON.stringify(brief())); } catch (e) {}
   });
 
+  // Signed-in customers build without an invite code, and their campaigns are added to their account.
+  function signedIn() { return window.MMAuth ? MMAuth.get() : null; }
+  function showSession() {
+    var s = signedIn();
+    document.getElementById("code-label").hidden = !!s;
+    document.getElementById("signin-hint").hidden = !!s;
+    document.getElementById("signed-in").hidden = !s;
+    document.getElementById("signed-email").textContent = s ? s.email : "";
+    document.getElementById("nav-account").textContent = s ? "My campaigns" : "Sign in";
+  }
+  showSession();
   function brief() {
     var b = {};
     FIELDS.forEach(function (k) { b[k] = (form.elements[k].value || "").trim(); });
@@ -557,7 +576,7 @@
   if (API_URL) document.getElementById("ai-logo").hidden = false;
   document.getElementById("ai-go").addEventListener("click", function () {
     var out = document.getElementById("ai-ideas"), code = form.elements.code.value;
-    if (!code) { mk.msg.textContent = "Enter your invite code in part 4 first."; return; }
+    if (!code && !signedIn()) { mk.msg.textContent = "Enter your invite code in part 4 first, or sign in."; return; }
     mk.msg.textContent = "Drawing 3 logo ideas. This can take a minute.";
     call({ step: "logo", code: code, brief: brief(), idea: document.getElementById("ai-idea").value }).then(function (t) {
       out.innerHTML = "";
@@ -576,8 +595,9 @@
   });
 
   function call(payload) {
-    return fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    return fetch(API_URL, { method: "POST", headers: MMAuth.headers("application/json"), body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && j.signin) { MMAuth.clear(); showSession(); }
         if (!r.ok) throw new Error(j.error || ("The generator answered with error " + r.status));
         return j.text || "";
       }); });
@@ -596,7 +616,7 @@
     crypto.getRandomValues(bytes);
     for (var i = 0; i < 16; i++) id += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
     function send(query, body, type) {
-      return fetch(API_URL + "?save=" + query + "&id=" + id, { method: "POST", headers: { "Content-Type": type, "X-Invite-Code": code }, body: body });
+      return fetch(API_URL + "?save=" + query + "&id=" + id, { method: "POST", headers: MMAuth.headers(type, code), body: body });
     }
     return {
       add: function (name, body, type) {
@@ -631,7 +651,7 @@
     function isCsv(f) { return f && f.name.split(".").pop().toLowerCase() === "csv"; }
     if (assets.list && b.list.indexOf("upload") > -1 && isCsv(assets.list)) file = assets.list;
     else if (campaign === "email" && assets.emailFile && b.emaillist.indexOf("own email") > -1 && isCsv(assets.emailFile)) file = assets.emailFile;
-    if (!file || !code || !API_URL || !window.MMTrack) return Promise.resolve(null);
+    if (!file || !(code || signedIn()) || !API_URL || !window.MMTrack) return Promise.resolve(null);
     return MMTrack.read(file).then(function (text) {
       return MMTrack.start({ api: API_URL, invite: code, text: text, type: campaign, name: name, dest: b.website, email: b.email, phone: b.phone, exp: b.expires, landing: landing });
     }).then(function (t) { showTracking(t); return t; });
@@ -651,6 +671,17 @@
     get.addEventListener("click", function () { download("Mailing list with tracking codes.csv", t.csv, "text/csv"); });
     box.appendChild(line); box.appendChild(open); box.appendChild(get);
     results.insertBefore(box, results.firstChild);
+  }
+  // Puts the finished campaign on the signed-in customer's My campaigns page.
+  function addToAccount(name, campaign, expires, pieces, t) {
+    return MMAuth.post("?my=add", { name: name, type: campaign, exp: expires, pieces: pieces, camp: t ? t.camp : "", key: t ? t.key : "" }).then(function (res) {
+      var box = document.createElement("div");
+      box.className = "note " + (res.ok ? "ok" : "warn");
+      box.id = "account-box";
+      if (res.ok) { box.innerHTML = "<b>Saved to your account.</b> Find this campaign any time on <a href=\"account.html\">My campaigns</a>."; }
+      else { box.textContent = "This campaign could not be added to My campaigns. " + (res.body.error || "") + " Your files are still below."; showSession(); }
+      results.insertBefore(box, results.firstChild);
+    });
   }
   function download(name, text, type) {
     var a = document.createElement("a");
@@ -686,7 +717,7 @@
     if (!form.reportValidity()) return;
     var b = brief();
     var campaign = form.elements.campaign.value;
-    var code = form.elements.code.value;
+    var code = signedIn() ? "" : form.elements.code.value.trim();
     var name = b.business.split("/").join(" ") || "MailMind";
     results.innerHTML = "";
     if (!API_URL) {
@@ -694,6 +725,7 @@
       download(name + " - MailMind brief.txt", briefText(b, campaign), "text/plain");
       return;
     }
+    if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
     var go = document.getElementById("go");
     go.disabled = true;
     var ids = CAMPAIGNS[campaign];
@@ -723,9 +755,13 @@
       if (assets.list && b.list.indexOf("upload") > -1) saver.add("Uploaded mailing list." + assets.list.name.split(".").pop().toLowerCase(), assets.list, assets.list.type || "application/octet-stream");
       if (assets.emailFile && b.emaillist.indexOf("own email") > -1) saver.add("Uploaded email list." + assets.emailFile.name.split(".").pop().toLowerCase(), assets.emailFile, assets.emailFile.type || "application/octet-stream");
       var folder = name + " - " + stamp() + (b.list.indexOf("get a list") > -1 || b.emaillist.indexOf("get email") > -1 ? " - list requested" : "");
-      addTracking(madeCount ? code : "", name, b, campaign, landing).then(function (t) {
+      (madeCount ? addTracking(code, name, b, campaign, landing) : Promise.resolve(null)).then(function (t) {
         if (t && !t.error) { saver.add("Mailing list with tracking codes.csv", t.csv, "text/csv"); saver.add("Results link.txt", t.note, "text/plain"); }
-      }).catch(function () {}).then(function () { saver.finish(folder); });
+        return t;
+      }).catch(function () { return null; }).then(function (t) {
+        saver.finish(folder);
+        if (madeCount && signedIn()) return addToAccount(name, campaign, b.expires, madeCount, t && !t.error ? t : null);
+      }).catch(function () {});
     });
   });
 </script>
