@@ -179,7 +179,7 @@
   <h2>A full marketing team for your business, without hiring one.</h2>
   <p class="intro">MailMind AI plans, writes, designs and tracks direct mail campaigns for small businesses. You tell us about your business. We handle the rest.</p>
   <div class="cards">
-    <div class="card"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#221f5e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><b>The right people</b><span>We help pick who gets your mail, so it lands with the neighbors and businesses most likely to buy.</span></div>
+    <div class="card"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#221f5e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><b>The right people</b><span>Every campaign starts with a targeting plan: who to reach, which ZIP codes and how many pieces, so your mail lands with the people most likely to buy.</span></div>
     <div class="card"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#221f5e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><b>The right words</b><span>Your offer, written to get a response. No blank page and no guessing what to say.</span></div>
     <div class="card"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#221f5e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 5"/><circle cx="9" cy="9" r="1.2"/></svg><b>A polished design</b><span>Postcards built around your logo, your photos and your colors, ready to print.</span></div>
     <div class="card"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#221f5e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg><b>Personal to each reader</b><span>Every card can carry the reader's name, their own promo code and their own QR code.</span></div>
@@ -309,7 +309,7 @@
 
   <section class="step">
     <h2>4. Pick your campaign</h2>
-    <p class="lead">You can come back and try another one.</p>
+    <p class="lead">Every campaign comes with a targeting plan: who to mail, where and how many pieces. You can come back and try another one.</p>
     <div class="choices">
       <label class="choice"><input type="radio" name="campaign" value="single"><b>One postcard</b><span>Front and back, 6 x 9 in.</span></label>
       <label class="choice"><input type="radio" name="campaign" value="series" checked><b>3-postcard series</b><span>Three mailings that build on each other.</span></label>
@@ -334,11 +334,11 @@
 
   var NL = String.fromCharCode(10);
   var CAMPAIGNS = {
-    single: ["pc1f", "pc1b"],
-    series: ["pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b"],
-    full: ["pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"]
+    single: ["tp", "pc1f", "pc1b"],
+    series: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b"],
+    full: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"]
   };
-  var LABELS = { pc1f: "Postcard 1 front", pc1b: "Postcard 1 back", pc2f: "Postcard 2 front", pc2b: "Postcard 2 back", pc3f: "Postcard 3 front", pc3b: "Postcard 3 back", em1: "Email 1", em2: "Email 2", em3: "Email 3", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
+  var LABELS = { tp: "Targeting plan", pc1f: "Postcard 1 front", pc1b: "Postcard 1 back", pc2f: "Postcard 2 front", pc2b: "Postcard 2 back", pc3f: "Postcard 3 front", pc3b: "Postcard 3 back", em1: "Email 1", em2: "Email 2", em3: "Email 3", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
   var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing"];
   var form = document.getElementById("f");
   var statusBox = document.getElementById("status");
