@@ -3,9 +3,10 @@
 // Secrets to set in Cloudflare (never put them in this file):
 //   ANTHROPIC_API_KEY  the API key from console.anthropic.com
 //   ACCESS_CODE        the invite code business owners type on the site
-//   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive
+//   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive and sends sign-in emails
 // Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
 // STORE also keeps response tracking: one record per tracked campaign, its landing page, and one small entry per visit.
+// STORE also keeps customer accounts: the approved emails, sign-in links and sessions (stored only as hashes), and each customer's campaign list.
 var ALLOWED_ORIGIN = "https://nlahlouh89.github.io";
 var MODEL = "claude-sonnet-5-5";
 var NL = String.fromCharCode(10);
@@ -45,7 +46,7 @@ var PIECES = {
 };
 
 function cors(extra) {
-  return Object.assign({ "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Invite-Code", "Content-Type": "application/json" }, extra || {});
+  return Object.assign({ "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Invite-Code, X-Session", "Content-Type": "application/json" }, extra || {});
 }
 function reply(status, obj) { return new Response(JSON.stringify(obj), { status: status, headers: cors() }); }
 function briefText(b) {
@@ -87,6 +88,80 @@ function fillPage(html, camp, code, person) {
   return out.replace(/«[^»<]{1,60}»/g, "");
 }
 
+// Accounts. The team adds each customer's email first. Customers then sign in with a one-time link sent to that email.
+var SITE = "https://nlahlouh89.github.io/mailmind/";
+var TOKEN_RULE = /^[a-f0-9]{48}$/;
+var RECORD_RULE = /^[0-9a-z]{9}-[0-9a-z]{4}$/;
+var EMAIL_RULE = /^[^@\s"<>,;\/\\]+@[^@\s"<>,;\/\\]+\.[^@\s"<>,;\/\\]+$/;
+var KINDS = { single: 1, series: 1, full: 1, email: 1 };
+var DAY_LIMIT = 10;
+var SIGN_IN_AGAIN = { error: "Please sign in again.", signin: true };
+var LINK_GONE = { error: "That sign-in link has expired or was already used. Please ask for a new one." };
+function randomHex(n) {
+  var b = new Uint8Array(n), out = "";
+  crypto.getRandomValues(b);
+  for (var i = 0; i < n; i++) out += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+  return out;
+}
+async function hashed(text) {
+  var d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))), out = "";
+  for (var i = 0; i < d.length; i++) out += (d[i] < 16 ? "0" : "") + d[i].toString(16);
+  return out;
+}
+function cleanEmail(e) {
+  e = String(e || "").trim().toLowerCase().slice(0, 120);
+  return EMAIL_RULE.test(e) ? e : "";
+}
+function recordId(now) { return ("00000000" + now.toString(36)).slice(-9) + "-" + (Math.random().toString(36) + "0000").slice(2, 6); }
+// The signed-in customer behind a request, or null. A customer the team has removed is signed out everywhere at once.
+async function sessionOf(request, env) {
+  var sid = request.headers.get("X-Session") || "";
+  if (!env.STORE || !TOKEN_RULE.test(sid)) return null;
+  var s = await env.STORE.get("s/" + (await hashed(sid)), { type: "json" });
+  var u = s ? await env.STORE.get("u/" + s.email, { type: "json" }) : null;
+  return u ? { email: s.email, name: u.name || "" } : null;
+}
+// Who may use the parts that cost money: the team (invite code) or a signed-in customer.
+async function allowed(request, env, code) {
+  if (env.ACCESS_CODE && code && code === env.ACCESS_CODE) return { team: true };
+  return sessionOf(request, env);
+}
+function denied(request) { return request.headers.get("X-Session") ? reply(401, SIGN_IN_AGAIN) : reply(401, { error: "That invite code is not right." }); }
+// Makes a one-time sign-in link and asks the email automation to send it. Only its hash is stored.
+async function sendLink(env, kind, to, name, minutes) {
+  var hook = env.LOGIN_HOOK_URL || env.SAVE_HOOK_URL;
+  if (!hook) return false;
+  var tok = randomHex(24);
+  await env.STORE.put("t/" + (await hashed(tok)), JSON.stringify({ email: to }), { expirationTtl: minutes * 60 });
+  var s = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: JSON.stringify({ kind: kind, to: to, name: name, link: SITE + "account.html#t=" + tok, minutes: minutes }) }) });
+  return s.ok;
+}
+// Works out when an offer ends from what the owner typed, such as "30 days" or "January 31, 2027". 0 means not known.
+// A typed date is kept as midday of that day, so it shows as the same date in every US time zone.
+function endOf(text, from) {
+  var m = /(\d{1,3})\s*(day|week|month)/i.exec(text || "");
+  if (m) return from + Number(m[1]) * { day: 1, week: 7, month: 30 }[m[2].toLowerCase()] * 86400000;
+  var d = Date.parse(text || "");
+  return d && d > 1700000000000 ? d + 43200000 : 0;
+}
+// Adds one campaign to a customer's list. The details sit in the entry's metadata so the whole list reads in one step.
+async function addRecord(env, email, r, byTeam) {
+  var now = Date.now();
+  var meta = { n: String(r.name || "Campaign").trim().slice(0, 80) || "Campaign", t: KINDS[r.type] ? r.type : "", c: now, e: String(r.exp || "").trim().slice(0, 60), p: Math.max(0, Math.min(Number(r.pieces) || 0, 99)), d: 0 };
+  if (r.camp || r.key) {
+    var rec = CODE_RULE.test(r.camp || "") && KEY_RULE.test(r.key || "") ? await env.STORE.get("c/" + r.camp, { type: "json" }) : null;
+    if (rec && rec.key === r.key) {
+      meta.k = r.camp; meta.r = r.key; meta.l = rec.n;
+      if (byTeam) { meta.c = rec.created; if (!meta.e) meta.e = String(rec.exp || "").slice(0, 60); if (!meta.t && KINDS[rec.type]) meta.t = rec.type; }
+    } else if (byTeam) return "";
+  }
+  meta.x = endOf(meta.e, meta.c);
+  if (byTeam) meta.b = 1;
+  var id = recordId(now);
+  await env.STORE.put("uc/" + email + "/" + id, "1", { metadata: meta });
+  return id;
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors() });
@@ -108,7 +183,7 @@ export default {
       var purpose = (request.headers.get("Sec-Purpose") || request.headers.get("Purpose") || "").toLowerCase();
       if (purpose.indexOf("prefetch") < 0) {
         var now = Date.now();
-        await env.STORE.put("ev/" + seg[0] + "/" + ("00000000" + now.toString(36)).slice(-9) + "-" + Math.random().toString(36).slice(2, 6), "", { metadata: { c: seg[1], s: SOURCES[seg[2]] ? seg[2] : "direct", t: now } });
+        await env.STORE.put("ev/" + seg[0] + "/" + ("00000000" + now.toString(36)).slice(-9) + "-" + Math.random().toString(36).slice(2, 6), "1", { metadata: { c: seg[1], s: SOURCES[seg[2]] ? seg[2] : "direct", t: now } });
       }
       var landing = camp.hosted ? await env.STORE.get("lp/" + seg[0]) : null;
       if (landing) return new Response(fillPage(landing, camp, seg[1], person), { headers: PAGE_HEADERS });
@@ -133,10 +208,116 @@ export default {
     }
     if (request.method !== "POST") return reply(405, { error: "Use POST." });
     if (request.headers.get("Origin") !== ALLOWED_ORIGIN) return reply(403, { error: "This site is not allowed." });
+    // Accounts: signing in and out.
+    var auth = url.searchParams.get("auth");
+    if (auth) {
+      if (!env.STORE) return reply(503, { error: "Sign-in is not set up yet." });
+      if (auth === "me") { var me = await sessionOf(request, env); return me ? reply(200, me) : reply(401, SIGN_IN_AGAIN); }
+      if (auth === "out") {
+        var leaving = request.headers.get("X-Session") || "";
+        if (TOKEN_RULE.test(leaving)) await env.STORE.delete("s/" + (await hashed(leaving)));
+        return reply(200, { out: true });
+      }
+      var ab;
+      try { ab = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
+      if (auth === "start") {
+        // The answer is the same whether or not the email has an account, so this cannot be used to look people up.
+        var asked = cleanEmail(ab.email);
+        if (!asked) return reply(400, { error: "Please enter a valid email address." });
+        var acct = await env.STORE.get("u/" + asked, { type: "json" });
+        // At most one link a minute and 10 a day for each email, so nobody can flood a customer's inbox.
+        var dayKey = "rd/" + asked + "/" + new Date().toISOString().slice(0, 10);
+        var sentToday = acct ? Number(await env.STORE.get(dayKey)) || 0 : 0;
+        if (acct && sentToday < 10 && !(await env.STORE.get("rl/" + asked))) {
+          await env.STORE.put("rl/" + asked, "1", { expirationTtl: 60 });
+          await env.STORE.put(dayKey, String(sentToday + 1), { expirationTtl: 172800 });
+          await sendLink(env, "login", asked, acct.name || "", 15);
+        }
+        return reply(200, { sent: true });
+      }
+      if (auth === "finish") {
+        var tok = String(ab.token || "");
+        if (!TOKEN_RULE.test(tok)) return reply(400, LINK_GONE);
+        var tk = "t/" + (await hashed(tok));
+        var ticket = await env.STORE.get(tk, { type: "json" });
+        var holder = ticket ? await env.STORE.get("u/" + ticket.email, { type: "json" }) : null;
+        if (!holder) return reply(400, LINK_GONE);
+        await env.STORE.delete(tk);
+        var sid = randomHex(24);
+        await env.STORE.put("s/" + (await hashed(sid)), JSON.stringify({ email: ticket.email, created: Date.now() }), { expirationTtl: 2592000 });
+        return reply(200, { session: sid, email: ticket.email, name: holder.name || "" });
+      }
+      return reply(400, { error: "Unknown request." });
+    }
+    // Accounts: a signed-in customer's own campaign list.
+    var my = url.searchParams.get("my");
+    if (my) {
+      var mine = await sessionOf(request, env);
+      if (!mine) return reply(401, SIGN_IN_AGAIN);
+      var shelf = "uc/" + mine.email + "/";
+      if (my === "list") {
+        var found = [], mc = null, mp = 0;
+        do {
+          var page = await env.STORE.list(mc ? { prefix: shelf, cursor: mc } : { prefix: shelf });
+          page.keys.forEach(function (k) { if (k.metadata) found.push(Object.assign({ id: k.name.slice(shelf.length) }, k.metadata)); });
+          mc = page.list_complete ? null : page.cursor;
+          mp++;
+        } while (mc && mp < 5);
+        return reply(200, { email: mine.email, name: mine.name, now: Date.now(), campaigns: found });
+      }
+      var mb;
+      try { mb = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
+      if (my === "add") return reply(200, { added: true, id: await addRecord(env, mine.email, mb, false) });
+      if (my === "set") {
+        if (!RECORD_RULE.test(mb.id || "")) return reply(400, { error: "Unknown request." });
+        var kept = await env.STORE.getWithMetadata(shelf + mb.id);
+        if (!kept || !kept.metadata) return reply(404, { error: "That campaign was not found." });
+        kept.metadata.d = mb.done ? 1 : 2;
+        await env.STORE.put(shelf + mb.id, "1", { metadata: kept.metadata });
+        return reply(200, { saved: true });
+      }
+      return reply(400, { error: "Unknown request." });
+    }
+    // Accounts: the team's side. Adding and removing customers, and putting a campaign on a customer's list.
+    var team = url.searchParams.get("team");
+    if (team) {
+      if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+      if (!env.STORE) return reply(503, { error: "Accounts are not set up yet." });
+      if (team === "list") {
+        var folks = [], tc2 = null, tp = 0;
+        do {
+          var some = await env.STORE.list(tc2 ? { prefix: "u/", cursor: tc2 } : { prefix: "u/" });
+          some.keys.forEach(function (k) { folks.push({ email: k.name.slice(2), name: (k.metadata || {}).n || "", added: (k.metadata || {}).a || 0 }); });
+          tc2 = some.list_complete ? null : some.cursor;
+          tp++;
+        } while (tc2 && tp < 5);
+        return reply(200, { customers: folks });
+      }
+      var tb;
+      try { tb = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
+      var te = cleanEmail(tb.email);
+      if (!te) return reply(400, { error: "Please enter a valid email address." });
+      var had = await env.STORE.get("u/" + te, { type: "json" });
+      if (team === "add") {
+        var label = String(tb.name || "").trim().slice(0, 80), since = had ? had.added : Date.now();
+        await env.STORE.put("u/" + te, JSON.stringify({ v: 1, email: te, name: label, added: since }), { metadata: { n: label, a: since } });
+        var mailed = tb.invite ? await sendLink(env, "invite", te, label, 4320) : false;
+        return reply(200, { added: true, existed: !!had, emailed: mailed });
+      }
+      if (team === "remove") { await env.STORE.delete("u/" + te); return reply(200, { removed: true, existed: !!had }); }
+      if (team === "assign") {
+        if (!had) return reply(404, { error: "That customer is not added yet. Add them first." });
+        var lk = String(tb.link || "").trim(), bits = (lk.indexOf("#") > -1 ? lk.slice(lk.indexOf("#") + 1) : lk).split(".");
+        var put = await addRecord(env, te, { name: tb.name, type: tb.type, exp: tb.exp, camp: lk ? bits[0] || "x" : "", key: lk ? bits[1] || "x" : "" }, true);
+        if (!put) return reply(400, { error: "That results link is not right. Copy the whole link from the campaign's Results link file." });
+        return reply(200, { added: true });
+      }
+      return reply(400, { error: "Unknown request." });
+    }
     // Response tracking: registering a campaign's codes, and storing the landing page its links open.
     var track = url.searchParams.get("track");
     if (track) {
-      if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+      if (!(await allowed(request, env, request.headers.get("X-Invite-Code")))) return denied(request);
       if (!env.STORE) return reply(200, { tracked: false });
       if (track === "new") {
         if (Number(request.headers.get("Content-Length") || 0) > 1500000) return reply(413, { error: "That list is too long to track." });
@@ -172,7 +353,7 @@ export default {
     // OneDrive automation where to pick the files up. Large bodies are passed through without being read here.
     var save = url.searchParams.get("save");
     if (save) {
-      if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+      if (!(await allowed(request, env, request.headers.get("X-Invite-Code")))) return denied(request);
       var id = url.searchParams.get("id") || "";
       if (!env.STORE || !env.SAVE_HOOK_URL) return reply(200, { saved: false });
       if (!ID_RULE.test(id)) return reply(400, { error: "Unknown request." });
@@ -197,7 +378,8 @@ export default {
     }
     var body;
     try { body = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
-    if (!env.ACCESS_CODE || body.code !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+    var who = await allowed(request, env, body.code);
+    if (!who) return denied(request);
 
     var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
     var content, maxTokens;
@@ -225,6 +407,15 @@ export default {
       content = [{ type: "text", text: facts + NL + NL + "CREATIVE PLAN" + NL + String(body.plan || "").slice(0, 4000) + NL + NL + "TASK" + NL + PIECES[body.piece] + (body.campaign === "email" ? EMAIL_ONLY : "") + " " + IMG + " Follow the creative plan exactly so this piece matches the others. Reply with the HTML only: no commentary and no code fences." }];
     } else {
       return reply(400, { error: "Unknown request." });
+    }
+
+    // A signed-in customer can start a limited number of campaigns and logo rounds each day, so one account cannot run up the AI bill.
+    if (!who.team && env.STORE && (body.step === "plan" || body.step === "logo")) {
+      var qk = "q/" + who.email + "/" + new Date().toISOString().slice(0, 10);
+      var used = (await env.STORE.get(qk, { type: "json" })) || {};
+      if ((used[body.step] || 0) >= DAY_LIMIT) return reply(429, { error: body.step === "plan" ? "You have reached today's limit of " + DAY_LIMIT + " campaigns. Please try again tomorrow." : "You have reached today's limit of logo ideas. Please try again tomorrow." });
+      used[body.step] = (used[body.step] || 0) + 1;
+      await env.STORE.put(qk, JSON.stringify(used), { expirationTtl: 172800 });
     }
 
     var r = await fetch("https://api.anthropic.com/v1/messages", {
