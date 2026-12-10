@@ -3,6 +3,7 @@
 // Secrets to set in Cloudflare (never put them in this file):
 //   ANTHROPIC_API_KEY  the API key from console.anthropic.com
 //   ACCESS_CODE        the invite code business owners type on the site
+//   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive
 var ALLOWED_ORIGIN = "https://nlahlouh89.github.io";
 var MODEL = "claude-sonnet-5-5";
 var NL = String.fromCharCode(10);
@@ -37,7 +38,7 @@ var PIECES = {
 };
 
 function cors(extra) {
-  return Object.assign({ "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Content-Type": "application/json" }, extra || {});
+  return Object.assign({ "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Invite-Code", "Content-Type": "application/json" }, extra || {});
 }
 function reply(status, obj) { return new Response(JSON.stringify(obj), { status: status, headers: cors() }); }
 function briefText(b) {
@@ -49,6 +50,14 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors() });
     if (request.method !== "POST") return reply(405, { error: "Use POST." });
     if (request.headers.get("Origin") !== ALLOWED_ORIGIN) return reply(403, { error: "This site is not allowed." });
+    // Saving a finished campaign: the body is passed straight through to the save address without being read here.
+    if (new URL(request.url).searchParams.get("save") === "1") {
+      if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+      if (!env.SAVE_HOOK_URL) return reply(200, { saved: false });
+      if (Number(request.headers.get("Content-Length") || 0) > 9000000) return reply(413, { error: "That campaign is too large to save." });
+      var s = await fetch(env.SAVE_HOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: request.body });
+      return reply(s.ok ? 200 : 502, { saved: s.ok });
+    }
     var body;
     try { body = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
     if (!env.ACCESS_CODE || body.code !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
@@ -92,3 +101,4 @@ export default {
     return reply(200, { text: text });
   }
 };
+
