@@ -125,6 +125,19 @@
     .cards, .versus, .steps3 { grid-template-columns: minmax(0, 1fr); }
     .logo > span:last-child { display: none; }
   }
+  .filehint { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .maker { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .maker summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: 16px; }
+  .maker-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 20px; margin-top: 16px; align-items: start; }
+  .maker-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #logo-preview { background: var(--soft); border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: center; }
+  #logo-preview svg { width: 100%; height: auto; }
+  input[type=color] { width: 100%; height: 46px; padding: 3px; border: 1px solid #a9a8c0; border-radius: 8px; background: #fff; cursor: pointer; }
+  .ai-ideas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ai-ideas button { border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 6px; cursor: pointer; }
+  .ai-ideas button:hover { border-color: var(--navy); }
+  .ai-ideas img { width: 110px; height: 110px; display: block; }
+  @media (max-width: 700px) { .maker-grid, .maker-fields { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -222,10 +235,36 @@
 
   <section class="step">
     <h2>2. Your assets</h2>
-    <p class="lead">Add a logo and up to 3 photos. They stay in your browser and are placed into your designs.</p>
+    <p class="lead">Add a logo, up to 3 photos and your brand guidelines if you have them. No logo? You can make one below.</p>
     <div class="grid">
       <div class="drop"><label>Logo <small>PNG or JPG</small><input type="file" id="logo" accept="image/png,image/jpeg"></label><div class="thumbs" id="logo-thumbs"></div></div>
       <div class="drop"><label>Photos <small>up to 3: products, your shop, your team</small><input type="file" id="photos" accept="image/png,image/jpeg" multiple></label><div class="thumbs" id="photo-thumbs"></div></div>
+      <div class="drop full"><label>Brand guidelines <small>optional: PDF, PNG or JPG, up to 4 MB</small><input type="file" id="guide" accept="application/pdf,image/png,image/jpeg"></label><div class="filehint" id="guide-name" role="status"></div></div>
+      <details class="maker full">
+        <summary>No logo yet? Make one here</summary>
+        <p class="filehint" style="margin:10px 0 0">Build a simple starter logo in seconds. You can swap it for another one any time.</p>
+        <div class="maker-grid">
+          <div class="maker-fields">
+            <label>Initials <small>up to 3 letters</small><input type="text" id="mk-initials" maxlength="3" autocomplete="off"></label>
+            <label>Shape<select id="mk-shape"><option value="circle">Circle</option><option value="shield">Shield</option><option value="square">Rounded square</option><option value="hexagon">Hexagon</option></select></label>
+            <label>Main color<input type="color" id="mk-main" value="#221f5e"></label>
+            <label>Accent color<input type="color" id="mk-accent" value="#ffde17"></label>
+            <label>Lettering<select id="mk-font"><option value="serif">Classic</option><option value="sans">Modern</option></select></label>
+            <label class="check" style="align-self:end"><input type="checkbox" id="mk-name" checked><span>Show my business name</span></label>
+            <div class="full" style="display:flex;flex-wrap:wrap;gap:10px">
+              <button type="button" class="btn small" id="mk-use">Use this logo</button>
+              <button type="button" class="btn ghost small" id="mk-dl">Download it</button>
+            </div>
+            <div class="full" id="ai-logo" hidden>
+              <label>Or describe a logo and let MailMind draw 3 ideas <small>for example: a coffee cup with steam, friendly and round</small><input type="text" id="ai-idea"></label>
+              <p style="margin:10px 0"><button type="button" class="btn ghost small" id="ai-go">Draw 3 logo ideas</button></p>
+              <div class="ai-ideas" id="ai-ideas"></div>
+            </div>
+            <div class="filehint full" id="mk-msg" role="status"></div>
+          </div>
+          <div id="logo-preview" aria-label="Logo preview"></div>
+        </div>
+      </details>
       <label class="full">Brand colors <small>optional, for example navy and gold</small><input type="text" name="colors"></label>
     </div>
   </section>
@@ -251,7 +290,7 @@
       <label>How many households or businesses?<input type="text" name="quantity" placeholder="250"></label>
       <label>Budget<input type="text" name="budget"></label>
       <label>When do you want it to mail?<input type="text" name="timing"></label>
-      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo and photos I added, and I agree that my answers and logo are sent to Claude, an AI service, to create my campaign.</span></label>
+      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo and photos I added, and I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign.</span></label>
     </div>
   </section>
 
@@ -291,7 +330,7 @@
   var form = document.getElementById("f");
   var statusBox = document.getElementById("status");
   var results = document.getElementById("results");
-  var assets = { logo: "", photos: [] };
+  var assets = { logo: "", photos: [], guide: "", guideName: "" };
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
   // Remember answers on this device so a refresh doesn't lose them.
@@ -352,6 +391,85 @@
     Promise.all(files.map(function (f) { return shrink(f, 1400, "image/jpeg"); })).then(function (list) { assets.photos = list; thumbs("photo-thumbs", list); });
   });
 
+  // Brand guidelines (optional): sent to Claude with the campaign plan.
+  document.getElementById("guide").addEventListener("change", function (e) {
+    var f = e.target.files[0], hint = document.getElementById("guide-name");
+    assets.guide = ""; assets.guideName = "";
+    if (!f) { hint.textContent = ""; return; }
+    if (f.size > 4 * 1024 * 1024) { hint.textContent = "That file is over 4 MB. Please add a smaller one."; e.target.value = ""; return; }
+    var r = new FileReader();
+    r.onload = function () { assets.guide = r.result; assets.guideName = f.name; hint.textContent = "Added: " + f.name; };
+    r.readAsDataURL(f);
+  });
+
+  // Starter logo maker: builds a simple logo right in the browser.
+  var mk = { initials: document.getElementById("mk-initials"), shape: document.getElementById("mk-shape"), main: document.getElementById("mk-main"), accent: document.getElementById("mk-accent"), font: document.getElementById("mk-font"), showName: document.getElementById("mk-name"), preview: document.getElementById("logo-preview"), msg: document.getElementById("mk-msg") };
+  function esc(s) { return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
+  function initialsOf(name) { return name.trim().split(" ").filter(function (x) { return x; }).slice(0, 3).map(function (x) { return x.charAt(0); }).join("").toUpperCase(); }
+  function isLight(hex) { var n = parseInt(hex.slice(1), 16); return (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 160; }
+  function makerSvg() {
+    var name = (form.elements.business.value || "").trim();
+    var ini = (mk.initials.value.trim() || initialsOf(name) || "AB").slice(0, 3).toUpperCase();
+    var main = mk.main.value, acc = mk.accent.value;
+    var font = mk.font.value === "serif" ? "Georgia, 'Times New Roman', serif" : "Arial, Helvetica, sans-serif";
+    var ink = isLight(main) ? "#1b1a33" : "#ffffff";
+    var shapes = {
+      circle: '<circle cx="120" cy="104" r="96" fill="' + main + '"/><circle cx="120" cy="104" r="84" fill="none" stroke="' + acc + '" stroke-width="4"/>',
+      square: '<rect x="24" y="8" width="192" height="192" rx="34" fill="' + main + '"/><rect x="36" y="20" width="168" height="168" rx="24" fill="none" stroke="' + acc + '" stroke-width="4"/>',
+      shield: '<path d="M120 6 L212 34 V108 C212 156 170 188 120 204 C70 188 28 156 28 108 V34 Z" fill="' + main + '"/><path d="M120 22 L198 45 V108 C198 147 163 174 120 188 C77 174 42 147 42 108 V45 Z" fill="none" stroke="' + acc + '" stroke-width="4"/>',
+      hexagon: '<polygon points="120,6 206,55 206,153 120,202 34,153 34,55" fill="' + main + '"/><polygon points="120,22 192,63 192,145 120,186 48,145 48,63" fill="none" stroke="' + acc + '" stroke-width="4"/>'
+    };
+    var size = ini.length === 1 ? 118 : (ini.length === 2 ? 88 : 64);
+    var showName = mk.showName.checked && name;
+    var h = showName ? 262 : 212;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 ' + h + '" width="480" height="' + (h * 2) + '">' + shapes[mk.shape.value] +
+      '<text x="120" y="104" text-anchor="middle" dominant-baseline="central" font-family="' + font + '" font-weight="700" font-size="' + size + '" fill="' + ink + '">' + esc(ini) + '</text>';
+    if (showName) svg += '<text x="120" y="244" text-anchor="middle" font-family="' + font + '" font-weight="700" font-size="' + Math.max(11, Math.min(24, Math.floor(400 / name.length))) + '" fill="' + (isLight(main) ? "#1b1a33" : main) + '">' + esc(name) + '</text>';
+    return svg + '</svg>';
+  }
+  function drawMaker() { mk.preview.innerHTML = makerSvg(); }
+  function useSvg(svg) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas");
+      c.width = 600; c.height = Math.round(600 * (img.height || 600) / (img.width || 600));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      assets.logo = c.toDataURL("image/png");
+      thumbs("logo-thumbs", [assets.logo]);
+      mk.msg.textContent = "Logo added to your assets.";
+    };
+    img.onerror = function () { mk.msg.textContent = "That logo could not be used. Please try another."; };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  form.addEventListener("input", drawMaker);
+  drawMaker();
+  document.getElementById("mk-use").addEventListener("click", function () { useSvg(makerSvg()); });
+  document.getElementById("mk-dl").addEventListener("click", function () {
+    download(((form.elements.business.value || "My").trim().split("/").join(" ")) + " logo.svg", makerSvg(), "image/svg+xml");
+  });
+
+  // AI logo ideas: shown only once the generator service is connected.
+  if (API_URL) document.getElementById("ai-logo").hidden = false;
+  document.getElementById("ai-go").addEventListener("click", function () {
+    var out = document.getElementById("ai-ideas"), code = form.elements.code.value;
+    if (!code) { mk.msg.textContent = "Enter your invite code in part 4 first."; return; }
+    mk.msg.textContent = "Drawing 3 logo ideas. This can take a minute.";
+    call({ step: "logo", code: code, brief: brief(), idea: document.getElementById("ai-idea").value }).then(function (t) {
+      out.innerHTML = "";
+      t.split("</svg>").forEach(function (part) {
+        var i = part.indexOf("<svg");
+        if (i < 0) return;
+        var svg = part.slice(i) + "</svg>";
+        var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Use this logo idea");
+        var im = document.createElement("img"); im.alt = "Logo idea"; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        b.appendChild(im);
+        b.addEventListener("click", function () { useSvg(svg); });
+        out.appendChild(b);
+      });
+      mk.msg.textContent = out.children.length ? "Pick the one you like." : "No ideas came back. Please try again.";
+    }).catch(function (err) { mk.msg.textContent = "Something went wrong: " + err.message; });
+  });
+
   function call(payload) {
     return fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
@@ -392,7 +510,7 @@
   function briefText(b, campaign) {
     var lines = ["MailMind campaign brief", "Campaign: " + campaign, ""];
     FIELDS.forEach(function (k) { lines.push(k + ": " + b[k]); });
-    lines.push("logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length);
+    lines.push("logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length, "brand guidelines uploaded: " + (assets.guideName || "no"));
     return lines.join(NL);
   }
 
@@ -412,9 +530,9 @@
     var go = document.getElementById("go");
     go.disabled = true;
     var ids = CAMPAIGNS[campaign];
-    var base = { code: code, brief: b, campaign: campaign, hasLogo: !!assets.logo, photoCount: assets.photos.length };
+    var base = { code: code, brief: b, campaign: campaign, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide };
     note("ok", "Planning your campaign...");
-    call(Object.assign({ step: "plan", logo: assets.logo }, base)).then(function (plan) {
+    call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, base)).then(function (plan) {
       var chain = Promise.resolve();
       ids.forEach(function (id, n) {
         chain = chain.then(function () {
