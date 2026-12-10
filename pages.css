@@ -90,3 +90,15 @@ form.tool label.tick input { width: 20px; height: 20px; flex: none; }
 .card form.tool { margin-top: 6px; }
 .tools { font-size: 14px; color: var(--muted); margin: 28px 0 0; }
 .tools a { color: var(--navy); font-weight: 600; }
+/* Dashboard on the account page. */
+.seg { margin-top: 18px; }
+.seg .btn.small { min-height: 36px; }
+.bars a { color: var(--navy); font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars a:hover { text-decoration: underline; }
+.bars a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.bars.wide li { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 132px; }
+.bars.wide .n { font-weight: 600; white-space: nowrap; }
+@media (max-width: 700px) {
+  .bars.wide li { grid-template-columns: minmax(0, 1fr) 124px; row-gap: 4px; }
+  .bars.wide li > :first-child { grid-column: 1 / -1; }
+}
