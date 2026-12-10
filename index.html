@@ -63,6 +63,7 @@
   .tpl summary { cursor: pointer; color: var(--navy); font-weight: 600; }
   .tpl ul { margin: 6px 0 0 18px; padding: 0; }
   [hidden] { display: none !important; }
+  @media (min-width: 701px) { .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .list-q { font-weight: 600; color: var(--navy); }
   .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; color: var(--ink); }
   .check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy); }
@@ -229,7 +230,7 @@
   <ol class="steps3">
     <li><div class="big">1</div><b>Add your assets</b><span>Upload your logo and a few photos of your products, your shop or your team.</span></li>
     <li><div class="big">2</div><b>Answer a few questions</b><span>Tell us about your customers, your offer and your style. Short answers are fine.</span></li>
-    <li><div class="big">3</div><b>Pick a campaign</b><span>Choose one postcard, a 3-postcard series or a full campaign, and review what MailMind builds.</span></li>
+    <li><div class="big">3</div><b>Pick a campaign</b><span>Choose one postcard, a 3-postcard series, a full campaign or emails only, and review what MailMind builds.</span></li>
   </ol>
 </div></section>
 
@@ -336,10 +337,11 @@
   <section class="step">
     <h2>4. Pick your campaign</h2>
     <p class="lead">Every campaign comes with a targeting plan: who to mail, where and how many pieces, using your list or one we find for you. You can come back and try another one.</p>
-    <div class="choices">
+    <div class="choices two">
       <label class="choice"><input type="radio" name="campaign" value="single"><b>One postcard</b><span>Front and back, 6 x 9 in.</span></label>
       <label class="choice"><input type="radio" name="campaign" value="series" checked><b>3-postcard series</b><span>Three mailings that build on each other.</span></label>
       <label class="choice"><input type="radio" name="campaign" value="full"><b>Full campaign</b><span>3 postcards, 3 emails, a web page, a thank-you page and a thank-you email.</span></label>
+      <label class="choice"><input type="radio" name="campaign" value="email"><b>Email campaign</b><span>3 emails, a web page, a thank-you page and a thank-you email. No postcards.</span></label>
     </div>
     <div class="grid" style="margin-top:18px">
       <label>Invite code <small>from your MailMind contact</small><input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -362,7 +364,8 @@
   var CAMPAIGNS = {
     single: ["tp", "pc1f", "pc1b"],
     series: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b"],
-    full: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"]
+    full: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"],
+    email: ["tp", "em1", "em2", "em3", "lp", "ty", "tyem"]
   };
   var LABELS = { tp: "Targeting plan", pc1f: "Postcard 1 front", pc1b: "Postcard 1 back", pc2f: "Postcard 2 front", pc2b: "Postcard 2 back", pc3f: "Postcard 3 front", pc3b: "Postcard 3 back", em1: "Email 1", em2: "Email 2", em3: "Email 3", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
   var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing", "list", "emaillist"];
