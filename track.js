@@ -106,7 +106,8 @@ var MMTrack = (function () {
   }
 
   function post(api, query, invite, body, type) {
-    return fetch(api + query, { method: "POST", headers: { "Content-Type": type, "X-Invite-Code": invite }, body: body }).then(function (r) {
+    var headers = window.MMAuth ? MMAuth.headers(type, invite) : { "Content-Type": type, "X-Invite-Code": invite };
+    return fetch(api + query, { method: "POST", headers: headers, body: body }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, ok: r.ok, body: j }; });
     });
   }
@@ -122,7 +123,7 @@ var MMTrack = (function () {
       if (!res.ok || !res.body.tracked) return { error: res.body.error || "The tracking service did not answer." };
       var results = cfg.site + "results.html#" + p.camp + "." + p.key;
       var done = {
-        camp: p.camp, count: p.count, csv: p.csv, results: results, hosted: false, touches: p.touches,
+        camp: p.camp, key: p.key, count: p.count, csv: p.csv, results: results, hosted: false, touches: p.touches,
         note: ["MailMind response tracking", "", "Campaign code: " + p.camp, "People on the list: " + p.count, "", "Results page (keep this link private):", results, "", "The list with codes is saved as: Mailing list with tracking codes.csv", "Columns added: MailMind ID, Promo Code, " + p.touches.join(", ")].join(CR + NL) + CR + NL
       };
       if (!o.landing) return done;
