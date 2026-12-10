@@ -56,6 +56,8 @@
   .choice span { color: var(--muted); font-size: 14px; }
   .choice:has(input:checked) { border-color: var(--navy); background: #fffbe0; box-shadow: inset 0 -5px 0 var(--yellow); }
   .choice:has(input:focus-visible) { outline: 3px solid var(--yellow); }
+  #list-part { display: grid; gap: 10px; margin-top: 6px; }
+  .list-q { font-weight: 600; color: var(--navy); }
   .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; color: var(--ink); }
   .check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy); }
   .note { border-radius: 10px; padding: 14px 16px; font-size: 15px; margin: 14px 0 0; }
@@ -303,13 +305,22 @@
       <label>How many households or businesses?<input type="text" name="quantity" placeholder="250"></label>
       <label>Budget<input type="text" name="budget"></label>
       <label>When do you want it to mail?<input type="text" name="timing"></label>
-      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo and photos I added, and I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, logo and photos.</span></label>
+      <div class="full" id="list-part">
+        <span class="list-q">Your mailing list</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="list" value="I will upload my own list"><b>I have a list</b><span>Upload a spreadsheet of names and addresses.</span></label>
+          <label class="choice"><input type="radio" name="list" value="Please get a list for me"><b>Get a list for me</b><span>MailMind finds one that matches your answers. You approve the price before anything is bought.</span></label>
+          <label class="choice"><input type="radio" name="list" value="Not sure yet" checked><b>Not sure yet</b><span>We will go over the options together.</span></label>
+        </div>
+        <div class="drop" id="list-drop" hidden><label>Mailing list file <small>CSV or Excel, up to 5 MB</small><input type="file" id="listfile" accept=".csv,.xlsx,.xls,text/csv"></label><div class="filehint" id="list-name" role="status"></div></div>
+      </div>
+      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo, photos and mailing list I added. I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, logo, photos and mailing list. My mailing list is not sent to the AI service.</span></label>
     </div>
   </section>
 
   <section class="step">
     <h2>4. Pick your campaign</h2>
-    <p class="lead">Every campaign comes with a targeting plan: who to mail, where and how many pieces. You can come back and try another one.</p>
+    <p class="lead">Every campaign comes with a targeting plan: who to mail, where and how many pieces, using your list or one we find for you. You can come back and try another one.</p>
     <div class="choices">
       <label class="choice"><input type="radio" name="campaign" value="single"><b>One postcard</b><span>Front and back, 6 x 9 in.</span></label>
       <label class="choice"><input type="radio" name="campaign" value="series" checked><b>3-postcard series</b><span>Three mailings that build on each other.</span></label>
@@ -339,11 +350,11 @@
     full: ["tp", "pc1f", "pc1b", "pc2f", "pc2b", "pc3f", "pc3b", "em1", "em2", "em3", "lp", "ty", "tyem"]
   };
   var LABELS = { tp: "Targeting plan", pc1f: "Postcard 1 front", pc1b: "Postcard 1 back", pc2f: "Postcard 2 front", pc2b: "Postcard 2 back", pc3f: "Postcard 3 front", pc3b: "Postcard 3 back", em1: "Email 1", em2: "Email 2", em3: "Email 3", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
-  var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing"];
+  var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing", "list"];
   var form = document.getElementById("f");
   var statusBox = document.getElementById("status");
   var results = document.getElementById("results");
-  var assets = { logo: "", photos: [], guide: "", guideName: "" };
+  var assets = { logo: "", photos: [], guide: "", guideName: "", list: null, listRows: 0 };
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
   // Remember answers on this device so a refresh doesn't lose them.
@@ -414,6 +425,29 @@
     r.onload = function () { assets.guide = r.result; assets.guideName = f.name; hint.textContent = "Added: " + f.name; };
     r.readAsDataURL(f);
   });
+
+  // Mailing list: the owner can upload their own, ask MailMind to get one, or decide later. The file is saved with the campaign and is never sent to the AI.
+  function listChoice() { document.getElementById("list-drop").hidden = form.elements.list.value.indexOf("upload") < 0; }
+  Array.prototype.forEach.call(form.elements.list, function (r) { r.addEventListener("change", listChoice); });
+  listChoice();
+  document.getElementById("listfile").addEventListener("change", function (e) {
+    var f = e.target.files[0], hint = document.getElementById("list-name");
+    assets.list = null; assets.listRows = 0;
+    if (!f) { hint.textContent = ""; return; }
+    var ext = f.name.split(".").pop().toLowerCase();
+    if (["csv", "xlsx", "xls"].indexOf(ext) < 0) { hint.textContent = "Please add a CSV or Excel file."; e.target.value = ""; return; }
+    if (f.size > 5 * 1024 * 1024) { hint.textContent = "That file is over 5 MB. Please add a smaller one."; e.target.value = ""; return; }
+    assets.list = f;
+    hint.textContent = "Added: " + f.name;
+    if (ext !== "csv") return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = String(r.result).split(NL).filter(function (line) { return line.trim(); }).length - 1;
+      if (rows > 0 && assets.list === f) { assets.listRows = rows; hint.textContent = "Added: " + f.name + " (about " + rows + " addresses)"; }
+    };
+    r.readAsText(f);
+  });
+  function listNote() { return assets.list ? assets.list.name + (assets.listRows ? " (about " + assets.listRows + " rows)" : "") : ""; }
 
   // Starter logo maker: builds a simple logo right in the browser.
   var mk = { initials: document.getElementById("mk-initials"), shape: document.getElementById("mk-shape"), main: document.getElementById("mk-main"), accent: document.getElementById("mk-accent"), font: document.getElementById("mk-font"), showName: document.getElementById("mk-name"), preview: document.getElementById("logo-preview"), msg: document.getElementById("mk-msg") };
@@ -557,7 +591,7 @@
   function briefText(b, campaign) {
     var lines = ["MailMind campaign brief", "Campaign: " + campaign, ""];
     FIELDS.forEach(function (k) { lines.push(k + ": " + b[k]); });
-    lines.push("logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length, "brand guidelines uploaded: " + (assets.guideName || "no"));
+    lines.push("logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length, "brand guidelines uploaded: " + (assets.guideName || "no"), "mailing list file: " + (listNote() || "no"));
     return lines.join(NL);
   }
 
@@ -577,7 +611,7 @@
     var go = document.getElementById("go");
     go.disabled = true;
     var ids = CAMPAIGNS[campaign];
-    var base = { code: code, brief: b, campaign: campaign, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide };
+    var base = { code: code, brief: b, campaign: campaign, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, listFile: listNote() };
     var saver = newSaver(code);
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, base)).then(function (plan) {
@@ -599,7 +633,8 @@
       saver.add("Brief.txt", briefText(b, campaign), "text/plain");
       if (assets.logo) saver.image("Uploaded logo.png", assets.logo);
       assets.photos.forEach(function (p, n) { saver.image("Uploaded photo " + (n + 1) + ".jpg", p); });
-      saver.finish(name + " - " + stamp());
+      if (assets.list && b.list.indexOf("upload") > -1) saver.add("Uploaded mailing list." + assets.list.name.split(".").pop().toLowerCase(), assets.list, assets.list.type || "application/octet-stream");
+      saver.finish(name + " - " + stamp() + (b.list.indexOf("get a list") > -1 ? " - list requested" : ""));
     });
   });
 </script>
