@@ -1,0 +1,69 @@
+/* Shared look for the MailMind tool pages (results and list codes). Matches the main site. */
+:root { --navy:#221f5e; --navy-2:#34307a; --yellow:#ffde17; --ink:#1b1a33; --muted:#5b5a72; --paper:#ffffff; --soft:#f5f5fa; --line:#dcdbe8; --ok:#1c6b3c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Inter, 'Segoe UI', Arial, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+h1, h2, h3 { color: var(--navy); line-height: 1.2; margin: 0; }
+[hidden] { display: none !important; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+header.nav { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 3px solid var(--yellow); }
+header.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; padding-bottom: 10px; }
+.mark { display: block; width: 58px; height: 50px; background: url(images/logo.png) center top / 92px auto no-repeat; }
+.nav .where { font-weight: 600; color: var(--navy); }
+main { padding: 28px 0 60px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--muted); margin: 0 0 6px; }
+h1 { font-size: clamp(24px, 4.5vw, 34px); }
+.sub { color: var(--muted); margin: 6px 0 0; }
+.headline { font-size: clamp(18px, 3vw, 22px); font-weight: 700; color: var(--navy); background: #fffbe0; border-left: 6px solid var(--yellow); border-radius: 8px; padding: 14px 16px; margin: 20px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; }
+.tile b { display: block; font-size: 28px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+.tile span { font-size: 14px; color: var(--muted); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin: 18px 0 0; }
+.card h2 { font-size: 18px; margin-bottom: 4px; }
+.card .hint { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+.bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font-size: 15px; }
+.bars .track { height: 14px; background: var(--soft); border-radius: 4px; }
+.bars .fill { display: block; height: 14px; min-width: 2px; background: var(--navy); border-radius: 0 4px 4px 0; }
+.bars .n { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.days { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--line); padding-top: 8px; }
+.days .col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.days .col i { display: block; width: 100%; max-width: 22px; background: var(--navy); border-radius: 4px 4px 0 0; }
+.days .col:hover i, .days .col:focus i { background: var(--navy-2); outline: 2px solid var(--yellow); }
+.days .col:focus { outline: none; }
+.tip { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 12px; white-space: nowrap; padding: 4px 8px; border-radius: 6px; pointer-events: none; display: none; z-index: 5; }
+.days .col:hover .tip, .days .col:focus .tip { display: block; }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+details { border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin: 12px 0 0; background: #fff; }
+details > summary { cursor: pointer; font-weight: 600; color: var(--navy); padding: 14px 0; }
+details > div { padding: 0 0 16px; }
+details ul { margin: 0 0 0 18px; padding: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: 8px; border: 0; background: var(--navy); color: #fff; font: 700 15px Inter, Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--navy-2); }
+.btn[disabled] { background: #b4b3c6; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--navy); border: 2px solid var(--navy); }
+.btn.ghost:hover { background: var(--soft); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 0; }
+.small { font-size: 14px; color: var(--muted); }
+.note { border-radius: 10px; padding: 14px 16px; font-size: 15px; margin: 16px 0 0; }
+.note.warn { background: #fffbe0; color: #4d4300; border: 1px solid var(--yellow); }
+.note.err { background: #fde8e4; color: #8a1f0f; }
+.note.ok { background: #e6f4ea; color: var(--ok); }
+form.tool { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 18px 0 0; }
+form.tool label { display: grid; gap: 6px; font-weight: 600; color: var(--navy); font-size: 15px; }
+form.tool label small { font-weight: 400; color: var(--muted); }
+form.tool .full { grid-column: 1 / -1; }
+form.tool input[type=text], form.tool input[type=url], form.tool input[type=email], form.tool select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #a9a8c0; border-radius: 8px; font: 400 16px Inter, Arial, sans-serif; color: var(--ink); background: #fff; }
+form.tool input:focus-visible, form.tool select:focus-visible, .btn:focus-visible, details > summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bars li { grid-template-columns: 96px minmax(0, 1fr) 36px; font-size: 14px; }
+  form.tool { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 16px; }
+}
