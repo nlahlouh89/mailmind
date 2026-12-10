@@ -23,7 +23,7 @@ var BACK = CARD + " This is the BACK, the address side: the left half carries th
 var EMAIL = "Return one complete HTML email: a 600px wide table layout with inline styles only, no scripts, web-safe fonts, a header with the business name, one clear button, the promo code and expiration date as magenta merge fields, and a footer with the business address and an «Unsubscribe Link».";
 var PAGE = "Return one complete, responsive HTML web page with inline CSS in one style tag and no scripts.";
 
-var TARGET = PAGE + " This page is the targeting plan for the mailing list, written for the business owner. A campaign named single has 1 mailing; series and full have 3 mailings. Use these sections in this order. Who to reach: the audience in two sentences and 3 to 5 traits, from the brief. Where to mail: the area from the brief; list ZIP codes only when the brief names them or names a city or a distance, and label every ZIP code you add yourself as to verify. How many pieces: pieces per mailing, the number of mailings and the total, from the quantity and budget in the brief, with the arithmetic shown. List source: for households recommend USPS Every Door Direct Mail routes or a purchased consumer list; for businesses recommend a purchased business list by business type; give the exact filters to ask a list provider for. What each record needs: Full Name, Business or Household, Address Line 1, Address Line 2, City, ST ZIP, plus the Unique Promo Code and Personalized QR Code that MailMind adds. Questions to confirm: anything the brief leaves open. Never invent how many households or businesses are in an area: where a count is not in the brief, write to be confirmed with the list provider. Do not use images on this page.";
+var TARGET = PAGE + " This page is the targeting plan for the mailing list, written for the business owner. A campaign named single has 1 mailing; series and full have 3 mailings. Use these sections in this order. Who to reach: the audience in two sentences and 3 to 5 traits, from the brief. Where to mail: the area from the brief; list ZIP codes only when the brief names them or names a city or a distance, and label every ZIP code you add yourself as to verify. How many pieces: pieces per mailing, the number of mailings and the total, from the quantity and budget in the brief, with the arithmetic shown. List source: follow the owner's choice in the brief line named list. If they will upload their own list, say MailMind will use it and what to check in it: one row per address, the columns named below and no duplicates. If they asked MailMind to get a list, write the order to place with a list provider: for households USPS Every Door Direct Mail routes or a purchased consumer list, for businesses a purchased business list by business type, with the exact filters to ask for, and say the owner approves the price before anything is bought. If they are not sure yet, explain both choices in plain words. What each record needs: Full Name, Business or Household, Address Line 1, Address Line 2, City, ST ZIP, plus the Unique Promo Code and Personalized QR Code that MailMind adds. Questions to confirm: anything the brief leaves open. Never invent how many households or businesses are in an area: where a count is not in the brief, write to be confirmed with the list provider. Do not use images on this page.";
 
 var PIECES = {
   tp: TARGET,
@@ -59,6 +59,9 @@ function typeFor(n) {
   if (n.slice(-5) === ".html") return "text/html; charset=utf-8";
   if (n.slice(-4) === ".png") return "image/png";
   if (n.slice(-4) === ".jpg") return "image/jpeg";
+  if (n.slice(-4) === ".csv") return "text/csv; charset=utf-8";
+  if (n.slice(-5) === ".xlsx") return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  if (n.slice(-4) === ".xls") return "application/vnd.ms-excel";
   return "text/plain; charset=utf-8";
 }
 
@@ -107,7 +110,7 @@ export default {
     try { body = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
     if (!env.ACCESS_CODE || body.code !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
 
-    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no");
+    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no");
     var content, maxTokens;
     if (body.step === "plan") {
       maxTokens = 1200;
