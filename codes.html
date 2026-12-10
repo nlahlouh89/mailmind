@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add tracking codes to a list | MailMind AI</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">List codes</span></div></header>
+<main class="wrap">
+  <p class="eyebrow">MAILMIND TEAM TOOL</p>
+  <h1>Add tracking codes to a list</h1>
+  <p class="headline">Use this when a list arrives after the campaign was built, such as a list MailMind bought for the customer.</p>
+  <details open>
+    <summary>What this does</summary>
+    <div><ul>
+      <li>Gives every row a MailMind ID, a promo code and a personal link for each mailing.</li>
+      <li>Starts response tracking and gives you a private results link for the customer.</li>
+      <li>The list itself is not uploaded. Only the codes and first names are stored.</li>
+    </ul></div>
+  </details>
+  <form class="tool" id="f" autocomplete="off">
+    <label>Business name<input type="text" name="name" required></label>
+    <label>Campaign type<select name="type">
+      <option value="single">One postcard</option>
+      <option value="series" selected>3-postcard series</option>
+      <option value="full">Full campaign (postcards and emails)</option>
+      <option value="email">Email campaign</option>
+    </select></label>
+    <label>Business website <small>where links go if no landing page is added</small><input type="url" name="dest" placeholder="https://"></label>
+    <label>Business email <small>where the landing page form sends replies</small><input type="email" name="email"></label>
+    <label>Business phone <small>optional</small><input type="text" name="phone"></label>
+    <label>Offer end date <small>optional, as it should read on the page</small><input type="text" name="exp" placeholder="January 31, 2027"></label>
+    <label class="full">Mailing list <small>CSV file, in the MailMind template layout</small><input type="file" id="list" accept=".csv,text/csv" required></label>
+    <label class="full">Landing page <small>optional: the "Landing page.html" file from the campaign folder, so links open it</small><input type="file" id="landing" accept=".html,text/html"></label>
+    <label>Invite code<input type="text" name="code" required autocomplete="off"></label>
+    <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="go">Add codes and start tracking</button></div>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="out" hidden>
+    <div class="note ok"><b id="o-line"></b></div>
+    <div class="row"><a class="btn" id="o-results" target="_blank" rel="noopener">Open the results page</a><button type="button" class="btn ghost" id="o-csv">Download the list with codes</button><button type="button" class="btn ghost" id="o-copy">Copy the results link</button></div>
+    <p class="small">Save the downloaded list in the customer's campaign folder. The results link is private: anyone who has it can see the numbers.</p>
+  </div>
+</main>
+<script src="track.js"></script>
+<script>
+(function () {
+  var form = document.getElementById("f"), status = document.getElementById("status"), out = document.getElementById("out"), last = null;
+  function say(kind, text) { status.innerHTML = ""; if (!text) return; var d = document.createElement("div"); d.className = "note " + kind; d.textContent = text; status.appendChild(d); }
+  function save(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var list = document.getElementById("list").files[0], page = document.getElementById("landing").files[0], go = document.getElementById("go");
+    if (!list) return;
+    if (list.name.split(".").pop().toLowerCase() !== "csv") { say("err", "Please add the list as a CSV file."); return; }
+    if (page && page.size > 4000000) { say("err", "That landing page file is over 4 MB."); return; }
+    go.disabled = true; out.hidden = true; say("warn", "Adding codes...");
+    Promise.all([MMTrack.read(list), page ? MMTrack.read(page) : Promise.resolve("")]).then(function (texts) {
+      var v = form.elements;
+      return MMTrack.start({ invite: v.code.value.trim(), text: texts[0], type: v.type.value, name: v.name.value.trim(), dest: v.dest.value.trim(), email: v.email.value.trim(), phone: v.phone.value.trim(), exp: v.exp.value.trim(), landing: texts[1] });
+    }).then(function (t) {
+      if (t.error) { say("err", t.error); return; }
+      last = t; say("", "");
+      document.getElementById("o-line").textContent = "Tracking is on for " + t.count + (t.count === 1 ? " person" : " people") + ". Campaign code " + t.camp + "." + (t.hosted ? " Links open the landing page." : (form.elements.dest.value.trim() ? " Links go to the business website." : " Links show a simple page with the promo code."));
+      document.getElementById("o-results").href = t.results;
+      out.hidden = false;
+      save(form.elements.name.value.trim() + " - mailing list with tracking codes.csv", t.csv);
+    }).catch(function () { say("err", "The tracking service could not be reached. Please try again."); }).then(function () { go.disabled = false; });
+  });
+  document.getElementById("o-csv").addEventListener("click", function () { if (last) save(form.elements.name.value.trim() + " - mailing list with tracking codes.csv", last.csv); });
+  document.getElementById("o-copy").addEventListener("click", function () {
+    if (!last) return;
+    var b = this;
+    navigator.clipboard.writeText(last.results).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy the results link"; }, 1500); }).catch(function () { window.prompt("Copy this link:", last.results); });
+  });
+})();
+</script>
+</body>
+</html>
