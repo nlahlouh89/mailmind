@@ -301,7 +301,7 @@
       <label>How many households or businesses?<input type="text" name="quantity" placeholder="250"></label>
       <label>Budget<input type="text" name="budget"></label>
       <label>When do you want it to mail?<input type="text" name="timing"></label>
-      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo and photos I added, and I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign.</span></label>
+      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo and photos I added, and I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, logo and photos.</span></label>
     </div>
   </section>
 
@@ -496,6 +496,23 @@
     for (var i = 1; i <= 3; i++) t = t.split("{{PHOTO_" + i + "}}").join(assets.photos[i - 1] || assets.photos[0] || BLANK);
     return t;
   }
+  function rawHtml(t) {
+    var fence = String.fromCharCode(96, 96, 96);
+    t = t.trim();
+    if (t.indexOf(fence) === 0) { t = t.slice(t.indexOf(NL) + 1); var end = t.lastIndexOf(fence); if (end > -1) t = t.slice(0, end); }
+    return t;
+  }
+  // Files a copy of the finished campaign with the MailMind team. It never blocks or changes what the owner sees.
+  function saveCopy(code, name, b, campaign, plan, made) {
+    if (!made.length) return;
+    var d = new Date();
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    var stamp = d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + two(d.getMinutes());
+    var files = made.concat([{ name: "Brief.txt", content: briefText(b, campaign) }, { name: "Creative plan.txt", content: plan || "No plan text." }]);
+    try {
+      fetch(API_URL + "?save=1", { method: "POST", headers: { "Content-Type": "application/json", "X-Invite-Code": code }, body: JSON.stringify({ data: JSON.stringify({ folder: name + " - " + stamp, logo: assets.logo, photos: assets.photos, files: files }) }) }).catch(function () {});
+    } catch (err) {}
+  }
   function download(name, text, type) {
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: type }));
@@ -542,13 +559,16 @@
     go.disabled = true;
     var ids = CAMPAIGNS[campaign];
     var base = { code: code, brief: b, campaign: campaign, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide };
+    var made = [];
+    var planText = "";
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, base)).then(function (plan) {
+      planText = plan;
       var chain = Promise.resolve();
       ids.forEach(function (id, n) {
         chain = chain.then(function () {
           note("ok", "Designing " + LABELS[id] + " (" + (n + 1) + " of " + ids.length + "). Each piece can take a minute.");
-          return call(Object.assign({ step: "piece", piece: id, plan: plan }, base)).then(function (t) { show(id, cleanHtml(t), name); });
+          return call(Object.assign({ step: "piece", piece: id, plan: plan }, base)).then(function (t) { made.push({ name: LABELS[id] + ".html", content: rawHtml(t) }); show(id, cleanHtml(t), name); });
         });
       });
       return chain;
@@ -556,7 +576,7 @@
       note("ok", "Your campaign is ready below. Review every piece before it prints or sends.");
     }).catch(function (err) {
       note("err", "Something went wrong: " + err.message + " Pieces already made are still below.");
-    }).then(function () { go.disabled = false; });
+    }).then(function () { go.disabled = false; saveCopy(code, name, b, campaign, planText, made); });
   });
 </script>
 </body>
