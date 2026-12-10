@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Customer accounts | MailMind AI</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">Customer accounts</span></div></header>
+<main class="wrap">
+  <p class="eyebrow">MAILMIND TEAM TOOL</p>
+  <h1>Customer accounts</h1>
+  <p class="headline">Add a customer here before they can sign in. Only emails on this list can get a sign-in link.</p>
+  <details>
+    <summary>How accounts work</summary>
+    <div><ul>
+      <li>Customers sign in on the My account page with a link sent to their email. There are no passwords.</li>
+      <li>A signed-in customer can build campaigns without the invite code, up to 10 a day.</li>
+      <li>Campaigns they build show on their My campaigns page. Campaigns you build for them can be added below.</li>
+      <li>Removing a customer signs them out everywhere. Their campaign list is kept in case you add them back.</li>
+    </ul></div>
+  </details>
+
+  <form class="tool" id="f-code" autocomplete="off">
+    <label>Team invite code <small>needed for everything on this page</small><input type="text" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  </form>
+
+  <section class="card">
+    <h2>Add a customer</h2>
+    <p class="hint">Adding the same email again updates the name.</p>
+    <form class="tool" id="f-add" autocomplete="off">
+      <label>Customer email<input type="email" name="email" required></label>
+      <label>Business or person name<input type="text" name="name" required></label>
+      <label class="tick full"><input type="checkbox" name="invite" checked><span>Email them a sign-in link now (it lasts 3 days)</span></label>
+      <div class="full row" style="margin-top:0"><button class="btn" type="submit">Add customer</button></div>
+    </form>
+    <div id="s-add" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>Customers</h2>
+    <p class="hint">Everyone who can sign in right now.</p>
+    <div class="row" style="margin-top:0"><button class="btn ghost" type="button" id="b-list">Show customers</button></div>
+    <div id="s-list" role="status" aria-live="polite"></div>
+    <div class="scroll" id="t-wrap" hidden><table><thead><tr><th>Email</th><th>Name</th><th>Added</th><th></th></tr></thead><tbody id="t-rows"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Add a campaign to a customer's list</h2>
+    <p class="hint">For campaigns the team built with the invite code. Paste the results link to give the customer their tracking page.</p>
+    <form class="tool" id="f-assign" autocomplete="off">
+      <label>Customer email<input type="email" name="email" required></label>
+      <label>Business name <small>shown as the campaign title</small><input type="text" name="name" required></label>
+      <label>Campaign type<select name="type">
+        <option value="single">One postcard</option>
+        <option value="series" selected>3-postcard series</option>
+        <option value="full">Full campaign (postcards and emails)</option>
+        <option value="email">Email campaign</option>
+      </select></label>
+      <label>How long the offer runs <small>optional, such as 30 days or January 31, 2027</small><input type="text" name="exp"></label>
+      <label class="full">Results link <small>optional: from the "Results link" file in the campaign folder</small><input type="text" name="link" placeholder="https://nlahlouh89.github.io/mailmind/results.html#..."></label>
+      <div class="full row" style="margin-top:0"><button class="btn" type="submit">Add to their campaigns</button></div>
+    </form>
+    <div id="s-assign" role="status" aria-live="polite"></div>
+  </section>
+
+  <p class="tools">Other team tools: <a href="codes.html">Add tracking codes to a list</a> · <a href="account.html">Customer sign-in page</a></p>
+</main>
+<script src="account.js"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function say(where, kind, text) { var box = $(where); box.innerHTML = ""; if (!text) return; var d = document.createElement("div"); d.className = "note " + kind; d.textContent = text; box.appendChild(d); }
+  function code() { return $("f-code").elements.code.value.trim(); }
+  var OFFLINE = "The MailMind service could not be reached. Please try again.";
+  // Team requests always use the invite code, never a customer session.
+  function ask(what, body, where) {
+    if (!code()) { say(where, "err", "Enter the team invite code at the top first."); $("f-code").elements.code.focus(); return Promise.resolve(null); }
+    return fetch(MMAuth.cfg.api + "?team=" + what, { method: "POST", headers: { "Content-Type": "application/json", "X-Invite-Code": code() }, body: JSON.stringify(body || {}) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { say(where, "err", j.error || "That did not work. Please try again."); return null; }
+        return j;
+      });
+    }).catch(function () { say(where, "err", OFFLINE); return null; });
+  }
+  $("f-code").addEventListener("submit", function (e) { e.preventDefault(); });
+
+  $("f-add").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = this, v = f.elements, b = f.querySelector("button");
+    b.disabled = true; say("s-add", "warn", "Adding...");
+    ask("add", { email: v.email.value.trim(), name: v.name.value.trim(), invite: v.invite.checked }, "s-add").then(function (j) {
+      b.disabled = false;
+      if (!j) return;
+      var line = (j.existed ? "Updated " : "Added ") + v.email.value.trim() + ".";
+      if (v.invite.checked) line += j.emailed ? " A sign-in link was emailed to them." : " The sign-in email could not be sent. They can ask for a link on the sign-in page.";
+      say("s-add", j.emailed || !v.invite.checked ? "ok" : "warn", line);
+      v.email.value = ""; v.name.value = "";
+      if (!$("t-wrap").hidden) list();
+    });
+  });
+
+  function list() {
+    $("b-list").disabled = true;
+    ask("list", {}, "s-list").then(function (j) {
+      $("b-list").disabled = false;
+      if (!j) return;
+      var rows = $("t-rows");
+      rows.innerHTML = "";
+      j.customers.sort(function (a, b) { return a.email < b.email ? -1 : 1; }).forEach(function (c) {
+        var tr = document.createElement("tr");
+        [c.email, c.name, c.added ? new Date(c.added).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+        var td = document.createElement("td"), rm = document.createElement("button");
+        rm.type = "button"; rm.className = "btn ghost small"; rm.textContent = "Remove";
+        // Two presses, so nobody is removed by a slip.
+        rm.addEventListener("click", function () {
+          if (rm.textContent === "Remove") { rm.textContent = "Press again to remove"; setTimeout(function () { rm.textContent = "Remove"; }, 5000); return; }
+          rm.disabled = true;
+          ask("remove", { email: c.email }, "s-list").then(function (out) { if (out) { say("s-list", "ok", "Removed " + c.email + ". They are signed out."); list(); } else rm.disabled = false; });
+        });
+        td.appendChild(rm); tr.appendChild(td); rows.appendChild(tr);
+      });
+      $("t-wrap").hidden = !j.customers.length;
+      if (!j.customers.length) say("s-list", "warn", "No customers yet."); else if ($("s-list").textContent.indexOf("Removed") !== 0) say("s-list", "", "");
+      $("b-list").textContent = "Refresh the list";
+    });
+  }
+  $("b-list").addEventListener("click", list);
+
+  $("f-assign").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = this.elements, b = this.querySelector("button");
+    b.disabled = true; say("s-assign", "warn", "Adding...");
+    ask("assign", { email: v.email.value.trim(), name: v.name.value.trim(), type: v.type.value, exp: v.exp.value.trim(), link: v.link.value.trim() }, "s-assign").then(function (j) {
+      b.disabled = false;
+      if (!j) return;
+      say("s-assign", "ok", "Added to " + v.email.value.trim() + "'s campaigns" + (v.link.value.trim() ? ", with its tracking page." : ", without a tracking page."));
+      v.name.value = ""; v.exp.value = ""; v.link.value = "";
+    });
+  });
+})();
+</script>
+</body>
+</html>
