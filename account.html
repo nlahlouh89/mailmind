@@ -51,7 +51,39 @@
     <p class="headline" id="h-line"></p>
     <div class="row"><a class="btn" href="./#build">Start a new campaign</a><button class="btn ghost" type="button" id="b-refresh">Refresh</button><button class="btn ghost" type="button" id="b-out">Sign out</button></div>
     <div id="s-home" role="status" aria-live="polite"></div>
-    <h2 class="sec">Active campaigns</h2>
+
+    <section id="dash" hidden aria-label="How your campaigns are doing">
+      <div class="row seg" role="group" aria-label="Which campaigns to count">
+        <span class="small">Count:</span>
+        <button class="btn small" type="button" id="scope-active" aria-pressed="true">Active campaigns</button>
+        <button class="btn ghost small" type="button" id="scope-all" aria-pressed="false">All campaigns</button>
+      </div>
+      <ul class="tiles" id="k-tiles">
+        <li class="tile"><b id="k-total">0</b><span>people on your lists</span></li>
+        <li class="tile"><b id="k-resp">0</b><span>responded</span></li>
+        <li class="tile"><b id="k-rate">0%</b><span>response rate</span></li>
+        <li class="tile"><b id="k-visits">0</b><span>total visits</span></li>
+      </ul>
+      <p class="small" id="k-note" hidden></p>
+      <section class="card" id="c-camps">
+        <h2>Response rate by campaign</h2>
+        <p class="hint" id="g-camps-hint">People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page.</p>
+        <ul class="bars wide" id="g-camps"></ul>
+      </section>
+      <section class="card" id="c-days">
+        <h2>Visits by day</h2>
+        <p class="hint" id="g-days-hint"></p>
+        <div class="days" id="g-days" role="img"></div>
+        <div class="axis"><span id="g-first"></span><span>Today</span></div>
+      </section>
+      <section class="card" id="c-touch">
+        <h2>What brought people in</h2>
+        <p class="hint">People who responded, by the postcard or email they used. Someone who used two is counted under both.</p>
+        <ul class="bars" id="g-touch"></ul>
+      </section>
+    </section>
+
+    <h2 class="sec">Active campaigns (<span id="n-active">0</span>)</h2>
     <div id="l-active" class="camps"></div>
     <details id="d-prev">
       <summary>Previous campaigns (<span id="n-prev">0</span>)</summary>
@@ -62,7 +94,9 @@
       <div><ul>
         <li><b>Active</b> means the offer is still running. A campaign moves to Previous when its offer end date passes, or when you press "Mark as finished".</li>
         <li><b>Tracking page</b> shows who scanned a QR code or clicked an email link. It is there when a CSV mailing list was uploaded with the campaign.</li>
-        <li>Response counts here are people who visited their personal link at least once.</li>
+        <li>The numbers at the top add up every counted campaign that has a tracking page. Use "Active campaigns" or "All campaigns" to choose which ones count.</li>
+        <li><b>Responded</b> means a person used their personal link at least once. <b>Visits</b> counts every time a link was used.</li>
+        <li>Email security tools sometimes open links by themselves, which can add a few extra email visits.</li>
         <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
       </ul></div>
     </details>
@@ -122,14 +156,48 @@
   // My campaigns.
   // An offer counts as running through the end of its last day (20 hours past the stored midday).
   var GRACE = 72000000;
+  var TOUCHES = [["p1", "Postcard 1"], ["p2", "Postcard 2"], ["p3", "Postcard 3"], ["em", "Email"], ["direct", "Typed or shared link"]];
+  var data = null, scope = "", stats = {}, loading = false;
   function isActive(c, now) { return c.d === 2 || (c.d !== 1 && (!c.x || c.x + GRACE >= now)); }
+  function pct(got, total) { return total ? Math.round(got / total * 1000) / 10 : 0; }
+  function dayStart(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function shortDay(t) { return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+
+  // The numbers for one tracked campaign, read from the same place its tracking page reads them.
+  function fetchStats(c) {
+    return fetch(MMAuth.cfg.api + "/stats/" + c.k + "?k=" + c.r, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) { stats[c.k] = null; return; }
+      var who = {}, touch = {}, events = [];
+      (j.events || []).forEach(function (e) {
+        if (j.rows[e[0]] === undefined) return;
+        events.push(e);
+        who[e[0]] = 1;
+        (touch[e[1]] || (touch[e[1]] = {}))[e[0]] = 1;
+      });
+      var byTouch = {};
+      Object.keys(touch).forEach(function (t) { byTouch[t] = Object.keys(touch[t]).length; });
+      stats[c.k] = { got: Object.keys(who).length, total: j.total || 0, visits: events.length, times: events.map(function (e) { return e[2]; }), touch: byTouch, more: !!j.more };
+    }).catch(function () { stats[c.k] = null; });
+  }
+  // Reads every tracked campaign's numbers, a few at a time.
+  function loadStats() {
+    var todo = data.campaigns.filter(function (c) { return c.k; }).sort(function (a, b) { return b.c - a.c; }).slice(0, 40);
+    function worker() { var c = todo.shift(); return c ? fetchStats(c).then(worker) : Promise.resolve(); }
+    return Promise.all([worker(), worker(), worker(), worker()]);
+  }
+
   function card(c, now, active) {
     var box = el("article", "camp" + (active ? "" : " past"));
     var top = el("div", "camp-top");
     top.appendChild(el("h3", "", c.n || "Campaign"));
     if (TYPES[c.t]) top.appendChild(el("span", "tag", TYPES[c.t]));
     box.appendChild(top);
-    var line = el("p", "camp-line quiet", c.k ? "Checking responses..." : "No tracking page: no CSV mailing list was uploaded with this campaign.");
+    var line = el("p", "camp-line quiet", "No tracking page: no CSV mailing list was uploaded with this campaign.");
+    if (c.k) {
+      var s = stats[c.k];
+      if (s) { line.className = "camp-line"; line.textContent = (s.more ? "At least " : "") + s.got + " of " + s.total + (s.total === 1 ? " person has" : " people have") + " responded (" + pct(s.got, s.total) + "%)."; }
+      else line.textContent = s === null || !loading ? "Open the tracking page to see responses." : "Checking responses...";
+    }
     box.appendChild(line);
     var facts = el("ul", "facts");
     facts.appendChild(el("li", "", "Started " + day(c.c)));
@@ -143,7 +211,6 @@
       var open = el("a", "btn small", "Open tracking page");
       open.href = "results.html#" + c.k + "." + c.r; open.target = "_blank"; open.rel = "noopener";
       row.appendChild(open);
-      responses(c, line);
     }
     var move = el("button", "btn ghost small", active ? "Mark as finished" : "Move back to active");
     move.type = "button";
@@ -160,49 +227,116 @@
     box.appendChild(row);
     return box;
   }
-  // The response count for one tracked campaign, read from the same numbers its tracking page uses.
-  var seen = {};
-  function responses(c, line) {
-    function write(s) {
-      if (!s) { line.textContent = "Open the tracking page to see responses."; return; }
-      line.className = "camp-line";
-      line.textContent = (s.more ? "At least " : "") + s.got + " of " + s.total + (s.total === 1 ? " person has" : " people have") + " responded" + (s.total ? " (" + (Math.round(s.got / s.total * 1000) / 10) + "%)" : "") + ".";
-    }
-    if (seen[c.k] !== undefined) { write(seen[c.k]); return; }
-    fetch(MMAuth.cfg.api + "/stats/" + c.k + "?k=" + c.r).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j) { seen[c.k] = null; write(null); return; }
-      var who = {};
-      (j.events || []).forEach(function (e) { if (j.rows[e[0]] !== undefined) who[e[0]] = 1; });
-      seen[c.k] = { got: Object.keys(who).length, total: j.total, more: !!j.more };
-      write(seen[c.k]);
-    }).catch(function () { write(null); });
+
+  // The dashboard: every counted campaign that has a tracking page, added up.
+  function bar(list, label, share, value, href, title) {
+    var li = document.createElement("li"), name = href ? el("a", "", label) : el("span", "", label);
+    if (href) { name.href = href; name.target = "_blank"; name.rel = "noopener"; }
+    var track = el("span", "track"), fill = el("span", "fill");
+    fill.style.width = Math.max(0, Math.min(100, share * 100)) + "%";
+    if (!share) fill.style.minWidth = "0";
+    track.appendChild(fill);
+    li.title = title;
+    li.appendChild(name); li.appendChild(track); li.appendChild(el("span", "n", value));
+    list.appendChild(li);
   }
-  var data = null;
+  function dashboard(active, past) {
+    var dash = $("dash"), all = active.concat(past), counted = scope === "active" ? active : all;
+    var words = scope === "active" ? count(active.length, "active campaign", "active campaigns") : count(all.length, "campaign", "campaigns");
+    dash.hidden = !all.length;
+    $("scope-active").className = "btn small" + (scope === "active" ? "" : " ghost"); $("scope-active").setAttribute("aria-pressed", String(scope === "active"));
+    $("scope-all").className = "btn small" + (scope === "all" ? "" : " ghost"); $("scope-all").setAttribute("aria-pressed", String(scope === "all"));
+    if (!all.length) { $("h-line").textContent = "You have no campaigns yet. Start your first one below."; return; }
+    var tracked = counted.filter(function (c) { return c.k; }), ready = tracked.filter(function (c) { return stats[c.k]; });
+    var total = 0, got = 0, visits = 0, times = [], touch = {}, capped = false;
+    ready.forEach(function (c) {
+      var s = stats[c.k];
+      total += s.total; got += s.got; visits += s.visits; capped = capped || s.more;
+      times = times.concat(s.times);
+      Object.keys(s.touch).forEach(function (t) { touch[t] = (touch[t] || 0) + s.touch[t]; });
+    });
+    $("k-total").textContent = total.toLocaleString("en-US"); $("k-resp").textContent = got.toLocaleString("en-US"); $("k-rate").textContent = pct(got, total) + "%"; $("k-visits").textContent = visits.toLocaleString("en-US");
+    $("k-tiles").hidden = !tracked.length;
+    var pending = loading && ready.length < tracked.length;
+    if (pending) $("h-line").textContent = "Adding up your numbers...";
+    else if (!counted.length) $("h-line").textContent = "You have no active campaigns right now. Choose \"All campaigns\" to see how past ones did.";
+    else if (!tracked.length) $("h-line").textContent = "You have " + words + ", but none has response tracking yet. Upload a CSV mailing list when you build a campaign to turn it on.";
+    else if (!ready.length) $("h-line").textContent = "Your numbers could not be loaded right now. Press Refresh to try again.";
+    else if (!got) $("h-line").textContent = "No responses yet across your " + words + ". A scan or click shows up here within about a minute.";
+    else $("h-line").textContent = (capped ? "At least " : "") + got.toLocaleString("en-US") + " of " + total.toLocaleString("en-US") + (total === 1 ? " person has" : " people have") + " responded across your " + words + " (" + pct(got, total) + "%).";
+    var notes = [], untracked = counted.length - tracked.length, failed = pending ? 0 : tracked.length - ready.length;
+    if (untracked) notes.push(count(untracked, "campaign has", "campaigns have") + " no tracking page, so " + (untracked === 1 ? "it is" : "they are") + " not counted here.");
+    if (failed) notes.push(count(failed, "campaign's", "campaigns'") + " numbers could not be loaded.");
+    if (capped) notes.push("Very busy campaigns count their first 10,000 visits.");
+    $("k-note").textContent = notes.join(" "); $("k-note").hidden = !notes.length;
+
+    // Response rate by campaign, best first.
+    var camps = $("g-camps"); camps.innerHTML = "";
+    var ranked = ready.slice().sort(function (a, b) { var x = stats[a.k], y = stats[b.k]; return pct(y.got, y.total) - pct(x.got, x.total) || y.got - x.got || b.c - a.c; });
+    var best = Math.max.apply(null, ranked.map(function (c) { return pct(stats[c.k].got, stats[c.k].total); }).concat([0]));
+    ranked.slice(0, 10).forEach(function (c) {
+      var s = stats[c.k], rate = pct(s.got, s.total), label = (c.n || "Campaign") + " · " + shortDay(c.c);
+      bar(camps, label, best ? rate / best : 0, s.got + " of " + s.total + " · " + rate + "%", "results.html#" + c.k + "." + c.r, label + ": " + s.got + " of " + s.total + " responded (" + rate + "%)");
+    });
+    $("c-camps").hidden = !ranked.length;
+    $("g-camps-hint").textContent = "People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page." + (ranked.length > 10 ? " Showing the 10 with the highest response rate." : "");
+
+    // Visits by day: one thin column per day for the last 30 days.
+    var cols = $("g-days"); cols.innerHTML = "";
+    $("c-days").hidden = !visits;
+    if (visits) {
+      var perDay = {}, days = [], d = new Date(dayStart(Date.now()));
+      times.forEach(function (t) { var k = dayStart(t); perDay[k] = (perDay[k] || 0) + 1; });
+      for (var i = 0; i < 30; i++) { days.unshift(d.getTime()); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); }
+      var peak = Math.max.apply(null, days.map(function (t) { return perDay[t] || 0; }).concat([0]));
+      days.forEach(function (t) {
+        var n = perDay[t] || 0, col = el("div", "col"), tip = el("span", "tip", shortDay(t) + ": " + count(n, "visit", "visits")), mark = document.createElement("i");
+        col.tabIndex = 0;
+        mark.style.height = n ? Math.max(3, n / peak * 100) + "%" : "0";
+        col.appendChild(tip); col.appendChild(mark); cols.appendChild(col);
+      });
+      cols.setAttribute("aria-label", "Visits per day for the last 30 days. Busiest day had " + peak + ".");
+      $("g-first").textContent = shortDay(days[0]);
+      $("g-days-hint").textContent = peak ? "Last 30 days. Busiest day: " + count(peak, "visit", "visits") + ". Point at a bar for its date and count." : "No visits in the last 30 days.";
+    }
+
+    // What brought people in.
+    var tl = $("g-touch"); tl.innerHTML = "";
+    var used = TOUCHES.filter(function (t) { return touch[t[0]]; }), most = Math.max.apply(null, used.map(function (t) { return touch[t[0]]; }).concat([1]));
+    used.forEach(function (t) { bar(tl, t[1], touch[t[0]] / most, String(touch[t[0]]), "", t[1] + ": " + count(touch[t[0]], "person", "people")); });
+    $("c-touch").hidden = !used.length;
+  }
+
   function draw() {
     var now = Date.now(), list = data.campaigns.slice().sort(function (a, b) { return b.c - a.c; });
     var active = list.filter(function (c) { return isActive(c, now); }), past = list.filter(function (c) { return !isActive(c, now); });
+    if (!scope && list.length) scope = active.length ? "active" : "all";
     $("h-who").textContent = "Signed in as " + data.email + (data.name ? " (" + data.name + ")" : "");
-    $("h-line").textContent = list.length ? "You have " + count(active.length, "active campaign", "active campaigns") + " and " + count(past.length, "previous campaign", "previous campaigns") + "." : "You have no campaigns yet. Start your first one below.";
+    dashboard(active, past);
     var a = $("l-active"), p = $("l-prev");
     a.innerHTML = ""; p.innerHTML = "";
     if (!active.length) a.appendChild(el("div", "empty", list.length ? "No active campaigns right now." : "Your campaigns will show here after you build one."));
     active.forEach(function (c) { a.appendChild(card(c, now, true)); });
     if (!past.length) p.appendChild(el("div", "empty", "No previous campaigns yet."));
     past.forEach(function (c) { p.appendChild(card(c, now, false)); });
+    $("n-active").textContent = active.length;
     $("n-prev").textContent = past.length;
     if (!active.length && past.length) $("d-prev").open = true;
   }
+  $("scope-active").addEventListener("click", function () { scope = "active"; if (data) draw(); });
+  $("scope-all").addEventListener("click", function () { scope = "all"; if (data) draw(); });
   function load() {
     if (!MMAuth.get()) { view("v-signin"); return; }
     $("b-refresh").disabled = true;
     MMAuth.post("?my=list").then(function (res) {
       if (res.status === 401) { view("v-signin"); say("s-signin", "warn", "Please sign in again."); return; }
       if (!res.ok) { view("v-home"); say("s-home", "err", res.body.error || "Your campaigns could not be loaded. Please try again."); return; }
-      data = res.body; seen = {};
+      data = res.body; stats = {}; loading = true;
       say("s-home", "", "");
       view("v-home");
       draw();
-    }).catch(function () { view(data ? "v-home" : "v-signin"); say(data ? "s-home" : "s-signin", "err", OFFLINE); }).then(function () { $("b-refresh").disabled = false; });
+      return loadStats().then(function () { loading = false; draw(); });
+    }).catch(function () { loading = false; view(data ? "v-home" : "v-signin"); say(data ? "s-home" : "s-signin", "err", OFFLINE); }).then(function () { $("b-refresh").disabled = false; });
   }
   $("b-refresh").addEventListener("click", load);
 
