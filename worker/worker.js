@@ -4,6 +4,7 @@
 //   ANTHROPIC_API_KEY  the API key from console.anthropic.com
 //   ACCESS_CODE        the invite code business owners type on the site
 //   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive
+// Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
 var ALLOWED_ORIGIN = "https://nlahlouh89.github.io";
 var MODEL = "claude-sonnet-5-5";
 var NL = String.fromCharCode(10);
@@ -45,18 +46,59 @@ function briefText(b) {
   return Object.keys(b || {}).map(function (k) { return k + ": " + String(b[k]).slice(0, 1200); }).join(NL);
 }
 
+var ID_RULE = /^[a-f0-9]{32}$/;
+function fileName(n) {
+  n = String(n || "").split("/").join(" ").split(String.fromCharCode(92)).join(" ").trim().slice(0, 120);
+  return n && n.charAt(0) !== "." ? n : "";
+}
+function typeFor(n) {
+  n = n.toLowerCase();
+  if (n.slice(-5) === ".html") return "text/html; charset=utf-8";
+  if (n.slice(-4) === ".png") return "image/png";
+  if (n.slice(-4) === ".jpg") return "image/jpeg";
+  return "text/plain; charset=utf-8";
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors() });
+    var url = new URL(request.url);
+    // Pick-up address for parked files, used by the OneDrive automation. Ids are long random strings and files expire after a day.
+    if (request.method === "GET" && url.pathname.indexOf("/file/") === 0 && env.STORE) {
+      var parts = url.pathname.slice(6).split("/");
+      var wanted = parts.length === 2 && ID_RULE.test(parts[0]) ? fileName(decodeURIComponent(parts[1])) : "";
+      var parked = wanted ? await env.STORE.get("f/" + parts[0] + "/" + wanted, { type: "stream" }) : null;
+      if (!parked) return new Response("Not found", { status: 404 });
+      return new Response(parked, { headers: { "Content-Type": typeFor(wanted), "Content-Disposition": "attachment", "Content-Security-Policy": "sandbox", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
+    }
     if (request.method !== "POST") return reply(405, { error: "Use POST." });
     if (request.headers.get("Origin") !== ALLOWED_ORIGIN) return reply(403, { error: "This site is not allowed." });
-    // Saving a finished campaign: the body is passed straight through to the save address without being read here.
-    if (new URL(request.url).searchParams.get("save") === "1") {
+    // Saving a copy of a finished campaign. Each file is parked in STORE, then one short note tells the
+    // OneDrive automation where to pick the files up. Large bodies are passed through without being read here.
+    var save = url.searchParams.get("save");
+    if (save) {
       if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
-      if (!env.SAVE_HOOK_URL) return reply(200, { saved: false });
-      if (Number(request.headers.get("Content-Length") || 0) > 9000000) return reply(413, { error: "That campaign is too large to save." });
-      var s = await fetch(env.SAVE_HOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: request.body });
-      return reply(s.ok ? 200 : 502, { saved: s.ok });
+      var id = url.searchParams.get("id") || "";
+      if (!env.STORE || !env.SAVE_HOOK_URL) return reply(200, { saved: false });
+      if (!ID_RULE.test(id)) return reply(400, { error: "Unknown request." });
+      if (save === "put") {
+        var name = fileName(url.searchParams.get("name"));
+        if (!name) return reply(400, { error: "Unknown request." });
+        if (Number(request.headers.get("Content-Length") || 0) > 6000000) return reply(413, { error: "That file is too large to save." });
+        await env.STORE.put("f/" + id + "/" + name, request.body, { expirationTtl: 86400 });
+        return reply(200, { saved: true, name: name });
+      }
+      if (save === "done") {
+        var note;
+        try { note = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
+        var files = (Array.isArray(note.names) ? note.names : []).slice(0, 24).map(fileName).filter(function (n) { return n; }).map(function (n) {
+          return { name: n, url: url.origin + "/file/" + id + "/" + encodeURIComponent(n) };
+        });
+        if (!files.length) return reply(200, { saved: false });
+        var s = await fetch(env.SAVE_HOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: JSON.stringify({ folder: String(note.folder || "Campaign").slice(0, 120), files: files }) }) });
+        return reply(s.ok ? 200 : 502, { saved: s.ok });
+      }
+      return reply(400, { error: "Unknown request." });
     }
     var body;
     try { body = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
@@ -101,4 +143,3 @@ export default {
     return reply(200, { text: text });
   }
 };
-
