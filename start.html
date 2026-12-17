@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="site.css?v=8">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -19,6 +19,7 @@
     <a href="what-we-do.html">What we do</a>
     <a href="why-it-matters.html">Why it matters</a>
     <a href="how-it-works.html">How it works</a>
+    <a href="start.html?tour=1" class="tour-link">Take a tour</a>
     <a href="account.html" id="nav-account">Sign in</a>
   </nav>
   <a class="cta" href="start.html" aria-current="page">Start a campaign</a>
@@ -28,26 +29,41 @@
   <div class="build-head">
     <p class="eyebrow">START A CAMPAIGN</p>
     <h1>Let's build yours.</h1>
-    <p>Five short parts. Your answers are saved on this device as you go.</p>
+    <p>Six short steps, one at a time. Your answers are saved on this device as you go.</p>
   </div>
 
   <form id="f" novalidate>
-  <section class="step" id="start">
-    <h2>1. Your business</h2>
-    <p class="lead">The basics that go on every piece.</p>
+  <nav class="wiz" id="wiz" aria-label="Campaign steps">
+    <ol class="wiz-steps">
+      <li><button type="button" data-go="1"><span class="wdot">1</span><span class="wt">Your business</span></button></li>
+      <li><button type="button" data-go="2"><span class="wdot">2</span><span class="wt">Your brand</span></button></li>
+      <li><button type="button" data-go="3"><span class="wdot">3</span><span class="wt">Your offer</span></button></li>
+      <li><button type="button" data-go="4"><span class="wdot">4</span><span class="wt">Your campaign</span></button></li>
+      <li><button type="button" data-go="5"><span class="wdot">5</span><span class="wt">Your timing</span></button></li>
+      <li><button type="button" data-go="6"><span class="wdot">6</span><span class="wt">Review and generate</span></button></li>
+    </ol>
+  </nav>
+  <section class="step wstep" id="start" data-step="1" hidden>
+    <h2><span class="wnum">Step 1 of 6</span> Your business</h2>
+    <p class="lead">The basics that go on every piece, so people know who you are and how to reach you.</p>
+    <p class="reqnote"><span class="req">*</span> Required fields</p>
     <div class="grid">
-      <label>Business name<input type="text" name="business" required autocomplete="organization"></label>
+      <label><span>Business name <span class="req" aria-hidden="true">*</span></span><input type="text" name="business" required autocomplete="organization"></label>
       <label>Type of business<input type="text" name="type" placeholder="Laundromat, salon, dental lab"></label>
       <label>Address<input type="text" name="address" autocomplete="street-address"></label>
       <label>Phone<input type="tel" name="phone" autocomplete="tel"></label>
       <label>Website <small>like yourbusiness.com (no need to type https://)</small><input type="text" name="website" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com"></label>
-      <label>Your email<input type="email" name="email" autocomplete="email"></label>
+      <label><span>Your email <span class="req" aria-hidden="true">*</span> <small>so the team can reach you about your campaign</small></span><input type="email" name="email" autocomplete="email" required></label>
+    </div>
+    <div class="wnav">
+      <span></span>
+      <button type="button" class="btn wnext">Next: Your brand →</button>
     </div>
   </section>
-
-  <section class="step">
-    <h2>2. Your assets</h2>
-    <p class="lead">Add all of your brand assets here, as many files as you have, all at once. No logo? You can make one below.</p>
+  <section class="step wstep" id="brand-part" data-step="2" hidden>
+    <h2><span class="wnum">Step 2 of 6</span> Your brand</h2>
+    <p class="lead">Add your logos, photos and brand guide so every piece looks like you. No files yet? Skip this, or make a starter logo below.</p>
+    <p class="reqnote"><span class="req">*</span> Required fields (none on this step: everything here is optional)</p>
     <div class="grid">
       <div class="drop full asset-drop" id="asset-drop">
         <label>Brand assets <small>Drag files here or tap to choose. Up to 20 files, 6 MB each: PNG, JPG, SVG, WebP, PDF and font files.</small><input type="file" id="assets" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf,.pdf,.ttf,.otf,.woff,.woff2"></label>
@@ -89,21 +105,36 @@
           <div id="logo-preview" aria-label="Logo preview"></div>
         </div>
       </details>
+    </div>
+    <details class="more">
+      <summary>More options <small>(optional): brand colors</small></summary>
+      <div class="grid">
       <label class="full">Brand colors <small>optional, for example navy and gold</small><input type="text" name="colors"></label>
+      </div>
+    </details>
+
+    <div class="wnav">
+      <button type="button" class="btn ghost wback">← Back</button>
+      <button type="button" class="btn wnext">Next: Your offer →</button>
     </div>
   </section>
-
-  <section class="step">
-    <h2>3. Your campaign details</h2>
-    <p class="lead">Short answers are fine. Skip anything you don't know yet.</p>
+  <section class="step wstep" id="offer-part" data-step="3" hidden>
+    <h2><span class="wnum">Step 3 of 6</span> Your offer</h2>
+    <p class="lead">What you are promoting and why people should act now. Short answers are fine.</p>
+    <p class="reqnote"><span class="req">*</span> Required fields</p>
     <div class="grid">
-      <label class="full">Who are your best customers? <small>age, neighborhood, what they come in for</small><textarea name="audience"></textarea></label>
-      <label>Area to mail <small>ZIP codes or miles from you</small><input type="text" name="area"></label>
-      <label>What makes someone a repeat customer?<input type="text" name="repeat"></label>
-      <label class="full">What product or service do you want to promote?<textarea name="product" required></textarea></label>
-      <label>Your offer <small>for example 20% off a first visit</small><input type="text" name="offer" required></label>
+      <label class="full"><span>What product or service do you want to promote? <span class="req" aria-hidden="true">*</span></span><textarea name="product" required></textarea></label>
+      <label><span>Your offer <span class="req" aria-hidden="true">*</span> <small>for example 20% off a first visit</small></span><input type="text" name="offer" required></label>
       <label>How long is the offer good for?<input type="text" name="expires" placeholder="30 days"></label>
       <label>What should people do? <small>call, visit, scan, book online</small><input type="text" name="cta"></label>
+      <label class="full">Who are your best customers? <small>age, neighborhood, what they come in for</small><textarea name="audience"></textarea></label>
+      <label>Area to mail <small>ZIP codes or miles from you</small><input type="text" name="area"></label>
+      <input type="hidden" name="timing">
+    </div>
+    <details class="more">
+      <summary>More options <small>(optional): tone, tracking, goals, budget and your lists</small></summary>
+      <div class="grid">
+      <label>What makes someone a repeat customer?<input type="text" name="repeat"></label>
       <label>How will you track it?
         <select name="tracking"><option>QR code and promo code</option><option>Promo code only</option><option>Mention this card</option></select></label>
       <label>Tone
@@ -113,7 +144,6 @@
         <select name="goal"><option>More new customers</option><option>More repeat visits</option><option>Bigger orders</option></select></label>
       <label>How many households or businesses?<input type="text" name="quantity" placeholder="250"></label>
       <label>Budget<input type="text" name="budget"></label>
-      <input type="hidden" name="timing">
       <div class="full" id="list-part">
         <span class="list-q">Your mailing list</span>
         <div class="choices">
@@ -130,15 +160,20 @@
           <label class="choice"><input type="radio" name="emaillist" value="Please get email addresses for me"><b>Get emails for me</b><span>MailMind asks for email addresses with the list it finds. You approve the price first.</span></label>
           <label class="choice"><input type="radio" name="emaillist" value="Not sure yet" checked><b>Not sure yet</b><span>Print only for now, or we will go over it together.</span></label>
         </div>
-        <div class="drop" id="email-drop" hidden><label>Email list file <small>CSV or Excel, up to 5 MB. Skip this if the emails are already a column in your mailing list file.</small><input type="file" id="emailfile" accept=".csv,.xlsx,.xls,text/csv"></label><div class="filehint" id="email-name" role="status"></div></div>
+        <div class="drop" id="email-drop"        <div class="drop" id="email-drop" hidden><label>Email list file <small>CSV or Excel, up to 5 MB. Skip this if the emails are already a column in your mailing list file.</small><input type="file" id="emailfile" accept=".csv,.xlsx,.xls,text/csv"></label><div class="filehint" id="email-name" role="status"></div></div>
       </div>
-      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the brand assets, mailing list and email list I added. I agree that my answers and brand assets (my main logo, brand guidelines, photos and the names of my other files) are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, brand assets, mailing list and email list. My mailing and email lists are not sent to the AI service. If I upload a CSV list, each person on it gets a code and a link so responses can be counted, and MailMind stores those codes and first names.</span></label>
+      </div>
+    </details>
+
+    <div class="wnav">
+      <button type="button" class="btn ghost wback">← Back</button>
+      <button type="button" class="btn wnext">Next: Your campaign →</button>
     </div>
   </section>
-
-  <section class="step" id="build-part">
-    <h2>4. Build your campaign</h2>
-    <p class="lead">A campaign is a series of <b>touches</b>: each one reminds people about your offer. Most people need to see an offer 2 or 3 times before they act, so a mix of mail and email works best. Every campaign also comes with a targeting plan: who to reach, where and how many.</p>
+  <section class="step wstep" id="build-part" data-step="4" hidden>
+    <h2><span class="wnum">Step 4 of 6</span> Your campaign</h2>
+    <p class="lead">Pick a ready-made template, or build your own. We already picked the most popular one for you, so you can just press Next.</p>
+    <p class="reqnote"><span class="req">*</span> Required fields (none on this step: everything here is optional)</p>
     <div class="paths" id="paths">
       <button type="button" class="path-btn" data-path="template"><span class="path-ic" aria-hidden="true">📋</span><b>Use a template campaign</b><span>Pick a ready-made plan. The quickest way to start.</span></button>
       <button type="button" class="path-btn" data-path="custom"><span class="path-ic" aria-hidden="true">🧩</span><b>Customize my campaign</b><span>Choose every mailing, email and page, and when each one goes out.</span></button>
@@ -177,36 +212,14 @@
     <h3 class="sub">How it plays out</h3>
     <div class="flowline" id="flowline" aria-hidden="true"></div>
     <ul class="flow-tips" id="flow-tips"></ul>
-    <h3 class="sub">When someone responds</h3>
-    <p class="filehint">Once a person scans their code, fills out the form or uses their promo code, they have taken your offer. Reminding them again can feel pushy.</p>
-    <div class="stops" id="stops">
-      <label class="stop-opt"><input type="radio" name="stoprule" value="all" checked><span><b>Stop all remaining touches for them</b> (recommended). No more mail or emails go to that person. They still get the confirmation and thank-you emails.</span></label>
-      <label class="stop-opt"><input type="radio" name="stoprule" value="reminders"><span><b>Stop reminders, keep the rest</b>. Reminder and last-chance pieces stop. Newsletters, event invites and thank-you emails still go out.</span></label>
-      <label class="stop-opt"><input type="radio" name="stoprule" value="track"><span><b>Switch them to a responder track</b>. Stop the rest of the campaign for them and send something made for people who said yes: new messaging, another promotion or a different direction.</span></label>
-      <label class="stop-opt"><input type="radio" name="stoprule" value="none"><span><b>Keep sending everything</b>. Everyone on the list gets every touch, even if they already responded.</span></label>
-    </div>
-    <div class="resp" id="resp" hidden>
-      <b class="resp-h">Your responder track</b>
-      <div class="resp-dirs" role="radiogroup" aria-label="What should change for people who respond?">
-        <label class="resp-dir"><input type="radio" name="respdir" value="modify" checked><span><b>✏️ Modify the messaging</b>Same timing, new words: thank them and keep them coming back.</span></label>
-        <label class="resp-dir"><input type="radio" name="respdir" value="promo"><span><b>🎁 Add another promotion</b>Reward them with a second offer, like 15% off their next visit.</span></label>
-        <label class="resp-dir"><input type="radio" name="respdir" value="direction"><span><b>🧭 Go a different direction</b>Ask for a review, invite them to a loyalty club, or promote something else.</span></label>
-      </div>
-      <label id="resp-detail-l"><span id="resp-detail-t">What should the new messages say? <small>optional</small></span><textarea name="respdetail" id="resp-detail" placeholder="Thank them for coming in and invite them back for date night"></textarea></label>
-      <div class="resp-row">
-        <label>How many touches<select name="respcount"><option>1</option><option selected>2</option><option>3</option></select></label>
-        <label>Send them as<select name="resptype"><option value="email" selected>Emails</option><option value="postcard">Postcards</option></select></label>
-        <label>First one goes out<span class="gap"><input type="number" name="respgap" min="1" max="90" value="7" aria-label="Days after they respond"> days after they respond</span></label>
-      </div>
-    </div>
-    <p class="filehint" id="stop-note"></p>
     </div>
     <input type="hidden" name="campaign" value="custom">
-
     <div id="print-part" class="subpart">
       <h3 class="sub"><span class="ti mail" aria-hidden="true">✉</span> Direct mail (print)</h3>
       <p class="lead">Pick what your mail pieces look like. Everything prints digitally, so short runs and a personal name and code on every piece are no problem.</p>
       <div class="fmt-rows" id="fmt-rows"></div>
+      <details class="more">
+        <summary>More print options <small>(optional): finishes and special formats</small></summary>
       <fieldset class="finishes">
         <legend>Finishing <small>optional, and each one adds cost. Pick what you like now: after your designs are made, MailMind shows you exactly where each finish could go.</small></legend>
         <label><input type="checkbox" name="finish" value="Clear gloss highlights"><span><b>Clear gloss highlights</b> A shiny clear layer on chosen spots, such as a photo or logo.</span></label>
@@ -220,6 +233,7 @@
         <label><input type="checkbox" name="finish" value="Tear-off coupon"><span><b>Tear-off coupon</b> A perforated strip people can bring in.</span></label>
       </fieldset>
       <label style="margin-top:14px">Need something else? <small>a brochure, catalog, booklet, magnet or box mailer: describe it and the team will follow up</small><input type="text" name="otherformat"></label>
+      </details>
       <p class="filehint">After your designs are made, MailMind looks at them and suggests finishes for exact spots, like a shiny gloss on just the food in your photo. You can say yes, no, or ask for a change. The team confirms paper and finishes before anything prints.</p>
     </div>
     <div id="kit-part" class="subpart" hidden>
@@ -242,16 +256,21 @@
     <div id="email-info" class="subpart" hidden>
       <h3 class="sub"><span class="ti email" aria-hidden="true">@</span> Email</h3>
       <ul class="flow-tips">
-        <li>Emails go to the email addresses from part 3. Each one links to your web page.</li>
+        <li>Emails go to the email addresses on your list (step 3, More options). Each one links to your web page.</li>
         <li>An email a few days after a mail piece catches people while your offer is still fresh.</li>
         <li>Every email has an unsubscribe link, as the law requires.</li>
       </ul>
     </div>
-  </section>
 
-  <section class="step" id="schedule-part">
-    <h2>5. Your schedule</h2>
-    <p class="lead">Tell us when your mail should arrive, and see every touch of your campaign on a map.</p>
+    <div class="wnav">
+      <button type="button" class="btn ghost wback">← Back</button>
+      <button type="button" class="btn wnext">Next: Your timing →</button>
+    </div>
+  </section>
+  <section class="step wstep" id="schedule-part" data-step="5" hidden>
+    <h2><span class="wnum">Step 5 of 6</span> Your timing</h2>
+    <p class="lead">When your first piece should land, and what happens when someone responds.</p>
+    <p class="reqnote"><span class="req">*</span> Required fields (none on this step: everything here is optional)</p>
     <h3 class="sub" id="inhome-title">In-home date</h3>
     <p class="filehint" id="inhome-lead">The in-home date is the day your first mail piece should land in mailboxes. Everything is planned backward from it.</p>
     <div class="grid">
@@ -276,10 +295,47 @@
       </ul>
     </details>
     <h3 class="sub">Campaign map</h3>
-    <p class="filehint">Every touch from part 4 and the day it lands. To change it, go back to part 4.</p>
+    <p class="filehint">Every touch from step 4 and the day it lands. To change it, go back to step 4.</p>
     <ol class="map" id="map-view" aria-label="Your campaign map"></ol>
     <p class="filehint" id="map-note"></p>
     <input type="hidden" name="map">
+    <h3 class="sub">When someone responds</h3>
+    <p class="filehint">Once a person scans their code, fills out the form or uses their promo code, they have taken your offer. Reminding them again can feel pushy.</p>
+    <div class="stops" id="stops">
+      <label class="stop-opt"><input type="radio" name="stoprule" value="all" checked><span><b>Stop all remaining touches for them</b> (recommended). No more mail or emails go to that person. They still get the confirmation and thank-you emails.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="reminders"><span><b>Stop reminders, keep the rest</b>. Reminder and last-chance pieces stop. Newsletters, event invites and thank-you emails still go out.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="track"><span><b>Switch them to a responder track</b>. Stop the rest of the campaign for them and send something made for people who said yes: new messaging, another promotion or a different direction.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="none"><span><b>Keep sending everything</b>. Everyone on the list gets every touch, even if they already responded.</span></label>
+    </div>
+    <div class="resp" id="resp" hidden>
+      <b class="resp-h">Your responder track</b>
+      <div class="resp-dirs" role="radiogroup" aria-label="What should change for people who respond?">
+        <label class="resp-dir"><input type="radio" name="respdir" value="modify" checked><span><b>✏️ Modify the messaging</b>Same timing, new words: thank them and keep them coming back.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="promo"><span><b>🎁 Add another promotion</b>Reward them with a second offer, like 15% off their next visit.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="direction"><span><b>🧭 Go a different direction</b>Ask for a review, invite them to a loyalty club, or promote something else.</span></label>
+      </div>
+      <label id="resp-detail-l"><span id="resp-detail-t">What should the new messages say? <small>optional</small></span><textarea name="respdetail" id="resp-detail" placeholder="Thank them for coming in and invite them back for date night"></textarea></label>
+      <div class="resp-row">
+        <label>How many touches<select name="respcount"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label>Send them as<select name="resptype"><option value="email" selected>Emails</option><option value="postcard">Postcards</option></select></label>
+        <label>First one goes out<span class="gap"><input type="number" name="respgap" min="1" max="90" value="7" aria-label="Days after they respond"> days after they respond</span></label>
+      </div>
+    </div>
+    <p class="filehint" id="stop-note"></p>
+
+    <div class="wnav">
+      <button type="button" class="btn ghost wback">← Back</button>
+      <button type="button" class="btn wnext">Next: Review →</button>
+    </div>
+  </section>
+  <section class="step wstep" id="review-part" data-step="6" hidden>
+    <h2><span class="wnum">Step 6 of 6</span> Review and generate</h2>
+    <p class="lead">Check everything, then press Generate. You can still change any piece after it is made.</p>
+    <p class="reqnote"><span class="req">*</span> Required fields</p>
+    <div class="review" id="review"></div>
+    <div class="grid" style="margin-top:14px">
+      <label class="check full"><input type="checkbox" name="consent" required><span><span class="req" aria-hidden="true">*</span> I own or have the right to use the brand assets, mailing list and email list I added. I agree that my answers and brand assets (my main logo, brand guidelines, photos and the names of my other files) are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, brand assets, mailing list and email list. My mailing and email lists are not sent to the AI service. If I upload a CSV list, each person on it gets a code and a link so responses can be counted, and MailMind stores those codes and first names.</span></label>
+    </div>
     <div class="grid" style="margin-top:18px">
       <label id="code-label">Invite code <small>from your MailMind contact</small><input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div class="signed" id="signed-in" hidden><b>Signed in as <span id="signed-email"></span></b><span>This campaign will be saved to <a href="account.html">My campaigns</a>.</span></div>
@@ -287,6 +343,11 @@
     </div>
     <p class="signin-hint" id="signin-hint">Have a MailMind account? <a href="account.html">Sign in</a> and you will not need a code.</p>
     <div id="status" role="status" aria-live="polite"></div>
+
+    <div class="wnav">
+      <button type="button" class="btn ghost wback">← Back</button>
+      
+    </div>
   </section>
   </form>
 
@@ -1617,9 +1678,82 @@
     });
   }
 
+  // ----- The wizard: one step at a time, with a progress bar that names every step. -----
+  var STEP_NAMES = ["", "Your business", "Your brand", "Your offer", "Your campaign", "Your timing", "Review and generate"];
+  var curStep = 1, furthest = 1;
+  try { curStep = Math.max(1, Math.min(6, Number(localStorage.getItem("mailmind-step")) || 1)); furthest = Math.max(curStep, Math.min(6, Number(localStorage.getItem("mailmind-far")) || 1)); } catch (e) {}
+  function stepEl(n) { return form.querySelector('.wstep[data-step="' + n + '"]'); }
+  // Checks one step's must-answer fields; with show, points at the first one that needs an answer.
+  function checkStep(n, show) {
+    var sec = stepEl(n), bad = null;
+    Array.prototype.forEach.call(sec.querySelectorAll("[required]"), function (f) { if (!bad && !f.checkValidity()) bad = f; });
+    if (bad) { if (show) bad.reportValidity(); return false; }
+    if (n === 5) {
+      var rsp = responder();
+      if (rsp && rsp.dir !== "modify" && !rsp.detail) {
+        if (show) { var t = document.getElementById("resp-detail"); t.setCustomValidity(rsp.dir === "promo" ? "Please describe the new offer." : "Please describe the new direction."); t.reportValidity(); setTimeout(function () { t.setCustomValidity(""); }, 2500); }
+        return false;
+      }
+    }
+    if (n === 4 && show !== "quiet") {
+      var miss = keyed().filter(function (m) { return m.own && !ownFiles[m.own]; });
+      if (miss.length) { if (show) document.getElementById("flow-msg").textContent = "Choose the HTML file for " + miss.map(function (m) { return m.name; }).join(", ") + ", or remove it."; return false; }
+      if (!keyed().length) { if (show) document.getElementById("flow-msg").textContent = "Add at least one mail piece or email to your campaign."; return false; }
+    }
+    return true;
+  }
+  function firstBadStep() { for (var n = 1; n <= 6; n++) if (!checkStep(n, false)) return n; return 0; }
+  function goStep(n, force) {
+    n = Math.max(1, Math.min(6, n));
+    if (!force && n > curStep) { for (var k = curStep; k < n; k++) if (!checkStep(k, true)) { if (k !== curStep) goStep(k, true); return; } }
+    curStep = n; furthest = Math.max(furthest, n);
+    try { localStorage.setItem("mailmind-step", n); localStorage.setItem("mailmind-far", furthest); } catch (e) {}
+    for (var i = 1; i <= 6; i++) stepEl(i).hidden = i !== n;
+    Array.prototype.forEach.call(document.querySelectorAll("#wiz [data-go]"), function (b) {
+      var g = Number(b.dataset.go), li = b.parentNode;
+      li.className = g === n ? "now" : (g < n || g <= furthest) && checkStep(g, false) && g !== n ? "done" : g <= furthest ? "seen" : "";
+      b.setAttribute("aria-current", g === n ? "step" : "false");
+      b.querySelector(".wdot").textContent = li.className === "done" ? "✓" : String(g);
+    });
+    if (n === 6) drawReview();
+    if (n === 4 || n === 5) drawSchedule();
+    var top = document.getElementById("wiz").getBoundingClientRect().top + window.scrollY - 90;
+    if (window.scrollY > top) window.scrollTo({ top: top, behavior: "smooth" });
+  }
+  Array.prototype.forEach.call(form.querySelectorAll(".wnext"), function (b) { b.addEventListener("click", function () { goStep(curStep + 1); }); });
+  Array.prototype.forEach.call(form.querySelectorAll(".wback"), function (b) { b.addEventListener("click", function () { goStep(curStep - 1, true); }); });
+  Array.prototype.forEach.call(document.querySelectorAll("#wiz [data-go]"), function (b) { b.addEventListener("click", function () { goStep(Number(b.dataset.go)); }); });
+  // Review: a plain summary of every step, each with an Edit link.
+  function drawReview() {
+    var box = document.getElementById("review"), b = brief();
+    var counts = { mail: count("mail"), email: count("email"), kit: count("kit") };
+    var camp = (path === "template" && tplKey ? (TEMPLATES.filter(function (t) { return t.key === tplKey; })[0] || {}).name + " template: " : "Custom campaign: ") +
+      plan.deps.length + " deployment" + (plan.deps.length === 1 ? "" : "s") + ", " +
+      [counts.mail ? counts.mail + " mail piece" + (counts.mail === 1 ? "" : "s") : "", counts.kit ? counts.kit + " promo kit" + (counts.kit === 1 ? "" : "s") : "", counts.email ? counts.email + " email" + (counts.email === 1 ? "" : "s") : ""].filter(Boolean).join(", ") +
+      (followIds().length ? ", plus " + followIds().map(label).join(", ") : "");
+    var rows = [
+      [1, "Your business", [b.business || "(no name yet)", b.email, b.phone, b.website].filter(Boolean).join(" · ")],
+      [2, "Your brand", items.length ? items.length + " brand asset" + (items.length === 1 ? "" : "s") + (has("main") ? ", with a main logo" : ", no main logo yet") : "No brand assets added. That is OK: MailMind designs with your name and colors."],
+      [3, "Your offer", [b.offer, b.product ? "for " + b.product : "", b.expires ? "good for " + b.expires : ""].filter(Boolean).join(" ") || "(no offer yet)"],
+      [4, "Your campaign", camp],
+      [5, "Your timing", (form.elements.inhome.value ? "Starts " + shortDate(new Date(form.elements.inhome.value + "T12:00:00")) + ". " : "No start date yet: the team will help you pick one. ") + STOP_TEXT[stopRule()]]
+    ];
+    box.innerHTML = "";
+    rows.forEach(function (r) {
+      var row = el("div", "rv-row"), tx = el("div", "rv-text"), ed = el("button", "linkbtn", "Edit");
+      tx.appendChild(el("b", "", r[1])); tx.appendChild(el("span", "", r[2]));
+      ed.type = "button"; ed.setAttribute("aria-label", "Edit " + r[1]);
+      ed.addEventListener("click", function () { goStep(r[0], true); });
+      row.appendChild(el("span", "rv-num", "✓")); row.appendChild(tx); row.appendChild(ed); box.appendChild(row);
+    });
+  }
+  // Smart default: start everyone on the most popular template so they can simply press Next.
+  if (!path) { setPath("template"); applyTemplate(TEMPLATES[2]); document.getElementById("flow-msg").textContent = "We picked the Full campaign for you. Choose another template or customize it, or just press Next."; }
+  goStep(curStep, true);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!form.reportValidity()) return;
+    var badStep = firstBadStep();
+    if (badStep) { goStep(badStep, true); setTimeout(function () { checkStep(badStep, true); }, 50); return; }
     if (assetsBusy) { note("warn", "Still reading your brand assets. Please press the button again in a moment."); return; }
     var b = fullBrief(), campaign = campaignType();
     var code = signedIn() ? "" : form.elements.code.value.trim();
@@ -1632,12 +1766,12 @@
     }
     if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
     var rsp = responder();
-    if (rsp && rsp.dir !== "modify" && !rsp.detail) { note("err", "In part 4, describe your responder track: " + (rsp.dir === "promo" ? "what is the new offer?" : "what direction should it take?")); document.getElementById("resp").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    if (!path) { note("err", "In part 4, pick a template campaign or choose to customize your own."); document.getElementById("paths").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (rsp && rsp.dir !== "modify" && !rsp.detail) { note("err", "In step 5, describe your responder track: " + (rsp.dir === "promo" ? "what is the new offer?" : "what direction should it take?")); document.getElementById("resp").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!path) { note("err", "In step 4, pick a template campaign or choose to customize your own."); document.getElementById("paths").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     // Pieces the owner uploaded as HTML are used as is; every uploaded item needs its file first.
     var own = {}, missing = [];
     keyed().forEach(function (m) { if (m.own) { if (ownFiles[m.own]) own[m.k] = ownFiles[m.own].html; else missing.push(m.name + " in deployment " + (m.dep + 1)); } });
-    if (missing.length) { note("err", "Choose the HTML file for " + missing.join(", ") + " in part 4, or remove it."); return; }
+    if (missing.length) { note("err", "Choose the HTML file for " + missing.join(", ") + " in step 4, or remove it."); return; }
     var aiIds = pieceIds().filter(function (x) { return x !== "tp" && !own[x]; });
     var go = document.getElementById("go");
     go.disabled = true;
@@ -1664,5 +1798,6 @@
     });
   });
 </script>
+<script src="help.js?v=1"></script>
 </body>
 </html>

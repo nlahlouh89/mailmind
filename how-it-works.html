@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="site.css?v=8">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -20,6 +20,7 @@
     <a href="what-we-do.html">What we do</a>
     <a href="why-it-matters.html">Why it matters</a>
     <a href="how-it-works.html" aria-current="page">How it works</a>
+    <a href="start.html?tour=1" class="tour-link">Take a tour</a>
     <a href="account.html" id="nav-account">Sign in</a>
   </nav>
   <a class="cta" href="start.html">Start a campaign</a>
@@ -96,5 +97,6 @@
 <script>
   (function () { try { if (window.MMAuth && MMAuth.get()) document.getElementById("nav-account").textContent = "My campaigns"; } catch (e) {} })();
 </script>
+<script src="help.js?v=1"></script>
 </body>
 </html>
