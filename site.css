@@ -751,3 +751,12 @@ ol.deps.fmap { gap: 0; }
 .mmh-play { float: right; margin: -2px -4px 0 6px; border: 0; background: none; cursor: pointer; font-size: 13px; opacity: .55; }
 .mmh-play:hover { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .mmh-mic.on, .mmh-voice .mmh-wave i { animation: none; } }
+/* Help agent form filling */
+.mmh-fillnote { align-self: stretch; background: #e8f6ec; border: 1px solid #b8dfc5; border-radius: 12px; padding: 8px 12px; font-size: 13px; color: #1d5c32; }
+.mmh-fillnote ul { margin: 4px 0 6px; padding-left: 18px; }
+.mmh-fillnote li span { font-weight: 700; } .mmh-fillnote li i { font-style: normal; color: var(--ink); }
+.mmh-fillnote.undone { background: #f3f3f8; border-color: var(--line); color: var(--muted); }
+.mmh-fillacts { display: flex; gap: 6px; flex-wrap: wrap; }
+.mmh-fillacts button { border: 1px solid #1d5c32; background: #fff; color: #1d5c32; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.mmh-filled { animation: mmhFill 2.6s ease-out; border-radius: 8px; }
+@keyframes mmhFill { 0%, 40% { box-shadow: 0 0 0 4px rgba(29,122,67,.35); background: #e8f6ec; } 100% { box-shadow: 0 0 0 0 rgba(29,122,67,0); } }

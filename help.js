@@ -39,8 +39,95 @@
     '<form class="mmh-form"><label class="mmh-sr" for="mmh-in">Ask a question</label><textarea id="mmh-in" rows="1" placeholder="Ask anything about MailMind..."></textarea><button type="button" class="mmh-mic" aria-label="Ask by voice" title="Ask by voice">🎤</button><button type="submit" class="mmh-send" aria-label="Send">➤</button></form>' +
     '<p class="mmh-foot">AI answers can be wrong. Your MailMind contact confirms prices and dates.</p>';
   var log = panel.querySelector(".mmh-log"), input = panel.querySelector("textarea"), formEl = panel.querySelector("form"), chips = panel.querySelector(".mmh-chips");
-  var SUGGEST = PAGE === "start" ? ["What is a deployment?", "Template or customize?", "What happens after I generate?", "Which fields are required?"] : ["What does MailMind do?", "How do I start a campaign?", "How long does printing take?", "Do I need an invite code?"];
+  var SUGGEST = PAGE === "start" ? ["Fill in the form with me", "What is a deployment?", "Template or customize?", "What happens after I generate?", "Which fields are required?"] : ["What does MailMind do?", "How do I start a campaign?", "How long does printing take?", "Do I need an invite code?"];
 
+  // ----- Filling in the Start a campaign form from the conversation -----
+  var F = document.getElementById("f");
+  var FILLABLE = ["business", "type", "email", "phone", "website", "address", "colors", "product", "offer", "expires", "cta", "audience", "area", "repeat", "reasons", "tone", "goal", "tracking", "quantity", "budget", "list", "emaillist", "mode", "otherformat", "kitother", "inhome", "stoprule", "respdir", "respdetail"];
+  function fieldEls(name) { return F ? Array.prototype.filter.call(F.querySelectorAll("[name='" + name + "']"), function (x) { return x.type !== "hidden"; }) : []; }
+  function stepOf(e) { var s = e && e.closest(".wstep"); return s ? Number(s.getAttribute("data-step")) || 0 : 0; }
+  var NICE = { mode: "Kind of campaign", stoprule: "When someone responds", respdir: "Responder track direction", list: "Mailing list", emaillist: "Email list", inhome: "Start date (day 0)", respdetail: "Responder track details" };
+  function labelOf(e) {
+    if (NICE[e.name]) return NICE[e.name];
+    var lab = e.closest("label"), t = "";
+    if (e.type === "radio") { var box = e.closest(".choices, .resp-dirs, fieldset, .grid, section"), h = box && box.previousElementSibling; t = (e.getAttribute("aria-label") || (h && /H\d|LEGEND|P/.test(h.tagName) ? h.textContent : "") || e.name); }
+    else if (lab) { var c = lab.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll("input,select,textarea,option,small,.req"), function (x) { x.remove(); }); t = c.textContent; }
+    return (t || e.getAttribute("aria-label") || e.name).replace(/\s+/g, " ").replace(/^\s*\d+\s+/, "").replace(/[*:]\s*$/, "").trim().slice(0, 80);
+  }
+  function choicesOf(els) {
+    var e = els[0];
+    if (e.tagName === "SELECT") return Array.prototype.map.call(e.options, function (o) { return o.value; });
+    if (e.type === "radio") return els.map(function (r) { var b = r.parentNode.querySelector("b"); return r.value + (b ? " (" + b.textContent.trim() + ")" : ""); });
+    return null;
+  }
+  function valueOf(els) { var e = els[0]; if (e.type === "radio") { var on = els.filter(function (r) { return r.checked; })[0]; return on ? on.value : ""; } return e.value; }
+  // What the agent may fill: each field's name, label, kind, choices, its step, and whether it is filled (never its value).
+  function formFields() {
+    if (!F) return null;
+    var out = [];
+    FILLABLE.forEach(function (n) {
+      var els = fieldEls(n); if (!els.length) return;
+      var e = els[0], ch = choicesOf(els), f = { name: n, label: labelOf(e), kind: e.tagName === "SELECT" || e.type === "radio" ? "choice" : e.type === "date" ? "date YYYY-MM-DD" : e.tagName === "TEXTAREA" ? "text, a few sentences" : "text", step: stepOf(e), required: !!e.required, filled: !!String(valueOf(els)).trim() };
+      if (ch) f.options = ch.slice(0, 8);
+      if (e.type === "radio" || e.tagName === "SELECT") f.filled = true;
+      out.push(f);
+    });
+    return out;
+  }
+  function setField(name, val) {
+    var els = fieldEls(name); if (!els.length || FILLABLE.indexOf(name) < 0) return null;
+    val = String(val == null ? "" : val).trim().slice(0, 600);
+    var e = els[0], before = valueOf(els), key = val.toLowerCase();
+    if (e.type === "radio") {
+      var hit = els.filter(function (r) { var b = r.parentNode.querySelector("b"); return r.value.toLowerCase() === key || (b && b.textContent.trim().toLowerCase() === key) || key.indexOf(r.value.toLowerCase()) === 0; })[0];
+      if (!hit) return null;
+      hit.checked = true; hit.dispatchEvent(new Event("change", { bubbles: true })); hit.dispatchEvent(new Event("input", { bubbles: true }));
+      var hb2 = hit.parentNode.querySelector("b");
+      return { name: name, before: before, after: hit.value, shown: hb2 ? hb2.textContent.trim() : hit.value, el: hit };
+    }
+    if (e.tagName === "SELECT") {
+      var opt = Array.prototype.filter.call(e.options, function (o) { return o.value.toLowerCase() === key || o.textContent.trim().toLowerCase() === key; })[0];
+      if (!opt) return null; val = opt.value;
+    }
+    if (e.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(val)) return null;
+    if (e.type === "email" && val && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) return null;
+    e.value = val; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
+    return { name: name, before: before, after: val, el: e };
+  }
+  function restore(c) {
+    var els = fieldEls(c.name); if (!els.length) return;
+    if (els[0].type === "radio") { els.forEach(function (r) { r.checked = r.value === c.before; }); var on = els.filter(function (r) { return r.checked; })[0] || els[0]; on.dispatchEvent(new Event("change", { bubbles: true })); on.dispatchEvent(new Event("input", { bubbles: true })); return; }
+    els[0].value = c.before; els[0].dispatchEvent(new Event("input", { bubbles: true })); els[0].dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function applyFill(obj) {
+    if (!F || !obj || typeof obj !== "object") return;
+    var done = [];
+    Object.keys(obj).slice(0, 20).forEach(function (k) { var c = setField(k, obj[k]); if (c && c.before !== c.after) done.push(c); });
+    if (!done.length) return;
+    done.forEach(function (c) { var t = c.el.closest("label") || c.el; t.classList.add("mmh-filled"); setTimeout(function () { t.classList.remove("mmh-filled"); }, 2600); });
+    var note = el("div", "mmh-fillnote"), steps = {};
+    note.appendChild(el("b", "", "✅ Filled in for you"));
+    var ul = el("ul");
+    done.forEach(function (c) { steps[stepOf(c.el)] = 1; var li = el("li"); li.appendChild(el("span", "", labelOf(c.el) + ": ")); var sh = c.shown || c.after; li.appendChild(el("i", "", sh.length > 70 ? sh.slice(0, 70) + "..." : sh)); ul.appendChild(li); });
+    note.appendChild(ul);
+    var acts = el("div", "mmh-fillacts"), undo = el("button", "", "Undo"); undo.type = "button";
+    undo.addEventListener("click", function () { done.forEach(restore); note.classList.add("undone"); note.querySelector("b").textContent = "↩ Undone"; acts.remove(); });
+    acts.appendChild(undo);
+    var here = Number((document.querySelector(".wstep:not([hidden])") || {}).getAttribute ? document.querySelector(".wstep:not([hidden])").getAttribute("data-step") : 0);
+    Object.keys(steps).map(Number).filter(function (n) { return n && n !== here; }).forEach(function (n) {
+      var go = el("button", "", "Show step " + n); go.type = "button";
+      go.addEventListener("click", function () { var b = document.querySelector("#wiz [data-go='" + n + "']"); if (b) b.click(); });
+      acts.appendChild(go);
+    });
+    note.appendChild(acts);
+    log.appendChild(note); log.scrollTop = log.scrollHeight;
+  }
+  // Answers may end with <fill>{...}</fill>: the fields to fill. It is taken out before the answer is shown or read aloud.
+  function takeFill(t) {
+    var m = /<fill>([\s\S]*?)<\/fill>/i.exec(t || ""), obj = null;
+    if (m) { try { obj = JSON.parse(m[1]); } catch (e) { obj = null; } }
+    return { text: String(t || "").replace(/<fill>[\s\S]*?(<\/fill>|$)/gi, "").trim(), fill: obj };
+  }
   function bubble(role, text) {
     var b = el("div", "mmh-msg " + (role === "user" ? "me" : "ai"));
     if (role === "user") b.textContent = text; else b.innerHTML = fmt(text);
@@ -77,9 +164,9 @@
     var wait = bubble("assistant", "Thinking..."); wait.classList.add("wait");
     var byVoice = heard; heard = false;
     if (byVoice) setVoice("Thinking...");
-    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(-12), page: PAGE, step: stepNow(), voice: byVoice || talking }) })
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(-12), page: PAGE, step: stepNow(), voice: byVoice || talking, form: formFields() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The help agent is not available right now."); return j.text || ""; }); })
-      .then(function (t) { wait.remove(); chat.push({ role: "assistant", content: t }); save(); bubble("assistant", t); if (byVoice || talking) speak(t, talking); })
+      .then(function (raw) { var got = takeFill(raw), t = got.text || "Done."; wait.remove(); chat.push({ role: "assistant", content: t }); save(); bubble("assistant", t); applyFill(got.fill); if (byVoice || talking) speak(t, talking); })
       .catch(function (err) { wait.remove(); chat.pop(); save(); var m = err.message + " Please try again in a moment."; bubble("assistant", m); if (byVoice || talking) speak(m, false); })
       .then(function () { busy = false; if (!talking) input.focus(); });
   }
