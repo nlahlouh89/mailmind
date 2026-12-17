@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=16">
+<link rel="stylesheet" href="site.css?v=17">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -46,6 +46,13 @@
   <section class="step wstep" id="start" data-step="1" hidden>
     <h2><span class="wnum">Step 1 of 6</span> Your business</h2>
     <p class="lead">The basics that go on every piece, so people know who you are and how to reach you.</p>
+    <div class="reuse-banner" id="reuse-banner" hidden role="status"></div>
+    <div class="reuse-pick" id="reuse-pick" hidden>
+      <span class="reuse-ic" aria-hidden="true">♻️</span>
+      <div><b>Start from a past campaign?</b><span>Fills in everything from one of your campaigns: answers, deployments, responder track, pURL and print choices. Then change what's new.</span>
+        <div class="reuse-row"><select id="reuse-sel" aria-label="Your past campaigns"></select><button type="button" class="btn small" id="reuse-go">Use it</button></div>
+        <p class="filehint" id="reuse-msg" role="status"></p></div>
+    </div>
     <p class="reqnote"><span class="req">*</span> Required fields</p>
     <div class="grid">
       <label><span>Business name <span class="req" aria-hidden="true">*</span></span><input type="text" name="business" required autocomplete="organization"></label>
@@ -760,7 +767,7 @@
   // Puts the finished campaign on the signed-in customer's My campaigns page.
   function addToAccount() {
     var t = S.track;
-    return MMAuth.post("?my=add", { name: S.name, type: S.campaign, exp: S.b.expires, pieces: S.made, camp: t ? t.camp : "", key: t ? t.key : "", start: form.elements.inhome.value, map: mapCompact() }).then(function (res) {
+    return MMAuth.post("?my=add", { setup: setupSnapshot(), name: S.name, type: S.campaign, exp: S.b.expires, pieces: S.made, camp: t ? t.camp : "", key: t ? t.key : "", start: form.elements.inhome.value, map: mapCompact() }).then(function (res) {
       var box = document.createElement("div");
       box.className = "note " + (res.ok ? "ok" : "warn");
       box.id = "account-box";
@@ -2246,6 +2253,92 @@
       go.disabled = false;
     });
   });
+  // ----- Reuse: a signed-in customer can start a new campaign from a past one. -----
+  // Everything the owner chose is saved with the campaign (never uploaded files), and can be loaded back here.
+  function checkedVals(name) { return Array.prototype.filter.call(form.querySelectorAll("[name='" + name + "']"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; }); }
+  function setupSnapshot() {
+    var answers = {};
+    FIELDS.forEach(function (k) { if (k !== "timing" && form.elements[k]) answers[k] = String(form.elements[k].value || "").slice(0, 1500); });
+    var dropped = [];
+    var deps = plan.deps.map(function (d) {
+      return { gap: Number(d.gap) || 0, role: d.role, roleSet: !!d.roleSet, items: d.items.filter(function (x) { if (ITEMS[base(x)].own) { dropped.push(ITEMS[base(x)].placed || ITEMS[base(x)].name); return false; } return true; }) };
+    });
+    return { v: 1, answers: answers, mode: mode(), gap: document.getElementById("dep-gap").value, deps: deps, dropped: dropped, purlQr: plan.purlQr !== false, purlBtn: plan.purlBtn !== false,
+      stoprule: stopRule(), respdir: form.elements.respdir.value, respdetail: form.elements.respdetail.value, resp: respState, fmtSel: fmtSel,
+      finishes: checkedVals("finish"), kititems: checkedVals("kititem"), kitother: form.elements.kitother.value, otherformat: form.elements.otherformat.value, path: path || "custom", tpl: tplKey || "" };
+  }
+  function setRadio(name, val) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (r) { r.checked = r.value === val; }); }
+  function setChecks(name, vals) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (c) { if (!c.disabled) c.checked = (vals || []).indexOf(c.value) > -1; }); }
+  function applySetup(s, name) {
+    if (!s || typeof s !== "object" || !Array.isArray(s.deps)) return false;
+    var a = s.answers || {};
+    FIELDS.forEach(function (k) { if (k === "timing" || !form.elements[k] || a[k] == null) return; if (form.elements[k] instanceof RadioNodeList || (form.elements[k].length && form.elements[k][0] && form.elements[k][0].type === "radio")) setRadio(k, a[k]); else form.elements[k].value = a[k]; });
+    if (MODES[s.mode]) form.elements.mode.value = s.mode;
+    document.getElementById("dep-gap").value = Number(s.gap) || 14;
+    plan.deps = s.deps.slice(0, MAX_DEPS).map(function (d) { return { gap: Number(d.gap) || 0, role: ROLE_NAMES[d.role] ? d.role : "remind", roleSet: !!d.roleSet, items: (d.items || []).filter(function (x) { return ITEMS[base(x)] && !ITEMS[base(x)].own; }).slice(0, MAX_PER_DEP) }; });
+    if (!plan.deps.length) setCount(3);
+    plan.purlQr = s.purlQr !== false; plan.purlBtn = s.purlBtn !== false;
+    if (STOP_TEXT[s.stoprule]) { setRadio("stoprule", s.stoprule); try { localStorage.setItem("mailmind-stop", s.stoprule); } catch (e) {} }
+    if (RESP_DIRS[s.respdir]) setRadio("respdir", s.respdir);
+    form.elements.respdetail.value = s.respdetail || "";
+    if (s.resp && Array.isArray(s.resp.touches)) { respState = { custom: !!s.resp.custom, touches: s.resp.touches.slice(0, MAX_RESP) }; saveResp(); }
+    if (s.fmtSel && typeof s.fmtSel === "object") Object.keys(SPECS).forEach(function (f) { var z = s.fmtSel[f]; if (z) fmtSel[f] = { size: Number(z.size) || 0, paper: Number(z.paper) || 0 }; });
+    setChecks("finish", s.finishes); setChecks("kititem", s.kititems);
+    form.elements.kitother.value = s.kitother || ""; form.elements.otherformat.value = s.otherformat || "";
+    // A new campaign gets a new start date.
+    form.elements.inhome.value = "";
+    tplKey = ""; try { localStorage.removeItem("mailmind-tpl"); } catch (e) {}
+    setPath("custom");
+    refresh();
+    form.dispatchEvent(new Event("input"));
+    var bn = document.getElementById("reuse-banner");
+    bn.hidden = false; bn.innerHTML = "";
+    bn.appendChild(el("b", "", "♻️ Started from \u201C" + (name || "a past campaign") + "\u201D"));
+    var ul = el("ul");
+    ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", "Add your brand assets again in step 2 (files are not saved with a campaign)." ].concat(s.dropped && s.dropped.length ? ["Upload your own files again for: " + s.dropped.join(", ") + "."] : []).forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    bn.appendChild(ul);
+    goStep(1, true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
+  }
+  function loadSetup(id, name) {
+    var msg = document.getElementById("reuse-msg");
+    if (msg) msg.textContent = "Loading that campaign...";
+    return MMAuth.post("?my=setup", { id: id }).then(function (res) {
+      if (res.status === 401) { if (msg) msg.textContent = "Please sign in again to use a past campaign."; return; }
+      if (!res.ok || !applySetup(res.body.setup, name || res.body.name)) { if (msg) msg.textContent = (res.body && res.body.error) || "That campaign could not be loaded."; return; }
+      if (msg) msg.textContent = "";
+    }).catch(function () { if (msg) msg.textContent = "That campaign could not be loaded. Check your connection and try again."; });
+  }
+  function drawReusePicker() {
+    var box = document.getElementById("reuse-pick");
+    if (!signedIn() || !window.MMAuth) { box.hidden = true; return; }
+    MMAuth.post("?my=list").then(function (res) {
+      var list = res.ok && Array.isArray(res.body.campaigns) ? res.body.campaigns.filter(function (c) { return c.u; }) : [];
+      if (!list.length) { box.hidden = true; return; }
+      list.sort(function (x, y) { return (y.c || 0) - (x.c || 0); });
+      var sel = document.getElementById("reuse-sel"); sel.innerHTML = "";
+      list.forEach(function (c) { var o = el("option", "", c.n + " (" + new Date(c.c).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ")"); o.value = c.id; o.dataset.name = c.n; sel.appendChild(o); });
+      box.hidden = false;
+    }).catch(function () { box.hidden = true; });
+  }
+  (function () {
+    var go = document.getElementById("reuse-go"), armed = false;
+    go.addEventListener("click", function () {
+      var sel = document.getElementById("reuse-sel"), o = sel.options[sel.selectedIndex];
+      if (!o) return;
+      var hasAnswers = FIELDS.some(function (k) { return k !== "timing" && form.elements[k] && !(form.elements[k] instanceof RadioNodeList) && String(form.elements[k].value || "").trim(); });
+      if (hasAnswers && !armed) { armed = true; go.textContent = "Yes, replace my current answers"; go.classList.add("warn"); return; }
+      armed = false; go.textContent = "Use it"; go.classList.remove("warn");
+      loadSetup(o.value, o.dataset.name);
+    });
+    var from = new URLSearchParams(location.search).get("from");
+    if (from && /^[0-9a-z]{9}-[0-9a-z]{4}$/.test(from) && signedIn()) {
+      history.replaceState(null, "", location.pathname);
+      loadSetup(from, "");
+    }
+    drawReusePicker();
+  })();
 </script>
 <script src="help.js?v=3"></script>
 </body>

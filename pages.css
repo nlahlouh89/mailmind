@@ -119,3 +119,4 @@ details.mini { margin: 10px 0 0; } details.mini > summary { padding: 10px 0; fon
 details.mini ul { font-size: 14px; color: var(--muted); }
 .camp.focus { outline: 3px solid var(--yellow); outline-offset: 2px; }
 form.tool input[type=date], form.tool input[type=file] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #a9a8c0; border-radius: 8px; font: 400 16px Inter, Arial, sans-serif; background: #fff; }
+.btn.reuse { background: #1d7a43; border-color: #1d7a43; color: #fff; text-decoration: none; }

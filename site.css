@@ -760,3 +760,17 @@ ol.deps.fmap { gap: 0; }
 .mmh-fillacts button { border: 1px solid #1d5c32; background: #fff; color: #1d5c32; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .mmh-filled { animation: mmhFill 2.6s ease-out; border-radius: 8px; }
 @keyframes mmhFill { 0%, 40% { box-shadow: 0 0 0 4px rgba(29,122,67,.35); background: #e8f6ec; } 100% { box-shadow: 0 0 0 0 rgba(29,122,67,0); } }
+/* Reuse a past campaign */
+.reuse-pick { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin: 4px 0 14px; border: 1.5px solid #cfe9d8; background: #f7fcf9; border-radius: 14px; }
+.reuse-ic { font-size: 24px; line-height: 1; }
+.reuse-pick > div { display: grid; gap: 4px; flex: 1; }
+.reuse-pick b { color: var(--navy); font-size: 16px; }
+.reuse-pick span { color: var(--muted); font-size: 13.5px; }
+.reuse-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.reuse-row select { flex: 1; min-width: 200px; padding: 8px 10px; }
+.reuse-pick .btn.warn { background: #b45309; border-color: #b45309; }
+.reuse-pick .filehint { margin: 0; }
+.reuse-pick .filehint:empty { display: none; }
+.reuse-banner { padding: 12px 16px; margin: 4px 0 14px; border-radius: 14px; background: #fffbe0; border: 1px solid #f0d36a; color: var(--navy); font-size: 14px; }
+.reuse-banner ul { margin: 6px 0 0; padding-left: 20px; }
+.btn.reuse { background: #1d7a43; border-color: #1d7a43; color: #fff; }
