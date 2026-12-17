@@ -1089,25 +1089,49 @@
     var box = el("section", "options piece"), grid = el("div", "opt-grid"), size = frameSize(S.lead) || [640, 760];
     box.id = "options";
     box.appendChild(el("h3", "", "Pick your look"));
-    box.appendChild(el("p", "hint", "These are " + opts.length + " takes on your " + label(S.lead).toLowerCase() + ". Pick one and every other piece will match it. You can still edit anything afterward."));
-    opts.forEach(function (o) {
-      var card = el("div", "opt"), view = el("div", "opt-view"), frame = makeFrame(S.lead, withImages(o.raw)), use = el("button", "btn small", "Use this look");
-      card.appendChild(el("h4", "", LOOK_NAMES[o.look]));
+    box.appendChild(el("p", "hint", "These are " + opts.length + " takes on your " + label(S.lead).toLowerCase() + ". Not quite right? Give feedback on any of them, like make it warmer or use a different photo, and MailMind redraws just that one. When you love one, pick it and every other piece will match it."));
+    function makeCard(o) {
+      var card = el("div", "opt"), view = el("div", "opt-view"), frame = makeFrame(S.lead, withImages(o.raw)), use = el("button", "btn small", "Use this look"), fbBtn = el("button", "btn ghost small", "Give feedback");
+      card.appendChild(el("h4", "", LOOK_NAMES[o.look] + (o.round ? " (version " + (o.round + 1) + ")" : "")));
       frame.removeAttribute("width"); frame.removeAttribute("height");
       frame.style.width = size[0] + "px"; frame.style.height = size[1] + "px"; frame.style.transformOrigin = "0 0";
       function fit() { var k = view.clientWidth / size[0]; frame.style.transform = "scale(" + k + ")"; view.style.height = Math.round(size[1] * k) + "px"; }
       view.appendChild(frame); card.appendChild(view);
-      use.type = "button"; use.setAttribute("aria-label", "Use the " + LOOK_NAMES[o.look] + " look");
+      use.type = "button"; fbBtn.type = "button"; use.setAttribute("aria-label", "Use the " + LOOK_NAMES[o.look] + " look");
       use.addEventListener("click", function () {
         Array.prototype.forEach.call(grid.querySelectorAll("button"), function (b) { b.disabled = true; });
         S.look = o.look; S.sample = o.raw;
         buildRest();
       });
-      card.appendChild(use); grid.appendChild(card);
+      var fb = el("div", "change"), words = document.createElement("textarea"), redo = el("button", "btn small", "Redraw this look"), msg = el("p", "hint", "");
+      fb.hidden = true; redo.type = "button"; msg.hidden = true;
+      words.placeholder = "What would make it better? For example: warmer colors, a different photo, a fancier font, a bigger offer";
+      words.setAttribute("aria-label", "Feedback on the " + LOOK_NAMES[o.look] + " look");
+      var row = el("div", "send-row"); row.appendChild(redo); row.appendChild(micButton(words));
+      fb.appendChild(words); fb.appendChild(row); fb.appendChild(msg);
+      fbBtn.addEventListener("click", function () { fb.hidden = !fb.hidden; if (!fb.hidden) words.focus(); });
+      redo.addEventListener("click", function () {
+        var wish = words.value.trim();
+        if (!wish) { msg.textContent = "Say what you would like changed first."; msg.hidden = false; return; }
+        redo.disabled = true; msg.textContent = "Redrawing this look. This can take a minute."; msg.hidden = false;
+        call(Object.assign({ step: "revise", piece: S.lead, plan: S.plan, html: o.raw, change: wish, photos: assets.photos.slice(0, 6) }, S.base)).then(function (t) {
+          var raw = bare(t);
+          if (raw.indexOf("<") < 0) throw new Error("No design came back.");
+          grid.replaceChild(makeCard({ look: o.look, raw: raw, round: (o.round || 0) + 1 }), card);
+        }).catch(function (err) { redo.disabled = false; msg.textContent = "That did not work: " + err.message; });
+      });
+      var btns = el("div", "send-row"); btns.appendChild(use); btns.appendChild(fbBtn);
+      card.appendChild(btns); card.appendChild(fb);
       setTimeout(fit, 0); window.addEventListener("resize", fit);
-    });
+      return card;
+    }
+    opts.forEach(function (o) { grid.appendChild(makeCard(o)); });
     box.appendChild(grid); results.appendChild(box);
   }
+  // Leaving the page mid-campaign would lose the designs, so the browser asks first.
+  window.addEventListener("beforeunload", function (e) {
+    if (S && !S.deployed && (S.plan || S.made)) { e.preventDefault(); e.returnValue = ""; return ""; }
+  });
   // Step 2: every piece of the campaign, in the chosen look.
   function buildRest() {
     var go = document.getElementById("go"), chain = Promise.resolve();
