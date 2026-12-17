@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="site.css?v=10">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -199,12 +199,13 @@
       <span class="dep-every">deployments, about <input type="number" id="dep-gap" min="1" max="120" value="14" aria-label="Days between deployments"> days apart</span>
     </div>
     <h3 class="sub"><span class="stepnum">3</span> Drag what you want into each deployment</h3>
-    <p class="filehint">Drag items from the menu into a deployment, as many as you like. You can also drag items between deployments, or use the + buttons in each one.</p>
+    <p class="filehint">Drag items from the menu into a deployment, as many as you like. The menu stays beside you as you scroll, so you can reach every deployment. You can also drag items between deployments, or use the <b>+ Add</b> list in each one.</p>
     <div class="builder">
-      <aside class="bmenu" aria-label="Menu of things you can send"><b class="menu-h">Menu</b><div id="menu-items"></div>
+      <aside class="bmenu" aria-label="Menu of things you can send"><b class="menu-h">Menu <small>drag into a deployment</small></b><div id="menu-items"></div></aside>
+      <div class="deps-col">
         <div class="menu-acts"><button type="button" class="btn ghost small" id="dep-suggest">Fill with a suggestion</button><button type="button" class="btn ghost small" id="dep-clear">Start empty</button></div>
-      </aside>
-      <ol class="deps" id="deps" aria-label="Your deployments, in order"></ol>
+        <ol class="deps" id="deps" aria-label="Your deployments, in order"></ol>
+      </div>
     </div>
     </div>
     <p class="filehint" id="flow-msg" role="status"></p>
@@ -794,7 +795,15 @@
   };
   var MAILSET = ["postcard", "letter", "mailer", "kit"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem", "ownem"], PAGESET = ["purl", "ownlp", "confirm", "cfem", "tyem"];
   var MODES = { mail: MAILSET.concat(PAGESET), both: MAILSET.concat(EMAILSET, PAGESET), email: EMAILSET.concat(PAGESET) };
-  var GROUPS = [["Mail", MAILSET], ["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]];
+  var GROUPS = [["Printed pieces", MAILSET], ["Web & email: emails", EMAILSET], ["Web & email: pages and auto-replies", PAGESET]];
+  // The menu has two folding groups with small tiles, so it fits on screen and stays in view while you scroll.
+  var MENU_GROUPS = [
+    { key: "print", icon: "🖨️", name: "Printed pieces", subs: [["", MAILSET]] },
+    { key: "web", icon: "🌐", name: "Web & email", subs: [["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]] }
+  ];
+  var menuOpen = { print: true, web: true };
+  var SHORT = { postcard: "Postcard", letter: "Letter", mailer: "Folded mailer", kit: "Promo kit", email: "Offer email", remindem: "Reminder", lastem: "Last chance", newsem: "Newsletter", inviteem: "Event invite", ownem: "My own email", purl: "pURL page", ownlp: "My own page", confirm: "Confirm page", cfem: "Confirm email", tyem: "Thank-you" };
+  try { var mo = JSON.parse(localStorage.getItem("mailmind-menu") || "null"); if (mo) menuOpen = mo; } catch (e) {}
   var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance", news: "Newsletter", invite: "Event invite" };
   // Uploaded HTML: each "own" item in a deployment carries a token (ownem:3) that points to its file.
   function base(x) { return String(x).split(":")[0]; }
@@ -899,20 +908,31 @@
     // The menu shows only what fits the campaign type.
     var menu = document.getElementById("menu-items");
     menu.innerHTML = "";
-    GROUPS.forEach(function (g) {
-      var list = g[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
-      if (!list.length) return;
-      menu.appendChild(el("span", "menu-g", g[0]));
-      list.forEach(function (it) { menuItem(it); });
+    MENU_GROUPS.forEach(function (g) {
+      var subs = g.subs.map(function (sb) { return [sb[0], sb[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; })]; }).filter(function (sb) { return sb[1].length; });
+      if (!subs.length) return;
+      var n = subs.reduce(function (a, sb) { return a + sb[1].length; }, 0);
+      var box = document.createElement("details"); box.className = "mgroup " + g.key; box.open = menuOpen[g.key] !== false;
+      var sum = el("summary", "", ""); sum.appendChild(el("span", "mg-ic", g.icon)); sum.appendChild(el("b", "", g.name)); sum.appendChild(el("span", "mg-n", String(n)));
+      box.appendChild(sum);
+      box.addEventListener("toggle", function () { menuOpen[g.key] = box.open; try { localStorage.setItem("mailmind-menu", JSON.stringify(menuOpen)); } catch (e) {} });
+      subs.forEach(function (sb) {
+        if (sb[0]) box.appendChild(el("span", "menu-g", sb[0]));
+        var grid = el("div", "mtiles");
+        sb[1].forEach(function (it) { menuItem(it, grid); });
+        box.appendChild(grid);
+      });
+      menu.appendChild(box);
     });
-    function menuItem(it) {
-      var c = el("div", "menu-item " + ITEMS[base(it)].kind);
-      c.draggable = true; c.tabIndex = 0;
+    function menuItem(it, into) {
+      var c = el("div", "menu-item mtile " + ITEMS[base(it)].kind);
+      c.draggable = true; c.tabIndex = 0; c.title = ITEMS[base(it)].note;
+      c.setAttribute("aria-label", ITEMS[base(it)].name + ": " + ITEMS[base(it)].note + " Drag into a deployment, or press Enter to add it to deployment 1.");
       c.appendChild(el("span", "ti " + ITEMS[base(it)].kind, ITEMS[base(it)].icon));
-      var tx = el("span", "mi-text"); tx.appendChild(el("b", "", ITEMS[base(it)].name)); tx.appendChild(el("small", "", ITEMS[base(it)].note)); c.appendChild(tx);
+      c.appendChild(el("b", "", SHORT[base(it)] || ITEMS[base(it)].name));
       c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "new:" + it); e.dataTransfer.effectAllowed = "copy"; });
       c.addEventListener("keydown", function (e) { if (e.key === "Enter") addTo(0, it); });
-      menu.appendChild(c);
+      into.appendChild(c);
     }
     var ol = document.getElementById("deps"), list = keyed(), byK = {};
     list.forEach(function (m) { byK[m.dep + ":" + m.item + ":" + m.k] = m; });
@@ -928,7 +948,7 @@
         var gl = el("label", "gap"), gap = document.createElement("input");
         gap.type = "number"; gap.min = "0"; gap.max = "120"; gap.value = d.gap; gap.setAttribute("aria-label", "Days after deployment " + i);
         gap.addEventListener("change", function () { d.gap = gap.value; refresh(); });
-        gl.appendChild(gap); gl.appendChild(document.createTextNode(" days after deployment " + i + " (day " + dayAt + ")"));
+        gl.appendChild(gap); gl.appendChild(document.createTextNode(" days after #" + i + " · day " + dayAt));
         head.appendChild(gl);
       }
       var role = document.createElement("select");
@@ -970,18 +990,24 @@
         zone.appendChild(chip);
       });
       li.appendChild(zone);
-      var adds = el("div", "dep-adds"), pick = document.createElement("select");
-      pick.setAttribute("aria-label", "Add something to deployment " + (i + 1));
-      var first = el("option", "", "+ Add to deployment " + (i + 1) + "..."); first.value = ""; pick.appendChild(first);
-      GROUPS.forEach(function (g) {
-        var list = g[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
-        if (!list.length) return;
-        var og = document.createElement("optgroup"); og.label = g[0];
-        list.forEach(function (it) { var o = el("option", "", ITEMS[base(it)].icon + " " + ITEMS[base(it)].name); o.value = it; og.appendChild(o); });
-        pick.appendChild(og);
+      // Two clear ways to add: printed pieces and web & email, so nobody has to drag far down the page.
+      var adds = el("div", "dep-adds");
+      [["print", "🖨️ Add printed piece", [MAILSET]], ["web", "🌐 Add web & email", [EMAILSET, PAGESET]]].forEach(function (grp) {
+        var allowed = [].concat.apply([], grp[2]).filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
+        if (!allowed.length) return;
+        var pick = document.createElement("select"); pick.className = "add-" + grp[0];
+        pick.setAttribute("aria-label", grp[1].replace(/^\S+ /, "") + " to deployment " + (i + 1));
+        var first = el("option", "", grp[1] + "..."); first.value = ""; pick.appendChild(first);
+        grp[2].forEach(function (set, k) {
+          var list = set.filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
+          if (!list.length) return;
+          var parent = pick;
+          if (grp[2].length > 1) { parent = document.createElement("optgroup"); parent.label = k ? "Pages and auto-replies" : "Emails"; pick.appendChild(parent); }
+          list.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; parent.appendChild(o); });
+        });
+        pick.addEventListener("change", function () { if (pick.value) addTo(i, pick.value); });
+        adds.appendChild(pick);
       });
-      pick.addEventListener("change", function () { if (pick.value) addTo(i, pick.value); });
-      adds.appendChild(pick);
       li.appendChild(adds);
       li.addEventListener("dragover", function (e) { e.preventDefault(); li.classList.add("over"); });
       li.addEventListener("dragleave", function (e) { if (!li.contains(e.relatedTarget)) li.classList.remove("over"); });
