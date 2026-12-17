@@ -47,11 +47,22 @@
 
   <section class="step">
     <h2>2. Your assets</h2>
-    <p class="lead">Add a logo, up to 3 photos and your brand guidelines if you have them. No logo? You can make one below.</p>
+    <p class="lead">Add all of your brand assets here, as many files as you have, all at once. No logo? You can make one below.</p>
     <div class="grid">
-      <div class="drop"><label>Logo <small>PNG or JPG</small><input type="file" id="logo" accept="image/png,image/jpeg"></label><div class="thumbs" id="logo-thumbs"></div></div>
-      <div class="drop"><label>Photos <small>up to 3: products, your shop, your team</small><input type="file" id="photos" accept="image/png,image/jpeg" multiple></label><div class="thumbs" id="photo-thumbs"></div></div>
-      <div class="drop full"><label>Brand guidelines <small>optional: PDF, PNG or JPG, up to 4 MB</small><input type="file" id="guide" accept="application/pdf,image/png,image/jpeg"></label><div class="filehint" id="guide-name" role="status"></div></div>
+      <div class="drop full asset-drop" id="asset-drop">
+        <label>Brand assets <small>Drag files here or tap to choose. Up to 20 files, 6 MB each: PNG, JPG, SVG, WebP, PDF and font files.</small><input type="file" id="assets" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,application/pdf,.pdf,.ttf,.otf,.woff,.woff2"></label>
+        <p class="filehint"><b>Example:</b> a restaurant might add its color logo, a white logo, its brand guidelines PDF, 4 photos of its dishes, a pattern graphic and its 2 font files, all in one go.</p>
+        <div class="asset-kinds" aria-label="Examples of brand assets">
+          <div><b>Logos</b><span>Every version you have: full color, white, black, icon only</span></div>
+          <div><b>Brand guidelines</b><span>Your brand guide, style guide or brand book (PDF)</span></div>
+          <div><b>Photos</b><span>Your products, dishes, shop, team or work</span></div>
+          <div><b>Graphics</b><span>Patterns, icons, illustrations, badges, textures</span></div>
+          <div><b>Fonts</b><span>The font files your brand uses (TTF, OTF, WOFF)</span></div>
+          <div><b>Other</b><span>Color swatches, past mailers or ads you liked</span></div>
+        </div>
+        <div class="asset-list" id="asset-list" aria-live="polite"></div>
+        <div class="filehint" id="asset-msg" role="status"></div>
+      </div>
       <details class="maker full">
         <summary>No logo yet? Make one here</summary>
         <p class="filehint" style="margin:10px 0 0">Build a simple starter logo in seconds. You can swap it for another one any time.</p>
@@ -121,7 +132,7 @@
         </div>
         <div class="drop" id="email-drop" hidden><label>Email list file <small>CSV or Excel, up to 5 MB. Skip this if the emails are already a column in your mailing list file.</small><input type="file" id="emailfile" accept=".csv,.xlsx,.xls,text/csv"></label><div class="filehint" id="email-name" role="status"></div></div>
       </div>
-      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the logo, photos, mailing list and email list I added. I agree that my answers, logo and brand guidelines are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, logo, photos, mailing list and email list. My mailing and email lists are not sent to the AI service. If I upload a CSV list, each person on it gets a code and a link so responses can be counted, and MailMind stores those codes and first names.</span></label>
+      <label class="check full"><input type="checkbox" name="consent" required><span>I own or have the right to use the brand assets, mailing list and email list I added. I agree that my answers and brand assets (my main logo, brand guidelines, photos and the names of my other files) are sent to Claude, an AI service, to create my campaign, and that the MailMind team keeps a copy of my campaign, brand assets, mailing list and email list. My mailing and email lists are not sent to the AI service. If I upload a CSV list, each person on it gets a code and a link so responses can be counted, and MailMind stores those codes and first names.</span></label>
     </div>
   </section>
 
@@ -291,31 +302,98 @@
       r.readAsDataURL(file);
     });
   }
-  function thumbs(id, list) {
-    var box = document.getElementById(id);
-    box.innerHTML = "";
-    list.forEach(function (src) { var i = document.createElement("img"); i.src = src; i.alt = "Uploaded image"; box.appendChild(i); });
+  // Brand assets: one upload area for everything. MailMind guesses what each file is, and the owner can change it.
+  // The main logo, up to 3 photos and the first brand guidelines file go into the designs; every file is saved with the campaign.
+  var KINDS = [["main", "Main logo"], ["logo", "Other logo version"], ["guide", "Brand guidelines"], ["photo", "Photo"], ["graphic", "Graphic or pattern"], ["font", "Font"], ["other", "Other"]];
+  var MAX_ASSETS = 20, MAX_BYTES = 6 * 1024 * 1024, GUIDE_BYTES = 4 * 1024 * 1024;
+  var items = [], seq = 0, assetsBusy = 0;
+  function ext(n) { return String(n).toLowerCase().split(".").pop(); }
+  function isImg(f) { return /^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type) || ext(f.name) === "svg"; }
+  function has(kind) { return items.some(function (i) { return i.kind === kind; }); }
+  function guessKind(f) {
+    var n = f.name.toLowerCase(), x = ext(f.name);
+    if (/^(ttf|otf|woff|woff2)$/.test(x)) return "font";
+    if (x === "pdf") return "guide";
+    if (!isImg(f)) return "other";
+    if (/logo|wordmark|monogram|lockup|icon|mark/.test(n)) return has("main") ? "logo" : "main";
+    if (/guide|guideline|brand ?book|style ?guide|standards/.test(n)) return "guide";
+    if (x === "svg" || /pattern|texture|graphic|illustration|badge|sticker|swatch/.test(n)) return "graphic";
+    return "photo";
   }
-  document.getElementById("logo").addEventListener("change", function (e) {
-    var f = e.target.files[0];
-    if (!f) return;
-    shrink(f, 600, "image/png").then(function (d) { assets.logo = d; thumbs("logo-thumbs", [d]); });
-  });
-  document.getElementById("photos").addEventListener("change", function (e) {
-    var files = Array.prototype.slice.call(e.target.files, 0, 3);
-    Promise.all(files.map(function (f) { return shrink(f, 1400, "image/jpeg"); })).then(function (list) { assets.photos = list; thumbs("photo-thumbs", list); });
-  });
-
-  // Brand guidelines (optional): sent to Claude with the campaign plan.
-  document.getElementById("guide").addEventListener("change", function (e) {
-    var f = e.target.files[0], hint = document.getElementById("guide-name");
-    assets.guide = ""; assets.guideName = "";
-    if (!f) { hint.textContent = ""; return; }
-    if (f.size > 4 * 1024 * 1024) { hint.textContent = "That file is over 4 MB. Please add a smaller one."; e.target.value = ""; return; }
-    var r = new FileReader();
-    r.onload = function () { assets.guide = r.result; assets.guideName = f.name; hint.textContent = "Added: " + f.name; };
-    r.readAsDataURL(f);
-  });
+  function readUrl(f) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(f); }); }
+  function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+  // Rebuilds what the designs use from the list: main logo, photos and the brand guidelines file.
+  function syncAssets() {
+    assetsBusy++;
+    var main = items.filter(function (i) { return i.kind === "main"; })[0];
+    var photos = items.filter(function (i) { return i.kind === "photo" && (i.made || isImg(i.file)); });
+    var guide = items.filter(function (i) { return i.kind === "guide" && i.file && i.file.size <= GUIDE_BYTES && /^(application\/pdf|image\/png|image\/jpeg)$/.test(i.file.type); })[0];
+    function small(i, max, type, key) { return i[key] ? Promise.resolve(i[key]) : (i.made ? Promise.resolve(i.made) : shrink(i.file, max, type)).then(function (d) { i[key] = d; return d; }); }
+    return Promise.all([
+      main ? small(main, 600, "image/png", "logo600") : "",
+      Promise.all(photos.map(function (p) { return small(p, 1400, "image/jpeg", "photo1400"); })),
+      guide ? (guide.guideUrl ? Promise.resolve(guide.guideUrl) : readUrl(guide.file).then(function (d) { guide.guideUrl = d; return d; })) : ""
+    ]).then(function (r) {
+      assets.logo = r[0]; assets.photos = r[1]; assets.guide = r[2]; assets.guideName = guide ? guide.name : "";
+    }).catch(function () {
+      document.getElementById("asset-msg").textContent = "One of your files could not be read. Please remove it or try another copy.";
+    }).then(function () { assetsBusy--; });
+  }
+  function renderAssets() {
+    var box = document.getElementById("asset-list"), msg = document.getElementById("asset-msg");
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var row = document.createElement("div"); row.className = "asset-row";
+      var pic = document.createElement("div"); pic.className = "asset-pic";
+      if (it.made || (it.file && isImg(it.file))) {
+        var im = document.createElement("img"); im.alt = ""; im.src = it.made || URL.createObjectURL(it.file); pic.appendChild(im);
+      } else pic.textContent = ext(it.name).toUpperCase();
+      var info = document.createElement("div"); info.className = "asset-info";
+      var nm = document.createElement("b"); nm.textContent = it.name;
+      var sz = document.createElement("small"); sz.textContent = it.file ? size(it.file.size) : "Made with the starter logo maker";
+      if (it.kind === "guide" && it.file && it.file.size > GUIDE_BYTES) sz.textContent += " · saved with your campaign, but too large for the designer to read (over 4 MB)";
+      info.appendChild(nm); info.appendChild(sz);
+      var sel = document.createElement("select"); sel.setAttribute("aria-label", "What is " + it.name + "?");
+      KINDS.forEach(function (k) { var o = document.createElement("option"); o.value = k[0]; o.textContent = k[1]; if (k[0] === it.kind) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener("change", function () {
+        if (sel.value === "main") items.forEach(function (o) { if (o !== it && o.kind === "main") o.kind = "logo"; });
+        it.kind = sel.value; renderAssets(); syncAssets();
+      });
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "asset-rm"; rm.textContent = "Remove"; rm.setAttribute("aria-label", "Remove " + it.name);
+      rm.addEventListener("click", function () { items = items.filter(function (o) { return o !== it; }); renderAssets(); syncAssets(); });
+      row.appendChild(pic); row.appendChild(info); row.appendChild(sel); row.appendChild(rm); box.appendChild(row);
+    });
+    var n = items.length;
+    msg.textContent = n ? n + (n === 1 ? " file" : " files") + " added. Check what each one is, and pick your Main logo." + (has("main") ? "" : " No main logo yet: set one, or make one below.") : "";
+  }
+  function addFiles(list) {
+    var msg = [], files = Array.prototype.slice.call(list || []);
+    files.forEach(function (f) {
+      if (items.length >= MAX_ASSETS) { msg.push(f.name + " (the limit is " + MAX_ASSETS + " files)"); return; }
+      if (f.size > MAX_BYTES) { msg.push(f.name + " (over 6 MB)"); return; }
+      items.push({ id: ++seq, name: f.name, file: f, kind: guessKind(f) });
+    });
+    renderAssets(); syncAssets();
+    if (msg.length) document.getElementById("asset-msg").textContent += " Not added: " + msg.join(", ") + ".";
+  }
+  function addMadeLogo(name, dataUrl) {
+    items.forEach(function (o) { if (o.kind === "main") o.kind = "logo"; });
+    items = items.filter(function (o) { return !(o.made && o.name === name); });
+    items.unshift({ id: ++seq, name: name, made: dataUrl, kind: "main" });
+    renderAssets(); return syncAssets();
+  }
+  function assetNote() {
+    if (!items.length) return "none";
+    return KINDS.map(function (k) {
+      var names = items.filter(function (i) { return i.kind === k[0]; }).map(function (i) { return i.name; });
+      return names.length ? k[1] + ": " + names.join(", ") : "";
+    }).filter(Boolean).join("; ");
+  }
+  var assetInput = document.getElementById("assets"), dropZone = document.getElementById("asset-drop");
+  assetInput.addEventListener("change", function () { addFiles(assetInput.files); assetInput.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { dropZone.addEventListener(t, function () { dropZone.classList.remove("over"); }); });
+  dropZone.addEventListener("drop", function (e) { e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
 
   // Mailing list: the owner can upload their own, ask MailMind to get one, or decide later. The file is saved with the campaign and is never sent to the AI.
   function listChoice() { document.getElementById("list-drop").hidden = form.elements.list.value.indexOf("upload") < 0; }
@@ -411,9 +489,8 @@
       var c = document.createElement("canvas");
       c.width = 600; c.height = Math.round(600 * (img.height || 600) / (img.width || 600));
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      assets.logo = c.toDataURL("image/png");
-      thumbs("logo-thumbs", [assets.logo]);
-      mk.msg.textContent = "Logo added to your assets.";
+      addMadeLogo("Starter logo.png", c.toDataURL("image/png"));
+      mk.msg.textContent = "Logo added to your brand assets as your main logo.";
     };
     img.onerror = function () { mk.msg.textContent = "That logo could not be used. Please try another."; };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -715,7 +792,7 @@
   function briefText(b, campaign) {
     var lines = ["MailMind campaign brief", "Campaign: " + campaign, ""];
     FIELDS.forEach(function (k) { lines.push(k + ": " + b[k]); });
-    lines.push("print specs: " + b.printspecs, "campaign map: " + b.map, "logo uploaded: " + (assets.logo ? "yes" : "no"), "photos uploaded: " + assets.photos.length, "brand guidelines uploaded: " + (assets.guideName || "no"), "mailing list file: " + (listNote() || "no"), "email list file: " + (emailNote() || "no"));
+    lines.push("print specs: " + b.printspecs, "campaign map: " + b.map, "brand assets: " + assetNote(), "mailing list file: " + (listNote() || "no"), "email list file: " + (emailNote() || "no"));
     return lines.join(NL);
   }
   function frameSize(id) {
@@ -835,8 +912,11 @@
     S.ids.forEach(function (id) { if (S.html[id]) saver.add(label(id) + ".html", S.html[id], "text/html"); });
     saver.add("Brief.txt", briefText(b, S.campaign), "text/plain");
     saver.add("Campaign map and schedule.txt", scheduleText(), "text/plain");
-    if (assets.logo) saver.image("Uploaded logo.png", assets.logo);
-    assets.photos.forEach(function (ph, n) { saver.image("Uploaded photo " + (n + 1) + ".jpg", ph); });
+    items.forEach(function (it) {
+      var tag = "Brand asset - " + (KINDS.filter(function (k) { return k[0] === it.kind; })[0] || ["", "Other"])[1] + " - ";
+      if (it.file) saver.add(tag + it.name, it.file, it.file.type || "application/octet-stream");
+      else if (it.made) saver.image(tag + it.name, it.made);
+    });
     if (assets.list && b.list.indexOf("upload") > -1) saver.add("Uploaded mailing list." + assets.list.name.split(".").pop().toLowerCase(), assets.list, assets.list.type || "application/octet-stream");
     if (assets.emailFile && b.emaillist.indexOf("own email") > -1) saver.add("Uploaded email list." + assets.emailFile.name.split(".").pop().toLowerCase(), assets.emailFile, assets.emailFile.type || "application/octet-stream");
     var folder = S.name + " - " + stamp() + (b.list.indexOf("get a list") > -1 || b.emaillist.indexOf("get email") > -1 ? " - list requested" : "");
@@ -929,6 +1009,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!form.reportValidity()) return;
+    if (assetsBusy) { note("warn", "Still reading your brand assets. Please press the button again in a moment."); return; }
     var b = fullBrief(), campaign = campaignType();
     var code = signedIn() ? "" : form.elements.code.value.trim();
     var name = b.business.split("/").join(" ") || "MailMind";
@@ -942,7 +1023,7 @@
     var go = document.getElementById("go");
     go.disabled = true;
     S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: CAMPAIGNS[campaign], lead: campaign === "email" ? "em1" : "pc1f", plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
-    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, listFile: listNote(), emailFile: emailNote() };
+    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote(), listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       S.plan = plan;

@@ -505,7 +505,7 @@ export default {
       if (save === "done") {
         var note;
         try { note = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
-        var files = (Array.isArray(note.names) ? note.names : []).slice(0, 24).map(fileName).filter(function (n) { return n; }).map(function (n) {
+        var files = (Array.isArray(note.names) ? note.names : []).slice(0, 48).map(fileName).filter(function (n) { return n; }).map(function (n) {
           return { name: n, url: url.origin + "/file/" + id + "/" + encodeURIComponent(n) };
         });
         if (!files.length) return reply(200, { saved: false });
@@ -519,7 +519,7 @@ export default {
     var who = await allowed(request, env, body.code);
     if (!who) return denied(request);
 
-    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
+    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "Brand assets uploaded (file names, by type; only the main logo, photos and brand guidelines are attached): " + String(body.assetNote || "none").slice(0, 1500) + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
     var content, maxTokens;
     if (body.step === "plan") {
       maxTokens = 1200;
