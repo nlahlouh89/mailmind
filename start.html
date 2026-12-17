@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=12">
+<link rel="stylesheet" href="site.css?v=13">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -204,6 +204,8 @@
     <div class="builder">
       <aside class="bmenu" aria-label="Menu of things you can send"><b class="menu-h">Menu <small>drag into a deployment</small></b><div id="menu-items"></div></aside>
       <div class="deps-col">
+        <div class="view-tog" id="view-tog" role="group" aria-label="How to show your campaign"><button type="button" data-view="list">☰ List view</button><button type="button" data-view="map">🗺️ Map view</button></div>
+        <p class="map-key" id="map-key" hidden>Your campaign as a flow. After each deployment, MailMind checks <b>Did they respond?</b> <b>No</b> moves on to the next deployment, and <b>Yes</b> follows your response rule. You can still edit, drag into and add to each deployment here.</p>
         <div class="menu-acts"><button type="button" class="btn ghost small" id="dep-suggest">Fill with a suggestion</button><button type="button" class="btn ghost small" id="dep-clear">Start empty</button></div>
         <ol class="deps" id="deps" aria-label="Your deployments, in order"></ol>
       </div>
@@ -986,6 +988,75 @@
     try { localStorage.setItem("mailmind-plan", JSON.stringify({ mode: mode(), gap: document.getElementById("dep-gap").value, deps: plan.deps })); } catch (e) {}
     drawBuilder(); drawSchedule();
   }
+  // ----- Map view: the same deployments drawn as a flow, with a "Did they respond?" decision after each drop. -----
+  var view = "list";
+  try { view = localStorage.getItem("mailmind-view") === "map" ? "map" : "list"; } catch (e) {}
+  var STOP_SHORT = { all: "Stop all touches", reminders: "Skip reminders only", track: "Switch to a responder track", none: "Keep sending everything" };
+  function setView(v) {
+    view = v === "map" ? "map" : "list";
+    try { localStorage.setItem("mailmind-view", view); } catch (e) {}
+    drawBuilder();
+  }
+  function fmNode(cls, html) { var li = el("li", "fm " + cls); li.innerHTML = html; return li; }
+  function fmYesBox(i) {
+    var rule = stopRule(), box = el("div", "fm-box rule-" + rule), first = i === 0;
+    if (first) {
+      var lab = el("label", "fm-rule"), sel = document.createElement("select");
+      lab.appendChild(document.createTextNode("When someone responds: "));
+      Object.keys(STOP_SHORT).forEach(function (k) { var o = el("option", "", STOP_SHORT[k]); o.value = k; if (k === rule) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener("change", function () { form.elements.stoprule.value = sel.value; try { localStorage.setItem("mailmind-stop", sel.value); } catch (e) {} drawSchedule(); drawBuilder(); });
+      lab.appendChild(sel); box.appendChild(lab);
+    }
+    var auto = [];
+    if (hasItem("cfem")) auto.push("📩 Confirmation email (right away)");
+    if (hasItem("tyem")) auto.push("💛 Thank-you email (after they visit or buy)");
+    if (rule === "all") {
+      box.appendChild(el("b", "", "🛑 Stop: no more drops for them"));
+      if (first) box.appendChild(el("p", "", auto.length ? "They still get your " + auto.map(function (a) { return a.replace(/^(\S+) C/, "$1 c").replace(/^(\S+) T/, "$1 t"); }).join(" and ") + "." : "Add a confirmation email so they hear back right away."));
+    } else if (rule === "reminders") {
+      box.appendChild(el("b", "", "⏭️ Skip reminders and last-chance touches"));
+      if (first) box.appendChild(el("p", "", "Other drops, like newsletters and invites, still go to them."));
+    } else if (rule === "track") {
+      if (!first) { box.appendChild(el("b", "", "↗ Joins the responder track")); return box; }
+      box.appendChild(el("b", "", "🔀 Responder track"));
+      var ul = el("ol", "fm-track");
+      auto.forEach(function (a) { ul.appendChild(el("li", "auto", a)); });
+      var r = responder();
+      (r ? r.touches : []).forEach(function (t) { ul.appendChild(el("li", "", (t.day ? "Day +" + t.day + ": " : "Right away: ") + (t.type === "email" ? "📧 " : "✉️ ") + RESP_JOBS[t.job].replace(/ \(from your note\)$/, ""))); });
+      box.appendChild(ul);
+    }
+    if (first) {
+      var ed = el("button", "fm-edit", rule === "track" ? "Edit the responder track in step 5 →" : "More choices in step 5 →"); ed.type = "button";
+      ed.addEventListener("click", function () { goStep(5); setTimeout(function () { var t = document.getElementById(rule === "track" ? "resp" : "stops"); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); });
+      box.appendChild(ed);
+    }
+    return box;
+  }
+  function fmDecision(i, last) {
+    var li = el("li", "fm fm-dec"), dia = el("div", "fm-dia");
+    dia.appendChild(el("span", "", "Did they respond?"));
+    li.appendChild(dia);
+    var yes = el("div", "fm-yes"); yes.appendChild(el("span", "", "Yes")); li.appendChild(yes);
+    li.appendChild(fmYesBox(i));
+    li.appendChild(el("span", "fm-no", last ? "No: campaign ends" : "No: on to deployment " + (i + 2)));
+    return li;
+  }
+  // Called at the end of drawBuilder: in map view, puts the flow pieces between the deployment cards.
+  function layoutMap() {
+    var ol = document.getElementById("deps"), tog = document.querySelectorAll("#view-tog button");
+    Array.prototype.forEach.call(tog, function (b) { var on = b.getAttribute("data-view") === view; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    ol.classList.toggle("fmap", view === "map");
+    document.getElementById("map-key").hidden = view !== "map";
+    if (view !== "map") return;
+    var cards = Array.prototype.slice.call(ol.children), n = cards.length, rule = stopRule();
+    ol.insertBefore(fmNode("fm-start", "<b>▶ Campaign starts</b><span>Day 0</span>"), cards[0] || null);
+    cards.forEach(function (card, i) {
+      var next = card.nextSibling;
+      if (rule === "none") { if (i < n - 1) ol.insertBefore(fmNode("fm-link", '<span class="fm-no">Everyone gets the next drop</span>'), next);}
+      else ol.insertBefore(fmDecision(i, i === n - 1), next);
+    });
+    ol.appendChild(fmNode("fm-end", "<b>■ Campaign ends</b>"));
+  }
   // The upload panel for print-ready artwork: choose files, confirm the finished size, see the USPS check.
   function artPanel(chip, tok, depIdx) {
     var f = ownFiles[tok], box = el("div", "art-box"), msg = document.getElementById("flow-msg");
@@ -1178,6 +1249,7 @@
       ol.appendChild(li);
     });
     drawPicture(list);
+    layoutMap();
   }
   // The picture of how the deployments play out, and plain-word tips.
   function drawPicture(list) {
@@ -1537,6 +1609,7 @@
     respState = { custom: true, touches: t }; saveResp(); drawSchedule();
   });
   document.getElementById("resp-reset").addEventListener("click", function () { respState = { custom: false, touches: [] }; saveResp(); drawSchedule(); });
+  Array.prototype.forEach.call(document.querySelectorAll("#view-tog button"), function (b) { b.addEventListener("click", function () { setView(b.getAttribute("data-view")); }); });
   Array.prototype.forEach.call(form.elements.stoprule, function (r) { r.addEventListener("change", function () { try { localStorage.setItem("mailmind-stop", stopRule()); } catch (e) {} drawSchedule(); }); });
   try { var savedStop = localStorage.getItem("mailmind-stop"); if (savedStop && STOP_TEXT[savedStop]) form.elements.stoprule.value = savedStop; } catch (e) {}
   drawBuilder(); drawSchedule(); setPath(path);
@@ -1973,6 +2046,7 @@
       b.querySelector(".wdot").textContent = li.className === "done" ? "✓" : String(g);
     });
     if (n === 6) drawReview();
+    if (n === 4 && view === "map") drawBuilder();
     if (n === 4 || n === 5) drawSchedule();
     var top = document.getElementById("wiz").getBoundingClientRect().top + window.scrollY - 90;
     if (window.scrollY > top) window.scrollTo({ top: top, behavior: "smooth" });
