@@ -548,7 +548,7 @@ export default {
     var who = await allowed(request, env, body.code);
     if (!who) return denied(request);
 
-    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "Brand assets uploaded (file names, by type; only the main logo, photos and brand guidelines are attached): " + String(body.assetNote || "none").slice(0, 1500) + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
+    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "When someone responds: " + (line(body.stopRule, 300) || "not set") + " Because responders can be removed, reminder copy does not need lines like ignore this if you already redeemed." + NL + "Brand assets uploaded (file names, by type; only the main logo, photos and brand guidelines are attached): " + String(body.assetNote || "none").slice(0, 1500) + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
     var content, maxTokens;
     if (body.step === "plan") {
       maxTokens = 1200;

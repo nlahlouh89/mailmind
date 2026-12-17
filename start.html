@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=5">
+<link rel="stylesheet" href="site.css?v=6">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -177,6 +177,14 @@
     <h3 class="sub">How it plays out</h3>
     <div class="flowline" id="flowline" aria-hidden="true"></div>
     <ul class="flow-tips" id="flow-tips"></ul>
+    <h3 class="sub">When someone responds</h3>
+    <p class="filehint">Once a person scans their code, fills out the form or uses their promo code, they have taken your offer. Reminding them again can feel pushy.</p>
+    <div class="stops" id="stops">
+      <label class="stop-opt"><input type="radio" name="stoprule" value="all" checked><span><b>Stop all remaining touches for them</b> (recommended). No more mail or emails go to that person. They still get the confirmation and thank-you emails.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="reminders"><span><b>Stop reminders, keep the rest</b>. Reminder and last-chance pieces stop. Newsletters, event invites and thank-you emails still go out.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="none"><span><b>Keep sending everything</b>. Everyone on the list gets every touch, even if they already responded.</span></label>
+    </div>
+    <p class="filehint" id="stop-note"></p>
     </div>
     <input type="hidden" name="campaign" value="custom">
 
@@ -1111,8 +1119,20 @@
   function scheduleLines() {
     return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k) + (m.type === "auto" || m.type === "page" ? "" : ", job: " + ROLE_NAMES[m.role]); });
   }
+  // Response suppression: who stops getting touches once they respond.
+  var STOP_TEXT = {
+    all: "Stop all remaining touches for anyone who responds (scans, fills out the form or uses their code). They still get the confirmation and thank-you emails.",
+    reminders: "Stop reminder and last-chance touches for anyone who responds. Newsletters, event invites and thank-you emails still go out.",
+    none: "Keep sending every touch to everyone, even after they respond."
+  };
+  function stopRule() { var r = form.elements.stoprule; return (r && r.value) || "all"; }
+  function stopNote() {
+    if (stopRule() === "none") return "";
+    return hasPrint() ? "Emails stop right away. Mail pieces stop if the person responds before that piece goes to print, about 5 business days before it lands." : "Emails stop right away when someone responds.";
+  }
   function scheduleText() {
     var lines = ["MailMind campaign map and schedule", "", "Business: " + ((S && S.name) || form.elements.business.value), "Timing: " + speed().text, "Print specs: " + specText(), ""].concat(scheduleLines());
+    lines.push("", "When someone responds: " + STOP_TEXT[stopRule()] + (stopNote() ? " " + stopNote() : ""));
     if (followIds().length) lines.push("", "Follow-up pieces: " + followIds().map(label).join(", ") + ". The landing page and confirmation page are live from day 0; the confirmation email goes out when someone responds, and the thank-you email after they visit or buy.");
     return lines.join(String.fromCharCode(13) + NL) + String.fromCharCode(13) + NL;
   }
@@ -1139,12 +1159,15 @@
       what.appendChild(el("b", "", touchName(m.k))); what.appendChild(document.createTextNode(" " + touchDoes(m.k) + (m.type === "page" || m.type === "auto" ? "" : " · " + ROLE_NAMES[m.role])));
       li.appendChild(what); view.appendChild(li);
     });
-    var note2 = followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "";
+    var note2 = (followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "") + (stopRule() === "none" ? "Everyone gets every touch. " : stopRule() === "all" ? "Anyone who responds stops getting touches. " : "Anyone who responds stops getting reminders. ");
+    var sn = document.getElementById("stop-note"); if (sn) sn.textContent = stopNote();
     document.getElementById("map-note").textContent = note2 + "Day 0 is your " + (campaignType() === "email" ? "first send date" : "first in-home date") + ". You can change the map any time before you deploy.";
     form.elements.map.value = scheduleLines().join("; ");
     form.elements.timing.value = speed().text;
   }
   form.elements.inhome.addEventListener("change", drawSchedule);
+  Array.prototype.forEach.call(form.elements.stoprule, function (r) { r.addEventListener("change", function () { try { localStorage.setItem("mailmind-stop", stopRule()); } catch (e) {} drawSchedule(); }); });
+  try { var savedStop = localStorage.getItem("mailmind-stop"); if (savedStop && STOP_TEXT[savedStop]) form.elements.stoprule.value = savedStop; } catch (e) {}
   drawBuilder(); drawSchedule(); setPath(path);
 
   // ----- The campaign being worked on, and its pieces. -----
@@ -1559,7 +1582,7 @@
     var go = document.getElementById("go");
     go.disabled = true;
     S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
-    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
+    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       S.plan = plan;
