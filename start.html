@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=12">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -317,10 +317,11 @@
         <label class="resp-dir"><input type="radio" name="respdir" value="direction"><span><b>🧭 Go a different direction</b>Ask for a review, invite them to a loyalty club, or promote something else.</span></label>
       </div>
       <label id="resp-detail-l"><span id="resp-detail-t">What should the new messages say? <small>optional</small></span><textarea name="respdetail" id="resp-detail" placeholder="Thank them for coming in and invite them back for date night"></textarea></label>
-      <div class="resp-row">
-        <label>How many touches<select name="respcount"><option>1</option><option selected>2</option><option>3</option></select></label>
-        <label>Send them as<select name="resptype"><option value="email" selected>Emails</option><option value="postcard">Postcards</option></select></label>
-        <label>First one goes out<span class="gap"><input type="number" name="respgap" min="1" max="90" value="7" aria-label="Days after they respond"> days after they respond</span></label>
+      <div class="resp-plan">
+        <div class="resp-plan-h"><b>What responders get</b> <span class="resp-badge" id="resp-badge">✨ Recommended for you</span></div>
+        <p class="filehint">We suggest a sequence based on the choice above. Change any day, type or job, remove a touch, or add your own (up to 5).</p>
+        <ol class="resp-list" id="resp-list"></ol>
+        <div class="resp-acts"><button type="button" class="btn ghost small" id="resp-add">+ Add a touch</button><button type="button" class="btn ghost small" id="resp-reset" hidden>↺ Go back to the recommendation</button></div>
       </div>
     </div>
     <p class="filehint" id="stop-note"></p>
@@ -1327,6 +1328,7 @@
   }
   function label(id) {
     var n = id.replace(/^[a-z]+(\d+).*$/, "$1"), side = id.slice(-1);
+    if (/^re\d$/.test(id) || /^rp\d[fb]$/.test(id)) { var rt = (responder() || { touches: [] }).touches[Number(n) - 1]; if (rt) return respName(rt, n) + (id.indexOf("rp") === 0 ? " " + SPECS.postcard.sides[side === "f" ? 0 : 1] : ""); }
     if (/^re\d$/.test(id)) return "Responder email " + n;
     if (/^rp\d[fb]$/.test(id)) return "Responder postcard " + n + " " + SPECS.postcard.sides[side === "f" ? 0 : 1];
     if (/^(em\d+|lp\d*|ty|cfem|tyem)$/.test(id)) {
@@ -1381,7 +1383,7 @@
   }
   function scheduleLines() {
     var r = responder(), extra = [];
-    if (r) for (var n = 1; n <= r.count; n++) extra.push((r.gap * n) + " days after someone responds: Responder " + (r.type === "email" ? "email " : "postcard ") + n + " (" + RESP_DIRS[r.dir].toLowerCase() + ")");
+    if (r) r.touches.forEach(function (t, i) { extra.push(respWhen(t.day) + ": " + respName(t, i + 1) + ", " + RESP_DIRS[r.dir].toLowerCase()); });
     return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k) + (m.type === "auto" || m.type === "page" ? "" : ", job: " + ROLE_NAMES[m.role]); }).concat(extra);
   }
   // Response suppression: who stops getting touches once they respond.
@@ -1392,27 +1394,90 @@
     track: "Stop the rest of the campaign for anyone who responds and switch them to a responder track."
   };
   var RESP_DIRS = { modify: "Modify the messaging: thank them and keep them coming back", promo: "Add another promotion", direction: "Go a different direction" };
+  // The responder track is a list of touches. MailMind recommends one for the direction picked; the owner can change it.
+  var RESP_JOBS = { confirm: "Confirm their response", thanks: "Say thank you", comeback: "Invite them back", offer: "Share the new offer", remind: "Remind them of the new offer", last: "Last chance on the new offer", review: "Ask for a review", loyalty: "Invite them to a loyalty club", direction: "Your new direction (from your note)", custom: "Something else (from your note)" };
+  var RESP_TYPES = { email: "📧 Email", postcard: "✉️ Postcard (direct mail)" };
+  var MAX_RESP = 5, respState = { custom: false, touches: [] };
+  try { var rs0 = JSON.parse(localStorage.getItem("mailmind-resp") || "null"); if (rs0 && Array.isArray(rs0.touches)) respState = rs0; } catch (e) {}
+  function saveResp() { try { localStorage.setItem("mailmind-resp", JSON.stringify(respState)); } catch (e) {} }
+  function hasItem(k) { return allItems().some(function (x) { return base(x) === k; }); }
+  function respRecommend(dir) {
+    var mail = hasPrint() || mode() !== "email", out = [];
+    if (!hasItem("cfem")) out.push({ type: "email", job: "confirm", day: 0 });
+    if (dir === "promo") {
+      out.push({ type: mail ? "postcard" : "email", job: "offer", day: 3 });
+      out.push({ type: "email", job: "remind", day: 14 });
+      out.push({ type: "email", job: "last", day: 28 });
+    } else if (dir === "direction") {
+      out.push({ type: mail ? "postcard" : "email", job: "thanks", day: 3 });
+      out.push({ type: "email", job: "direction", day: 10 });
+      out.push({ type: "email", job: "comeback", day: 30 });
+    } else {
+      out.push({ type: mail ? "postcard" : "email", job: "thanks", day: 3 });
+      out.push({ type: "email", job: "comeback", day: 21 });
+    }
+    return out;
+  }
+  function respTouches() {
+    var dir = form.elements.respdir.value;
+    if (!respState.custom || !respState.touches.length) respState.touches = respRecommend(dir);
+    return respState.touches.slice(0, MAX_RESP).map(function (t) { return { type: t.type === "postcard" ? "postcard" : "email", job: RESP_JOBS[t.job] ? t.job : "thanks", day: Math.max(0, Math.min(180, Math.round(Number(t.day) || 0))) }; })
+      .sort(function (a, b) { return a.day - b.day; });
+  }
+  function respWhen(d) { return d === 0 ? "Right after they respond" : d + " day" + (d === 1 ? "" : "s") + " after they respond"; }
+  function respName(t, n) { return "Responder " + (t.type === "email" ? "email " : "postcard ") + n + " (" + RESP_JOBS[t.job].replace(/ \(from your note\)$/, "").toLowerCase() + ")"; }
   function responder() {
     if (stopRule() !== "track") return null;
-    var t = form.elements.resptype.value === "postcard" && hasPrint() ? "postcard" : (form.elements.resptype.value === "postcard" ? "postcard" : "email");
-    return { dir: form.elements.respdir.value, detail: form.elements.respdetail.value.trim(), count: Math.max(1, Math.min(3, Number(form.elements.respcount.value) || 2)), type: t, gap: Math.max(1, Math.min(90, Number(form.elements.respgap.value) || 7)) };
+    var touches = respTouches();
+    return { dir: form.elements.respdir.value, detail: form.elements.respdetail.value.trim(), touches: touches, count: touches.length, custom: !!respState.custom };
   }
   function respIds() {
     var r = responder(), out = [];
     if (!r) return out;
-    for (var n = 1; n <= r.count; n++) { if (r.type === "email") out.push("re" + n); else out.push("rp" + n + "f", "rp" + n + "b"); }
+    r.touches.forEach(function (t, i) { if (t.type === "email") out.push("re" + (i + 1)); else out.push("rp" + (i + 1) + "f", "rp" + (i + 1) + "b"); });
     return out;
   }
   function respText() {
     var r = responder();
     if (!r) return "";
-    return "Responder track: " + RESP_DIRS[r.dir] + (r.detail ? " (" + r.detail + ")" : "") + ". " + r.count + " " + (r.type === "email" ? "email" : "postcard") + (r.count > 1 ? "s" : "") + ", the first " + r.gap + " days after someone responds, then " + r.gap + " days apart.";
+    return "Responder track: " + RESP_DIRS[r.dir] + (r.detail ? " (" + r.detail + ")" : "") + ". " + r.touches.map(function (t, i) { return respName(t, i + 1) + ", " + respWhen(t.day).toLowerCase(); }).join("; ") + ".";
   }
   function drawResp() {
     var on = stopRule() === "track", dir = form.elements.respdir.value;
     document.getElementById("resp").hidden = !on;
     document.getElementById("resp-detail-t").innerHTML = dir === "promo" ? "What is the new offer? <small>for example 15% off your next visit, or a free dessert with any entrée</small>" : dir === "direction" ? "What direction should it take? <small>for example ask for a Google review, or invite them to our loyalty club</small>" : "What should the new messages say? <small>optional</small>";
     document.getElementById("resp-detail").placeholder = dir === "promo" ? "15% off your next visit, good for 60 days" : dir === "direction" ? "Ask for a Google review and invite them to our loyalty club" : "Thank them for coming in and invite them back for date night";
+    if (!on) return;
+    var list = document.getElementById("resp-list"), touches = respTouches();
+    respState.touches = touches;
+    document.getElementById("resp-badge").textContent = respState.custom ? "✏️ Customized" : "✨ Recommended for you";
+    document.getElementById("resp-badge").className = "resp-badge" + (respState.custom ? " custom" : "");
+    document.getElementById("resp-reset").hidden = !respState.custom;
+    document.getElementById("resp-add").disabled = touches.length >= MAX_RESP;
+    list.innerHTML = "";
+    // Automatic pieces already in the campaign also go to responders, so they are shown first.
+    [["cfem", "📩 Confirmation email", "Right after they respond", "already in your campaign"], ["tyem", "💛 Thank-you email", "After they visit or buy", "already in your campaign"]].forEach(function (a) {
+      if (!hasItem(a[0])) return;
+      var li = el("li", "resp-t fixed");
+      li.appendChild(el("span", "rt-when", a[2])); li.appendChild(el("b", "", a[1])); li.appendChild(el("span", "rt-note", "✓ " + a[3]));
+      list.appendChild(li);
+    });
+    touches.forEach(function (t, i) {
+      var li = el("li", "resp-t");
+      var day = document.createElement("input"); day.type = "number"; day.min = "0"; day.max = "180"; day.value = t.day;
+      day.setAttribute("aria-label", "Days after they respond, touch " + (i + 1));
+      var dl = el("label", "rt-day"); dl.appendChild(day); dl.appendChild(document.createTextNode(t.day === 0 ? " days (right away)" : " days after"));
+      var type = document.createElement("select"); type.setAttribute("aria-label", "How touch " + (i + 1) + " is sent");
+      Object.keys(RESP_TYPES).forEach(function (k) { var o = el("option", "", RESP_TYPES[k]); o.value = k; if (k === t.type) o.selected = true; type.appendChild(o); });
+      var job = document.createElement("select"); job.setAttribute("aria-label", "What touch " + (i + 1) + " does");
+      Object.keys(RESP_JOBS).forEach(function (k) { var o = el("option", "", RESP_JOBS[k]); o.value = k; if (k === t.job) o.selected = true; job.appendChild(o); });
+      var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove touch " + (i + 1)); x.disabled = touches.length <= 1;
+      function edit() { respState.touches[i] = { type: type.value, job: job.value, day: day.value }; respState.custom = true; saveResp(); drawSchedule(); }
+      day.addEventListener("change", edit); type.addEventListener("change", edit); job.addEventListener("change", edit);
+      x.addEventListener("click", function () { respState.touches.splice(i, 1); respState.custom = true; saveResp(); drawSchedule(); });
+      li.appendChild(el("span", "rt-n", String(i + 1))); li.appendChild(dl); li.appendChild(type); li.appendChild(job); li.appendChild(x);
+      list.appendChild(li);
+    });
   }
   function stopRule() { var r = form.elements.stoprule; return (r && r.value) || "all"; }
   function stopNote() {
@@ -1450,12 +1515,12 @@
       li.appendChild(what); view.appendChild(li);
     });
     var rr = responder();
-    if (rr) for (var rn = 1; rn <= rr.count; rn++) {
+    if (rr) rr.touches.forEach(function (t, i) {
       var rli = el("li", "resp-li"), rw = el("span", "what");
-      rli.appendChild(el("span", "day", "+" + (rr.gap * rn) + " days")); rli.appendChild(el("span", "when", "after they respond"));
-      rw.appendChild(el("b", "", "Responder " + (rr.type === "email" ? "email " : "postcard ") + rn)); rw.appendChild(document.createTextNode(" · " + RESP_DIRS[rr.dir]));
+      rli.appendChild(el("span", "day", t.day ? "+" + t.day + " days" : "Right away")); rli.appendChild(el("span", "when", "after they respond"));
+      rw.appendChild(el("b", "", respName(t, i + 1))); rw.appendChild(document.createTextNode(" · " + RESP_DIRS[rr.dir]));
       rli.appendChild(rw); view.appendChild(rli);
-    }
+    });
     var note2 = (followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "") + (stopRule() === "none" ? "Everyone gets every touch. " : stopRule() === "all" ? "Anyone who responds stops getting touches. " : stopRule() === "track" ? "Anyone who responds switches to the responder track. " : "Anyone who responds stops getting reminders. ");
     drawResp();
     var sn = document.getElementById("stop-note"); if (sn) sn.textContent = stopNote();
@@ -1464,8 +1529,14 @@
     form.elements.timing.value = speed().text;
   }
   form.elements.inhome.addEventListener("change", drawSchedule);
-  ["respdir", "respcount", "resptype"].forEach(function (n) { Array.prototype.forEach.call(form.querySelectorAll("[name=" + n + "]"), function (r) { r.addEventListener("change", drawSchedule); }); });
-  form.elements.respgap.addEventListener("change", drawSchedule);
+  Array.prototype.forEach.call(form.querySelectorAll("[name=respdir]"), function (r) { r.addEventListener("change", drawSchedule); });
+  document.getElementById("resp-add").addEventListener("click", function () {
+    var t = respTouches(); if (t.length >= MAX_RESP) return;
+    var last = t[t.length - 1];
+    t.push({ type: "email", job: form.elements.respdir.value === "promo" ? "remind" : "comeback", day: Math.min(180, (last ? last.day : 0) + 14) });
+    respState = { custom: true, touches: t }; saveResp(); drawSchedule();
+  });
+  document.getElementById("resp-reset").addEventListener("click", function () { respState = { custom: false, touches: [] }; saveResp(); drawSchedule(); });
   Array.prototype.forEach.call(form.elements.stoprule, function (r) { r.addEventListener("change", function () { try { localStorage.setItem("mailmind-stop", stopRule()); } catch (e) {} drawSchedule(); }); });
   try { var savedStop = localStorage.getItem("mailmind-stop"); if (savedStop && STOP_TEXT[savedStop]) form.elements.stoprule.value = savedStop; } catch (e) {}
   drawBuilder(); drawSchedule(); setPath(path);

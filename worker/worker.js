@@ -96,17 +96,36 @@ function pieceSpec(body) {
   return m && typeof m === "object" ? m : body.spec;
 }
 // The responder track: pieces for people who already took the offer.
-function respJob(r) {
+var RESP_JOB_TEXT = {
+  confirm: " Its job: confirm their response right away. Say it was received, repeat «Unique Promo Code» if the offer uses one, and list what happens next in 2 or 3 short steps.",
+  thanks: " Its job: a warm thank-you for responding and for choosing the business.",
+  comeback: " Its job: invite them back and keep the business top of mind.",
+  offer: " Its job: share the new, second promotion described below.",
+  remind: " Its job: a friendly reminder about the new, second promotion described below.",
+  last: " Its job: last chance on the new, second promotion described below; say when it ends only when the brief gives an exact date.",
+  review: " Its job: ask for an online review, with one clear button or QR code that links to [REVIEW LINK].",
+  loyalty: " Its job: invite them to join the loyalty club or rewards program, with one clear way to sign up.",
+  direction: " Its job: carry out the new direction described below.",
+  custom: " Its job: follow the owner's note below."
+};
+function respJob(r, n) {
   r = r && typeof r === "object" ? r : {};
-  var detail = line(r.detail, 400);
+  var detail = line(r.detail, 400), touch = Array.isArray(r.touches) ? r.touches[n - 1] : null;
+  var job = touch && RESP_JOB_TEXT[touch.job] ? RESP_JOB_TEXT[touch.job] + " It is responder touch " + n + " of " + Math.min(5, r.touches.length) + (Number(touch.day) > 0 ? ", sent " + Math.round(Number(touch.day)) + " days after they responded." : ", sent right after they responded.") : "";
+  if (job) {
+    var b = " This piece goes only to people who already responded to the campaign (they scanned, filled out the form or used their code). Greet them by «First Name» and do not repeat the original offer as if they had not used it." + job;
+    if (r.dir === "promo") return b + " The new promotion: " + (detail || "[NEW OFFER]") + ". Use «Unique Promo Code» and «Offer Expiration Date» for it.";
+    if (r.dir === "direction") return b + " The new direction: " + (detail || "[NEW DIRECTION]") + ".";
+    return b + (detail ? " The owner's direction: " + detail + "." : "");
+  }
   var base = " This piece goes only to people who already responded to the campaign (they scanned, filled out the form or used their code). Thank them warmly by «First Name» and do not repeat the original offer as if they had not used it.";
   if (r.dir === "promo") return base + " Give them a new, second promotion: " + (detail || "[NEW OFFER]") + ". Use «Unique Promo Code» and «Offer Expiration Date» for it.";
   if (r.dir === "direction") return base + " Take the campaign in a new direction: " + (detail || "[NEW DIRECTION]") + ".";
   return base + " Keep the business top of mind and invite them back." + (detail ? " The owner's direction: " + detail + "." : "");
 }
 function taskFor(id, spec, roles, kit, resp) {
-  if (/^re[1-3]$/.test(id)) return EMAIL + " This is responder email " + id.charAt(2) + "." + respJob(resp);
-  if (/^rp[1-3][fb]$/.test(id) && spec) return mailTask(id, spec) + respJob(resp);
+  if (/^re[1-5]$/.test(id)) return EMAIL + " This is a responder email." + respJob(resp, Number(id.charAt(2)));
+  if (/^rp[1-5][fb]$/.test(id) && spec) return mailTask(id, spec) + respJob(resp, Number(id.charAt(2)));
   if (/^pc([1-9]|1[0-2])[fb]$/.test(id)) return mailTask(id, spec) + roleFor(id, roles);
   if (/^kt([1-9]|1[0-2])[fb]$/.test(id)) return KIT[id.slice(-1)](line(kit, 300)) + roleFor(id, roles);
   if (/^em([1-9]|1[0-2])$/.test(id)) return EMAIL + " This is email " + id.slice(2) + " of the campaign. Look at the campaign map in the brief to see which mail pieces or kits come before and after it, and refer to them naturally." + roleFor(id, roles);
@@ -127,7 +146,7 @@ var HELP_MODEL = "claude-haiku-5-5";
 var HELP_SYSTEM = [
   "You are the MailMind AI Help Agent, a friendly guide on the MailMind AI website (nlahlouh89.github.io/mailmind).",
   "MailMind AI helps small businesses plan and design direct mail and email campaigns with AI: postcards, letters, folded mailers, promo kits, emails, personal landing pages (pURLs), confirmation pages and emails, and thank-you emails. A MailMind team then prints, mails and sends them.",
-  "HOW THE SITE WORKS. The Start a campaign page is a 6-step wizard with a progress bar showing every step: 1 Your business (name and email required), 2 Your brand (upload all brand assets at once: logos, brand guidelines, photos, graphics, fonts; or make a starter logo), 3 Your offer (what to promote and the offer are required; more questions are optional under More options), 4 Your campaign (use a template campaign or customize: pick mail only, mail and email, or email only, choose 1 to 12 deployments, then drag items from the menu into each deployment; customers can upload their own HTML emails or landing pages, and their own print-ready artwork (a PDF with the front on page 1 and the back on page 2, or front and back PNG or JPG images at 300 dpi) under Already have your own? Upload it in each menu group; MailMind reads the size, takes off a 1/8 inch bleed, and checks it against USPS standard mail (Marketing Mail) rules: letter size is 5 x 3.5 in up to 11.5 x 6.125 in with length divided by height from 1.3 to 2.5 for the lowest price, bigger pieces up to 15 x 12 in mail as flats at a higher price, and smaller pieces cannot be mailed; print size, paper and optional finishes; promo kit items), 5 Your timing (the start date, rush timing, the campaign map, and what happens when someone responds: stop all touches, stop reminders, switch them to a responder track with new messaging, another promotion or a different direction, or keep sending everything), 6 Review and generate (check everything, agree to the terms, enter an invite code or sign in, then press Generate my campaign).",
+  "HOW THE SITE WORKS. The Start a campaign page is a 6-step wizard with a progress bar showing every step: 1 Your business (name and email required), 2 Your brand (upload all brand assets at once: logos, brand guidelines, photos, graphics, fonts; or make a starter logo), 3 Your offer (what to promote and the offer are required; more questions are optional under More options), 4 Your campaign (use a template campaign or customize: pick mail only, mail and email, or email only, choose 1 to 12 deployments, then drag items from the menu into each deployment; customers can upload their own HTML emails or landing pages, and their own print-ready artwork (a PDF with the front on page 1 and the back on page 2, or front and back PNG or JPG images at 300 dpi) under Already have your own? Upload it in each menu group; MailMind reads the size, takes off a 1/8 inch bleed, and checks it against USPS standard mail (Marketing Mail) rules: letter size is 5 x 3.5 in up to 11.5 x 6.125 in with length divided by height from 1.3 to 2.5 for the lowest price, bigger pieces up to 15 x 12 in mail as flats at a higher price, and smaller pieces cannot be mailed; print size, paper and optional finishes; promo kit items), 5 Your timing (the start date, rush timing, the campaign map, and what happens when someone responds: stop all touches, stop reminders, switch them to a responder track with new messaging, another promotion or a different direction, or keep sending everything; the responder track starts with a recommended sequence, such as a confirmation email right away, a thank-you postcard a few days later and a come-back email, and the owner can change each touch's day, type (email or postcard) and job, remove touches or add up to 5), 6 Review and generate (check everything, agree to the terms, enter an invite code or sign in, then press Generate my campaign).",
   "After generating: the AI makes a targeting plan, designs the first piece three ways (Bold, Clean, Warm) so the owner picks a look (they can give feedback to redraw a look), then designs every piece to match. Each piece can be edited, changed with typed or spoken requests (Speak button), undone or downloaded. MailMind then suggests print finishes placed on the design, like gloss on just the food in a photo, which the owner can accept, decline or change. Deploy sends the approved campaign to the MailMind team, who confirm price, paper and timing before anything prints. Standard timing is 15 or more business days; faster and rush timing cost more.",
   "Answers are saved in the browser as people go. Signed-in customers see their campaigns on the My campaigns page (Sign in in the top menu, using an email link); others need an invite code from their MailMind contact. A short site tour is available from Take a tour in the top menu.",
   "STYLE. Be warm, plain-spoken and brief: 2 to 5 short sentences or a few bullet points. Name the exact step and button to use. If you do not know a detail (like a price), say the MailMind team confirms it and suggest the person ask their MailMind contact. Never invent prices, dates, policies or features.",
@@ -596,7 +615,7 @@ export default {
     var who = await allowed(request, env, body.code);
     if (!who) return denied(request);
 
-    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "When someone responds: " + (line(body.stopRule, 300) || "not set") + (body.responder && typeof body.responder === "object" ? " Responder track: " + line(body.responder.dir, 20) + (body.responder.detail ? ", " + line(body.responder.detail, 300) : "") + "." : "") + " Because responders can be removed, reminder copy does not need lines like ignore this if you already redeemed." + NL + "Brand assets uploaded (file names, by type; only the main logo, photos and brand guidelines are attached): " + String(body.assetNote || "none").slice(0, 1500) + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
+    var facts = "BRIEF" + NL + briefText(body.brief) + NL + "Campaign: " + body.campaign + NL + "Logo uploaded: " + (body.hasLogo ? "yes" : "no") + NL + "Photos uploaded: " + (Number(body.photoCount) || 0) + NL + "Brand guidelines uploaded: " + (body.hasGuide ? "yes" : "no") + NL + "When someone responds: " + (line(body.stopRule, 300) || "not set") + (body.responder && typeof body.responder === "object" ? " Responder track: " + line(body.responder.dir, 20) + (body.responder.detail ? ", " + line(body.responder.detail, 300) : "") + "." + (Array.isArray(body.responder.touches) ? " Responder touches: " + body.responder.touches.slice(0, 5).map(function (x, i) { return (i + 1) + ". " + (x && x.type === "postcard" ? "postcard" : "email") + ", " + line(x && x.job, 20) + ", day " + (Math.round(Number(x && x.day)) || 0) + " after responding"; }).join("; ") + "." : "") : "") + " Because responders can be removed, reminder copy does not need lines like ignore this if you already redeemed." + NL + "Brand assets uploaded (file names, by type; only the main logo, photos and brand guidelines are attached): " + String(body.assetNote || "none").slice(0, 1500) + NL + "Mailing list file uploaded by the owner: " + (body.listFile ? String(body.listFile).slice(0, 160) : "no") + NL + "Email list file uploaded by the owner: " + (body.emailFile ? String(body.emailFile).slice(0, 160) : "no");
     var content, maxTokens;
     if (body.step === "plan") {
       maxTokens = 1200;
