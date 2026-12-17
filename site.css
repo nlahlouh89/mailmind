@@ -730,3 +730,24 @@ ol.deps.fmap { gap: 0; }
 .choice.mini span { font-size: 12.5px; }
 .menu-item.mtile.locked { opacity: .45; }
 .purl-v select { width: auto; max-width: 100%; }
+/* Help agent voice */
+.mmh-talk { border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; border-radius: 999px; padding: 5px 10px; font: 700 12.5px/1 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.mmh-talk:hover { background: rgba(255,255,255,.12); }
+.mmh-talk.on { background: var(--yellow); color: var(--navy); border-color: var(--yellow); }
+.mmh-mic { width: 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 17px; cursor: pointer; }
+.mmh-mic.on { background: #fde8e8; border-color: #d33; animation: mmhPulse 1.2s ease-in-out infinite; }
+@keyframes mmhPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(221,51,51,.35); } 50% { box-shadow: 0 0 0 6px rgba(221,51,51,0); } }
+.mmh-voice { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fffbe0; border-top: 1px solid #f0d36a; font-size: 13px; font-weight: 700; color: var(--navy); }
+.mmh-voice[hidden] { display: none; }
+.mmh-vstate { flex: 1; }
+.mmh-vstop { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.mmh-wave { display: inline-flex; gap: 3px; align-items: center; height: 16px; }
+.mmh-wave i { width: 3px; height: 6px; border-radius: 2px; background: var(--navy); }
+.mmh-voice.listen .mmh-wave i { background: #d33; animation: mmhBar .9s ease-in-out infinite; }
+.mmh-voice.speak .mmh-wave i { background: #1d7a43; animation: mmhBar .9s ease-in-out infinite; }
+.mmh-voice .mmh-wave i:nth-child(2) { animation-delay: .15s; } .mmh-voice .mmh-wave i:nth-child(3) { animation-delay: .3s; }
+@keyframes mmhBar { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+.mmh-msg.ai { position: relative; }
+.mmh-play { float: right; margin: -2px -4px 0 6px; border: 0; background: none; cursor: pointer; font-size: 13px; opacity: .55; }
+.mmh-play:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mmh-mic.on, .mmh-voice .mmh-wave i { animation: none; } }

@@ -32,10 +32,11 @@
   var panel = el("section", "mmh-panel"); panel.id = "mm-help"; panel.hidden = true;
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "MailMind AI Help Agent");
   panel.innerHTML =
-    '<div class="mmh-head"><span class="mmh-ic" aria-hidden="true">✦</span><div><b>MailMind AI Help Agent</b><span>Questions about MailMind or your campaign</span></div><button type="button" class="mmh-x" aria-label="Close the help agent">✕</button></div>' +
+    '<div class="mmh-head"><span class="mmh-ic" aria-hidden="true">✦</span><div><b>MailMind AI Help Agent</b><span>Questions about MailMind or your campaign</span></div><button type="button" class="mmh-talk" aria-pressed="false" title="Have a spoken conversation">🎙️ Talk</button><button type="button" class="mmh-x" aria-label="Close the help agent">✕</button></div>' +
     '<div class="mmh-log" role="log" aria-live="polite"></div>' +
+    '<div class="mmh-voice" hidden><span class="mmh-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="mmh-vstate" aria-live="polite">Listening...</span><button type="button" class="mmh-vstop">End talk</button></div>' +
     '<div class="mmh-chips"></div>' +
-    '<form class="mmh-form"><label class="mmh-sr" for="mmh-in">Ask a question</label><textarea id="mmh-in" rows="1" placeholder="Ask anything about MailMind..."></textarea><button type="submit" class="mmh-send" aria-label="Send">➤</button></form>' +
+    '<form class="mmh-form"><label class="mmh-sr" for="mmh-in">Ask a question</label><textarea id="mmh-in" rows="1" placeholder="Ask anything about MailMind..."></textarea><button type="button" class="mmh-mic" aria-label="Ask by voice" title="Ask by voice">🎤</button><button type="submit" class="mmh-send" aria-label="Send">➤</button></form>' +
     '<p class="mmh-foot">AI answers can be wrong. Your MailMind contact confirms prices and dates.</p>';
   var log = panel.querySelector(".mmh-log"), input = panel.querySelector("textarea"), formEl = panel.querySelector("form"), chips = panel.querySelector(".mmh-chips");
   var SUGGEST = PAGE === "start" ? ["What is a deployment?", "Template or customize?", "What happens after I generate?", "Which fields are required?"] : ["What does MailMind do?", "How do I start a campaign?", "How long does printing take?", "Do I need an invite code?"];
@@ -43,6 +44,11 @@
   function bubble(role, text) {
     var b = el("div", "mmh-msg " + (role === "user" ? "me" : "ai"));
     if (role === "user") b.textContent = text; else b.innerHTML = fmt(text);
+    if (role !== "user" && TTS && text.length > 40) {
+      var play = el("button", "mmh-play", "🔊"); play.type = "button"; play.title = "Read this answer aloud"; play.setAttribute("aria-label", "Read this answer aloud");
+      play.addEventListener("click", function () { if (speaking) stopSpeaking(); else speak(text, false); });
+      b.appendChild(play);
+    }
     log.appendChild(b); log.scrollTop = log.scrollHeight;
     return b;
   }
@@ -69,13 +75,81 @@
     chat.push({ role: "user", content: q.slice(0, 1500) }); save();
     bubble("user", q); input.value = "";
     var wait = bubble("assistant", "Thinking..."); wait.classList.add("wait");
-    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(-12), page: PAGE, step: stepNow() }) })
+    var byVoice = heard; heard = false;
+    if (byVoice) setVoice("Thinking...");
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(-12), page: PAGE, step: stepNow(), voice: byVoice || talking }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The help agent is not available right now."); return j.text || ""; }); })
-      .then(function (t) { wait.remove(); chat.push({ role: "assistant", content: t }); save(); bubble("assistant", t); })
-      .catch(function (err) { wait.remove(); chat.pop(); save(); bubble("assistant", err.message + " Please try again in a moment."); })
-      .then(function () { busy = false; input.focus(); });
+      .then(function (t) { wait.remove(); chat.push({ role: "assistant", content: t }); save(); bubble("assistant", t); if (byVoice || talking) speak(t, talking); })
+      .catch(function (err) { wait.remove(); chat.pop(); save(); var m = err.message + " Please try again in a moment."; bubble("assistant", m); if (byVoice || talking) speak(m, false); })
+      .then(function () { busy = false; if (!talking) input.focus(); });
   }
+  // ----- Voice: speak a question, hear the answer, or talk back and forth -----
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, TTS = "speechSynthesis" in window;
+  var rec = null, listening = false, talking = false, speaking = false, heard = false, voiceBar = panel.querySelector(".mmh-voice"), vstate = panel.querySelector(".mmh-vstate");
+  var micBtn = panel.querySelector(".mmh-mic"), talkBtn = panel.querySelector(".mmh-talk");
+  if (!Rec) { micBtn.hidden = true; talkBtn.hidden = true; }
+  function setVoice(t, mode) {
+    voiceBar.hidden = !(talking || listening);
+    vstate.textContent = t;
+    voiceBar.className = "mmh-voice " + (mode || (t.indexOf("Listening") === 0 ? "listen" : t.indexOf("Speaking") === 0 ? "speak" : "think"));
+  }
+  function pickVoice() {
+    var vs = TTS ? speechSynthesis.getVoices() : [], want = /Samantha|Google US English|Aria|Jenny|Natural|Ava|Allison/i;
+    return vs.filter(function (v) { return /^en(-|_)US/i.test(v.lang) && want.test(v.name); })[0] || vs.filter(function (v) { return /^en(-|_)US/i.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
+  }
+  if (TTS) { speechSynthesis.getVoices(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function () {}); }
+  function plain(t) { return String(t).replace(/\*\*/g, "").replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, "").replace(/[✦➤🔊🎙️🎤]/g, "").replace(/https?:\/\/\S+/g, "the link").replace(/\s*\n+\s*/g, ". ").replace(/\.\s*\./g, "."); }
+  function stopSpeaking() { if (TTS) speechSynthesis.cancel(); speaking = false; }
+  function speak(text, thenListen) {
+    if (!TTS) { if (thenListen) listen(); return; }
+    stopSpeaking();
+    // Long text is read a sentence or two at a time, because some browsers stop reading after about 15 seconds.
+    var parts = (plain(text).match(/[^.!?]+[.!?]*\s*/g) || [plain(text)]).reduce(function (a, s) { if (a.length && (a[a.length - 1] + s).length < 180) a[a.length - 1] += s; else a.push(s); return a; }, []);
+    var v = pickVoice();
+    speaking = true; if (talking) setVoice("Speaking... tap the mic to interrupt");
+    parts.forEach(function (p, i) {
+      var u = new SpeechSynthesisUtterance(p.trim()); if (v) u.voice = v; u.lang = "en-US"; u.rate = 1.02;
+      if (i === parts.length - 1) u.onend = function () { speaking = false; if (thenListen && talking) setTimeout(listen, 250); };
+      u.onerror = function () { speaking = false; };
+      speechSynthesis.speak(u);
+    });
+  }
+  function listen() {
+    if (!Rec || listening || busy) return;
+    stopSpeaking();
+    rec = new Rec(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+    var said = "", got = false;
+    rec.onresult = function (e) {
+      said = ""; for (var i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+      input.value = said; got = got || e.results[e.results.length - 1].isFinal;
+    };
+    rec.onerror = function (e) {
+      listening = false; micBtn.classList.remove("on");
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { talking = false; talkBtn.setAttribute("aria-pressed", "false"); talkBtn.classList.remove("on"); voiceBar.hidden = true; bubble("assistant", "I can't hear you yet: your browser blocked the microphone. Allow microphone access for this site (the icon in the address bar), then tap 🎙️ Talk again."); }
+    };
+    rec.onend = function () {
+      listening = false; micBtn.classList.remove("on");
+      if (said.trim()) { heard = true; ask(said); }
+      else if (talking) setVoice("I didn't catch that. Tap the mic to talk, or End talk.", "idle");
+      else voiceBar.hidden = true;
+    };
+    try { rec.start(); listening = true; micBtn.classList.add("on"); setVoice("Listening... speak now"); } catch (err) { listening = false; }
+  }
+  function stopListening() { if (rec && listening) { try { rec.stop(); } catch (e) {} } }
+  function setTalk(on) {
+    talking = on; talkBtn.setAttribute("aria-pressed", on ? "true" : "false"); talkBtn.classList.toggle("on", on);
+    talkBtn.textContent = on ? "🎙️ Talking" : "🎙️ Talk";
+    if (on) { setVoice("Listening... speak now"); listen(); }
+    else { stopListening(); stopSpeaking(); voiceBar.hidden = true; }
+  }
+  talkBtn.addEventListener("click", function () { setTalk(!talking); });
+  panel.querySelector(".mmh-vstop").addEventListener("click", function () { setTalk(false); });
+  micBtn.addEventListener("click", function () {
+    if (speaking) { stopSpeaking(); }
+    if (listening) stopListening(); else listen();
+  });
   function open(on) {
+    if (!on) { setTalk(false); stopSpeaking(); }
     panel.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); btn.classList.toggle("open", on);
     if (on) { if (!log.children.length) draw(); setTimeout(function () { input.focus(); }, 50); }
   }
