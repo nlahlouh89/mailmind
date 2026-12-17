@@ -440,3 +440,41 @@ ol.map li.kt { border-left-color: #c2410c; }
 .change textarea { grid-column: 1 / -1; }
 .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
 .bulk input { width: 70px; padding: 8px; font-size: 14px; } .bulk select { width: auto; padding: 8px; font-size: 14px; }
+/* Deployment builder */
+.stepnum { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; align-items: center; justify-content: center; font-size: 14px; margin-right: 6px; vertical-align: 2px; }
+.dep-count { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 4px; }
+.tbtn.big { width: 44px; height: 44px; font-size: 22px; font-weight: 700; }
+#dep-n { font-size: 30px; font-weight: 700; color: var(--navy); min-width: 40px; text-align: center; }
+.dep-every { font-size: 15px; color: var(--muted); } .dep-every input { width: 70px; padding: 6px 8px; font-size: 15px; margin: 0 4px; }
+.builder { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
+.menu { position: sticky; top: 90px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.menu-h { color: var(--navy); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; }
+#menu-items { display: grid; gap: 8px; }
+.menu-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px; cursor: grab; }
+.menu-item:hover { border-color: var(--navy); } .menu-item:active { cursor: grabbing; }
+.mi-text b { display: block; color: var(--navy); font-size: 15px; } .mi-text small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+.ti.mail { background: #e7e6f3; }
+.menu-acts { display: grid; gap: 6px; margin-top: 4px; }
+ol.deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dep { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+.dep.over { border-color: var(--navy); background: #fffbe0; } .dep.empty { border-style: dashed; }
+.dep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.dep-title { color: var(--navy); font-size: 17px; } .dep-day { color: var(--muted); font-size: 14px; }
+.dep-head select { width: auto; margin-left: auto; padding: 6px 8px; font-size: 14px; }
+.dep-zone { min-height: 52px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 8px; padding: 8px; border-radius: 10px; background: var(--soft); }
+.dep-hint { color: #8a89a3; font-size: 14px; font-style: italic; }
+.dep-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; border-radius: 999px; background: #e7e6f3; color: var(--navy); font-weight: 600; font-size: 14px; cursor: grab; border-left: 5px solid var(--navy); }
+.dep-chip.email { background: #fff4b8; border-left-color: #c9a400; } .dep-chip.kit { background: #ffe4d6; border-left-color: #c2410c; }
+.chip-x { border: 0; background: rgba(0,0,0,.08); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 11px; color: #8a1f0f; }
+.dep-adds { display: flex; flex-wrap: wrap; gap: 6px; }
+.dep-add { border: 1px dashed #a9a8c0; background: #fff; border-radius: 8px; padding: 4px 10px; font: 600 13px Inter, Arial, sans-serif; color: var(--navy); cursor: pointer; }
+.dep-add:hover { border-color: var(--navy); }
+.fl-dot.none .fl-ic { background: #c9c8d6; }
+.fl-dot .fl-ic { font-size: 15px; font-weight: 700; }
+.fmt-rows { display: grid; gap: 10px; margin: 6px 0 4px; }
+.fmt-row { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
+.fmt-row b { color: var(--navy); padding-bottom: 12px; }
+@media (max-width: 800px) { .builder { grid-template-columns: minmax(0, 1fr); } .menu { position: static; } #menu-items { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fmt-row { grid-template-columns: minmax(0, 1fr); } .dep-head select { margin-left: 0; } }
+.menu-item.kit, .dep-chip.kit { margin: 0; }
+.menu-item.kit { display: grid; grid-template-columns: 40px minmax(0, 1fr); }
+.dep-chip.kit { display: inline-flex; }

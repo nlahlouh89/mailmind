@@ -139,24 +139,27 @@
   <section class="step" id="build-part">
     <h2>4. Build your campaign</h2>
     <p class="lead">A campaign is a series of <b>touches</b>: each one reminds people about your offer. Most people need to see an offer 2 or 3 times before they act, so a mix of mail and email works best. Every campaign also comes with a targeting plan: who to reach, where and how many.</p>
-    <h3 class="sub">1. Start from an idea <small class="subnote">you can change everything after</small></h3>
-    <div class="starters" id="starters"></div>
-    <h3 class="sub">2. Put your touches in order</h3>
-    <p class="filehint">Drag the cards to reorder them, or use the arrows. Set how many days each one comes after the one before, and what job it does.</p>
-    <ol class="tflow" id="flow" aria-label="Your campaign, in order"></ol>
-    <div class="add-row">
-      <button type="button" class="add-touch" data-type="mail"><span class="ti mail" aria-hidden="true">✉</span><b>+ Mail piece</b><small>Postcard, letter or folded mailer</small></button>
-      <button type="button" class="add-touch" data-type="email"><span class="ti email" aria-hidden="true">@</span><b>+ Email</b><small>Lands in their inbox</small></button>
-      <button type="button" class="add-touch" data-type="kit"><span class="ti kit" aria-hidden="true">🎁</span><b>+ Mail kit</b><small>A box with your promo items</small></button>
+    <h3 class="sub"><span class="stepnum">1</span> What kind of campaign?</h3>
+    <div class="choices" id="mode-choices">
+      <label class="choice"><input type="radio" name="mode" value="mail"><b>✉ Mail only</b><span>Postcards, letters, mailers and promo kits.</span></label>
+      <label class="choice"><input type="radio" name="mode" value="both" checked><b>✉ + @ Mail and email</b><span>Most popular. Mail they can hold, plus reminders in their inbox.</span></label>
+      <label class="choice"><input type="radio" name="mode" value="email"><b>@ Email only</b><span>Nothing printed. The fastest and lowest-cost way.</span></label>
     </div>
-    <div class="bulk">
-      <span>Or add several at once:</span>
-      <input type="number" id="bulk-n" min="1" max="12" value="3" aria-label="How many to add">
-      <select id="bulk-type" aria-label="What to add"><option value="mail">mail pieces</option><option value="email">emails</option><option value="kit">mail kits</option></select>
-      <span>every</span>
-      <input type="number" id="bulk-gap" min="1" max="120" value="30" aria-label="Days apart">
-      <span>days</span>
-      <button type="button" class="btn ghost small" id="bulk-go">Add them</button>
+    <h3 class="sub"><span class="stepnum">2</span> How many deployments?</h3>
+    <p class="filehint">A <b>deployment</b> is one drop: everything that goes out on the same day. Most campaigns use 3. You can do up to 12, like one a month for a year.</p>
+    <div class="dep-count">
+      <button type="button" class="tbtn big" id="dep-minus" aria-label="One fewer deployment">−</button>
+      <output id="dep-n" aria-live="polite">3</output>
+      <button type="button" class="tbtn big" id="dep-plus" aria-label="One more deployment">+</button>
+      <span class="dep-every">deployments, about <input type="number" id="dep-gap" min="1" max="120" value="14" aria-label="Days between deployments"> days apart</span>
+    </div>
+    <h3 class="sub"><span class="stepnum">3</span> Drag what you want into each deployment</h3>
+    <p class="filehint">Drag items from the menu into a deployment, as many as you like. You can also drag items between deployments, or use the + buttons in each one.</p>
+    <div class="builder">
+      <aside class="menu" aria-label="Menu of things you can send"><b class="menu-h">Menu</b><div id="menu-items"></div>
+        <div class="menu-acts"><button type="button" class="btn ghost small" id="dep-suggest">Fill with a suggestion</button><button type="button" class="btn ghost small" id="dep-clear">Start empty</button></div>
+      </aside>
+      <ol class="deps" id="deps" aria-label="Your deployments, in order"></ol>
     </div>
     <p class="filehint" id="flow-msg" role="status"></p>
     <h3 class="sub">How it plays out</h3>
@@ -168,15 +171,7 @@
     <div id="print-part" class="subpart">
       <h3 class="sub"><span class="ti mail" aria-hidden="true">✉</span> Direct mail (print)</h3>
       <p class="lead">Pick what your mail pieces look like. Everything prints digitally, so short runs and a personal name and code on every piece are no problem.</p>
-      <div class="choices" id="format-choices">
-        <label class="choice"><input type="radio" name="format" value="postcard" checked><b>Postcard</b><span>Two sides, no envelope. The fastest and lowest-cost choice.</span></label>
-        <label class="choice"><input type="radio" name="format" value="letter"><b>Letter in an envelope</b><span>A personal one-page letter in a #10 window envelope.</span></label>
-        <label class="choice"><input type="radio" name="format" value="mailer"><b>Folded self-mailer</b><span>A tri-fold with room for more story. No envelope.</span></label>
-      </div>
-      <div class="grid" style="margin-top:14px">
-        <label>Size<select name="size"></select></label>
-        <label>Paper<select name="paper"></select></label>
-      </div>
+      <div class="fmt-rows" id="fmt-rows"></div>
       <fieldset class="finishes">
         <legend>Finishing <small>optional, and each one adds cost. Pick what you like now: after your designs are made, MailMind shows you exactly where each finish could go.</small></legend>
         <label><input type="checkbox" name="finish" value="Clear gloss highlights"><span><b>Clear gloss highlights</b> A shiny clear layer on chosen spots, such as a photo or logo.</span></label>
@@ -683,180 +678,207 @@
     letter: { name: "Letter", sides: ["page", "envelope"], pick: 0, sizes: [["8.5 x 11 in", 816, 1056, 912, 396]], papers: ["70 lb uncoated text (classic letter feel)", "80 lb matte text", "80 lb gloss text"] },
     mailer: { name: "Self-mailer", sides: ["outside", "inside"], pick: 0, sizes: [["8.5 x 11 in tri-fold", 1056, 816], ["8.5 x 14 in tri-fold", 1344, 816]], papers: ["100 lb gloss text", "100 lb matte text", "80 lb gloss cover (heavier)"] }
   };
-  // ----- Campaign builder: an ordered list of touches the owner drags into place. -----
-  var TOUCH = { mail: { name: "Mail piece", icon: "✉", gap: 7, does: "lands in mailboxes" }, email: { name: "Email", icon: "@", gap: 3, does: "goes out by email" }, kit: { name: "Mail kit", icon: "🎁", gap: 7, does: "arrives as a box" } };
+  // ----- Campaign builder: pick the kind of campaign, how many deployments, then drag items from the menu into each one. -----
+  var ITEMS = {
+    postcard: { name: "Postcard", icon: "✉", kind: "mail", note: "Two sides, no envelope. Fastest and lowest cost." },
+    letter: { name: "Letter", icon: "📄", kind: "mail", note: "A personal letter in an envelope." },
+    mailer: { name: "Folded mailer", icon: "📰", kind: "mail", note: "A tri-fold with room for more story." },
+    kit: { name: "Promo kit", icon: "🎁", kind: "kit", note: "A branded box with promo items inside." },
+    email: { name: "Email", icon: "@", kind: "email", note: "Lands in their inbox." }
+  };
+  var MODES = { mail: ["postcard", "letter", "mailer", "kit"], both: ["postcard", "letter", "mailer", "kit", "email"], email: ["email"] };
   var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance" };
-  var STARTERS = [
-    { key: "combo", name: "Mail + email combo", note: "Most popular. Mail, an email a few days later, then a follow-up mail piece.", flow: [["mail", 0, "intro"], ["email", 3, "remind"], ["mail", 7, "last"]] },
-    { key: "one", name: "Just one mailing", note: "The simplest start: one mail piece.", flow: [["mail", 0, "intro"]] },
-    { key: "series", name: "3-mailing series", note: "Three mail pieces that build on each other.", flow: [["mail", 0, "intro"], ["mail", 10, "proof"], ["mail", 10, "last"]] },
-    { key: "wow", name: "Wow kit", note: "A gift box first, then an email and a mail reminder.", flow: [["kit", 0, "intro"], ["email", 3, "remind"], ["mail", 7, "last"]] },
-    { key: "monthly", name: "Every month for a year", note: "12 mail pieces, one a month, so you stay top of mind all year.", flow: [["mail", 0, "intro"]].concat(Array.apply(null, Array(10)).map(function () { return ["mail", 30, "remind"]; })).concat([["mail", 30, "last"]]) },
-    { key: "email", name: "Email only", note: "Three emails. Nothing is printed.", flow: [["email", 0, "intro"], ["email", 4, "proof"], ["email", 5, "last"]] }
-  ];
-  var MAX_TOUCHES = 24, MAX_EACH = 12, flowSeq = 0;
-  var flow = [];
-  function setFlow(list) { flow = list.map(function (t) { return { id: ++flowSeq, type: t[0], gap: t[1], role: t[2] }; }); }
-  try { var savedFlow = JSON.parse(localStorage.getItem("mailmind-flow") || "null"); if (Array.isArray(savedFlow) && savedFlow.length) setFlow(savedFlow.filter(function (t) { return TOUCH[t[0]] && ROLE_NAMES[t[2]]; })); } catch (e) {}
-  if (!flow.length) setFlow(STARTERS[0].flow);
-  function count(type) { return flow.filter(function (t) { return t.type === type; }).length; }
+  var MAX_DEPS = 12, MAX_PER_DEP = 4, MAX_EACH = 12;
+  var plan = { mode: "both", deps: [] };
+  function mode() { return form.elements.mode.value; }
+  function defaultRole(i, n) { return i === 0 ? "intro" : (i === n - 1 ? "last" : (i % 2 ? "remind" : "proof")); }
+  function suggestItems(i) { var m = mode(); return m === "email" ? ["email"] : m === "mail" ? ["postcard"] : (i % 2 ? ["email"] : ["postcard"]); }
+  function setCount(n, fill) {
+    n = Math.max(1, Math.min(MAX_DEPS, n));
+    var gap = Math.max(1, Math.min(120, Number(document.getElementById("dep-gap").value) || 14));
+    while (plan.deps.length > n) plan.deps.pop();
+    while (plan.deps.length < n) plan.deps.push({ gap: plan.deps.length ? gap : 0, role: "", items: fill === false ? [] : suggestItems(plan.deps.length) });
+    plan.deps.forEach(function (d, i) { if (!d.roleSet) d.role = defaultRole(i, plan.deps.length); });
+  }
+  try {
+    var saved2 = JSON.parse(localStorage.getItem("mailmind-plan") || "null");
+    if (saved2 && MODES[saved2.mode] && Array.isArray(saved2.deps) && saved2.deps.length) {
+      form.elements.mode.value = saved2.mode; document.getElementById("dep-gap").value = saved2.gap || 14;
+      plan.deps = saved2.deps.slice(0, MAX_DEPS).map(function (d) { return { gap: Number(d.gap) || 0, role: ROLE_NAMES[d.role] ? d.role : "remind", roleSet: !!d.roleSet, items: (d.items || []).filter(function (x) { return ITEMS[x]; }).slice(0, MAX_PER_DEP) }; });
+    }
+  } catch (e) {}
+  if (!plan.deps.length) setCount(3);
+  function allItems() { var out = []; plan.deps.forEach(function (d) { out = out.concat(d.items); }); return out; }
+  function count(kind) { return allItems().filter(function (x) { return ITEMS[x].kind === kind; }).length; }
   function hasPrint() { return count("mail") + count("kit") > 0; }
   function campaignType() {
     if (!hasPrint()) return "email";
     if (!count("email")) return count("mail") + count("kit") === 1 ? "single" : "series";
     return "full";
   }
-  function fmt() { return count("mail") ? form.elements.format.value : ""; }
-  // Each touch gets its piece key: pc1, pc2 for mail pieces, kt1 for kits, em1 for emails, numbered in order.
+  // Each item gets its piece key: pc1, pc2 for mail pieces, kt1 for kits, em1 for emails, numbered in order, plus a plain name.
   function keyed() {
-    var n = { mail: 0, email: 0, kit: 0 }, day = 0;
-    return flow.map(function (t, i) {
-      day += i ? Math.max(0, Math.min(120, Math.round(Number(t.gap) || 0))) : 0;
-      n[t.type]++;
-      return { t: t, k: (t.type === "mail" ? "pc" : t.type === "kit" ? "kt" : "em") + n[t.type], day: Math.min(365, day), role: t.role };
+    var n = { pc: 0, kt: 0, em: 0 }, per = {}, day = 0, out = [];
+    plan.deps.forEach(function (d, i) {
+      day += i ? Math.max(0, Math.min(120, Math.round(Number(d.gap) || 0))) : 0;
+      d.items.forEach(function (it) {
+        var kind = ITEMS[it].kind, pre = kind === "mail" ? "pc" : kind === "kit" ? "kt" : "em";
+        n[pre]++; per[it] = (per[it] || 0) + 1;
+        out.push({ k: pre + n[pre], day: Math.min(365, day), role: d.role, type: kind, item: it, dep: i, name: ITEMS[it].name + " " + per[it] });
+      });
     });
+    return out;
   }
+  function namesNow() { var m = {}; keyed().forEach(function (x) { m[x.k] = x; }); return m; }
   function pieceIds() {
     var ids = ["tp"];
-    keyed().forEach(function (m) { if (m.t.type === "email") ids.push(m.k); else ids.push(m.k + "f", m.k + "b"); });
+    keyed().forEach(function (m) { if (m.type === "email") ids.push(m.k); else ids.push(m.k + "f", m.k + "b"); });
     if (form.elements.pages.checked) ids.push("lp", "ty", "tyem");
     return ids;
   }
   function roleMap() {
     var r = {};
-    keyed().forEach(function (m) { if (m.t.type === "email") r[m.k] = m.role; else { r[m.k + "f"] = m.role; r[m.k + "b"] = m.role; } });
+    keyed().forEach(function (m) { if (m.type === "email") r[m.k] = m.role; else { r[m.k + "f"] = m.role; r[m.k + "b"] = m.role; } });
     return r;
   }
-  function drawFlow() {
-    drawList(); drawPicture();
+  function canAdd(it, d) {
+    if (MODES[mode()].indexOf(it) < 0) return "That is not part of a " + (mode() === "email" ? "email only" : "mail only") + " campaign. Change the campaign type in step 1 to add it.";
+    if (d.items.length >= MAX_PER_DEP) return "A deployment can hold up to " + MAX_PER_DEP + " items.";
+    if (count(ITEMS[it].kind) >= MAX_EACH) return "A campaign can have up to " + MAX_EACH + " of each kind.";
+    return "";
   }
-  function drawList() {
-    var ol = document.getElementById("flow"), list = keyed(), dragging = null;
+  function addTo(i, it) {
+    var d = plan.deps[i], why = canAdd(it, d), msg = document.getElementById("flow-msg");
+    if (why) { msg.textContent = why; return; }
+    d.items.push(it); msg.textContent = ITEMS[it].name + " added to deployment " + (i + 1) + ".";
+    refresh();
+  }
+  function refresh() {
+    try { localStorage.setItem("mailmind-plan", JSON.stringify({ mode: mode(), gap: document.getElementById("dep-gap").value, deps: plan.deps })); } catch (e) {}
+    drawBuilder(); drawSchedule();
+  }
+  function drawBuilder() {
+    document.getElementById("dep-n").textContent = plan.deps.length;
+    document.getElementById("dep-minus").disabled = plan.deps.length <= 1;
+    document.getElementById("dep-plus").disabled = plan.deps.length >= MAX_DEPS;
+    // The menu shows only what fits the campaign type.
+    var menu = document.getElementById("menu-items");
+    menu.innerHTML = "";
+    MODES[mode()].forEach(function (it) {
+      var c = el("div", "menu-item " + ITEMS[it].kind);
+      c.draggable = true; c.tabIndex = 0;
+      c.appendChild(el("span", "ti " + ITEMS[it].kind, ITEMS[it].icon));
+      var tx = el("span", "mi-text"); tx.appendChild(el("b", "", ITEMS[it].name)); tx.appendChild(el("small", "", ITEMS[it].note)); c.appendChild(tx);
+      c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "new:" + it); e.dataTransfer.effectAllowed = "copy"; });
+      menu.appendChild(c);
+    });
+    var ol = document.getElementById("deps"), list = keyed(), byK = {};
+    list.forEach(function (m) { byK[m.dep + ":" + m.item + ":" + m.k] = m; });
     ol.innerHTML = "";
-    list.forEach(function (m, i) {
-      var t = m.t, li = el("li", "touch " + t.type);
-      li.draggable = true; li.dataset.id = t.id;
-      var grip = el("span", "grip", "⋮⋮"); grip.setAttribute("aria-hidden", "true");
-      var num = el("span", "tnum", String(i + 1)), icon = el("span", "ti " + t.type, TOUCH[t.type].icon);
-      icon.setAttribute("aria-hidden", "true");
-      var main = el("div", "tmain"), title = el("b", "", touchName(m.k)), when = el("div", "twhen");
-      main.appendChild(title);
-      if (i === 0) when.appendChild(el("span", "", "Day 0: the campaign starts"));
+    var dayAt = 0;
+    plan.deps.forEach(function (d, i) {
+      dayAt += i ? Math.max(0, Math.min(120, Math.round(Number(d.gap) || 0))) : 0;
+      var li = el("li", "dep" + (d.items.length ? "" : " empty"));
+      var head = el("div", "dep-head");
+      head.appendChild(el("b", "dep-title", "Deployment " + (i + 1)));
+      if (i === 0) head.appendChild(el("span", "dep-day", "Day 0: the campaign starts"));
       else {
         var gl = el("label", "gap"), gap = document.createElement("input");
-        gap.type = "number"; gap.min = "0"; gap.max = "120"; gap.value = t.gap;
-        gap.setAttribute("aria-label", "Days after the touch before");
-        gap.addEventListener("input", function () { t.gap = gap.value; refresh(true); });
-        gl.appendChild(gap); gl.appendChild(document.createTextNode(" days after #" + i + " (day " + m.day + ")"));
-        when.appendChild(gl);
+        gap.type = "number"; gap.min = "0"; gap.max = "120"; gap.value = d.gap; gap.setAttribute("aria-label", "Days after deployment " + i);
+        gap.addEventListener("change", function () { d.gap = gap.value; refresh(); });
+        gl.appendChild(gap); gl.appendChild(document.createTextNode(" days after deployment " + i + " (day " + dayAt + ")"));
+        head.appendChild(gl);
       }
-      main.appendChild(when);
       var role = document.createElement("select");
-      role.setAttribute("aria-label", "What job does " + touchName(m.k) + " do?");
-      Object.keys(ROLE_NAMES).forEach(function (k) { var o = el("option", "", ROLE_NAMES[k]); o.value = k; if (k === t.role) o.selected = true; role.appendChild(o); });
-      role.addEventListener("change", function () { t.role = role.value; refresh(); });
-      var moves = el("div", "tmoves");
-      [["↑", -1, "Move up"], ["↓", 1, "Move down"]].forEach(function (b) {
-        var btn = el("button", "tbtn", b[0]); btn.type = "button"; btn.setAttribute("aria-label", b[2] + ": " + touchName(m.k));
-        btn.disabled = (b[1] < 0 && i === 0) || (b[1] > 0 && i === list.length - 1);
-        btn.addEventListener("click", function () { var j = i + b[1]; flow.splice(j, 0, flow.splice(i, 1)[0]); refresh(); });
-        moves.appendChild(btn);
+      role.setAttribute("aria-label", "What job does deployment " + (i + 1) + " do?");
+      Object.keys(ROLE_NAMES).forEach(function (k) { var o = el("option", "", ROLE_NAMES[k]); o.value = k; if (k === d.role) o.selected = true; role.appendChild(o); });
+      role.addEventListener("change", function () { d.role = role.value; d.roleSet = true; refresh(); });
+      head.appendChild(role);
+      li.appendChild(head);
+      var zone = el("div", "dep-zone");
+      if (!d.items.length) zone.appendChild(el("span", "dep-hint", "Drag something from the menu here"));
+      d.items.forEach(function (it, n) {
+        var chip = el("span", "dep-chip " + ITEMS[it].kind);
+        chip.draggable = true;
+        chip.appendChild(el("span", "", ITEMS[it].icon + " " + ITEMS[it].name));
+        var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + ITEMS[it].name + " from deployment " + (i + 1));
+        x.addEventListener("click", function () { d.items.splice(n, 1); refresh(); });
+        chip.appendChild(x);
+        chip.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "move:" + i + ":" + n); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
+        zone.appendChild(chip);
       });
-      var rm = el("button", "tbtn rm", "✕"); rm.type = "button"; rm.setAttribute("aria-label", "Remove " + touchName(m.k));
-      rm.disabled = flow.length === 1;
-      rm.addEventListener("click", function () { flow.splice(i, 1); refresh(); });
-      moves.appendChild(rm);
-      [grip, num, icon, main, role, moves].forEach(function (x) { li.appendChild(x); });
-      li.addEventListener("dragstart", function (e) { dragging = li; li.classList.add("dragging"); try { e.dataTransfer.setData("text/plain", String(t.id)); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
-      li.addEventListener("dragend", function () { li.classList.remove("dragging"); });
+      li.appendChild(zone);
+      var adds = el("div", "dep-adds");
+      MODES[mode()].forEach(function (it) {
+        var b = el("button", "dep-add", "+ " + ITEMS[it].icon); b.type = "button"; b.title = "Add a " + ITEMS[it].name.toLowerCase();
+        b.setAttribute("aria-label", "Add a " + ITEMS[it].name.toLowerCase() + " to deployment " + (i + 1));
+        b.addEventListener("click", function () { addTo(i, it); });
+        adds.appendChild(b);
+      });
+      li.appendChild(adds);
       li.addEventListener("dragover", function (e) { e.preventDefault(); li.classList.add("over"); });
-      li.addEventListener("dragleave", function () { li.classList.remove("over"); });
+      li.addEventListener("dragleave", function (e) { if (!li.contains(e.relatedTarget)) li.classList.remove("over"); });
       li.addEventListener("drop", function (e) {
         e.preventDefault(); li.classList.remove("over");
-        if (!dragging || dragging === li) return;
-        var from = flow.findIndex(function (x) { return String(x.id) === dragging.dataset.id; }), to = flow.findIndex(function (x) { return x === t; });
-        var moved = flow.splice(from, 1)[0]; flow.splice(to, 0, moved); refresh();
+        var data = ""; try { data = e.dataTransfer.getData("text/plain"); } catch (x) {}
+        var p = data.split(":");
+        if (p[0] === "new" && ITEMS[p[1]]) addTo(i, p[1]);
+        else if (p[0] === "move") {
+          var from = plan.deps[Number(p[1])], idx = Number(p[2]);
+          if (!from || from === d || !from.items[idx]) return;
+          if (d.items.length >= MAX_PER_DEP) { document.getElementById("flow-msg").textContent = "A deployment can hold up to " + MAX_PER_DEP + " items."; return; }
+          d.items.push(from.items.splice(idx, 1)[0]); refresh();
+        }
       });
       ol.appendChild(li);
     });
+    drawPicture(list);
   }
-  function drawPicture() {
-    var list = keyed();
-    // The picture of how the touches play out over time.
-    var line = document.getElementById("flowline"), last = list[list.length - 1].day || 1;
+  // The picture of how the deployments play out, and plain-word tips.
+  function drawPicture(list) {
+    var line = document.getElementById("flowline"), days = [], dayAt = 0;
+    plan.deps.forEach(function (d, i) { dayAt += i ? Math.max(0, Math.min(120, Math.round(Number(d.gap) || 0))) : 0; days.push(dayAt); });
+    var last = days[days.length - 1] || 1;
     line.innerHTML = "";
     var track = el("div", "fl-track"); line.appendChild(track);
-    list.forEach(function (m, i) {
-      var dot = el("div", "fl-dot " + m.t.type);
-      dot.style.left = (list.length === 1 ? 50 : (m.day / last) * 100) + "%";
-      dot.appendChild(el("span", "fl-ic", TOUCH[m.t.type].icon));
-      dot.appendChild(el("span", "fl-lab", list.length > 6 ? "#" + (i + 1) : touchName(m.k)));
-      dot.appendChild(el("span", "fl-day", "Day " + m.day));
-      if (i % 2) dot.classList.add("low");
+    plan.deps.forEach(function (d, i) {
+      var kinds = d.items.map(function (x) { return ITEMS[x].kind; }), main = kinds.indexOf("kit") > -1 ? "kit" : kinds.indexOf("mail") > -1 ? "mail" : kinds.length ? "email" : "none";
+      var dot = el("div", "fl-dot " + main);
+      dot.style.left = (plan.deps.length === 1 ? 50 : (days[i] / last) * 100) + "%";
+      dot.appendChild(el("span", "fl-ic", String(i + 1)));
+      dot.appendChild(el("span", "fl-lab", d.items.map(function (x) { return ITEMS[x].icon; }).join(" ") || "empty"));
+      dot.appendChild(el("span", "fl-day", "Day " + days[i]));
       track.appendChild(dot);
     });
     var tips = document.getElementById("flow-tips"), out = [];
-    list.forEach(function (m, i) {
-      var prev = list[i - 1];
-      if (!prev) { out.push(touchName(m.k) + " opens the campaign: " + ROLE_NAMES[m.role].toLowerCase() + "."); return; }
-      var gap = m.day - prev.day;
-      if (m.t.type === "email" && prev.t.type !== "email") out.push(touchName(m.k) + " lands " + gap + " days after " + touchName(prev.k) + ", so people who saw it in their mailbox get a nudge in their inbox.");
-      else if (m.t.type !== "email" && prev.t.type === "email") out.push(touchName(m.k) + " follows the email with something they can hold, " + gap + " days later.");
-      else out.push(touchName(m.k) + " comes " + gap + " days after " + touchName(prev.k) + ": " + ROLE_NAMES[m.role].toLowerCase() + ".");
+    plan.deps.forEach(function (d, i) {
+      var names = d.items.map(function (x) { return ITEMS[x].name.toLowerCase(); });
+      if (!names.length) { out.push("Deployment " + (i + 1) + " is empty. Drag something into it, or lower the number of deployments."); return; }
+      var what = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+      out.push("Deployment " + (i + 1) + " (day " + days[i] + "): " + what + ". Job: " + ROLE_NAMES[d.role].toLowerCase() + ".");
     });
+    if (count("email") && hasPrint()) out.push("Mail and email together: an email a few days after a mail piece catches people while your offer is still fresh.");
     if (pieceIds().length > 14) out.push("Heads-up: this campaign has " + (pieceIds().length - 1) + " designs to make, so building it can take 15 minutes or more. Keep the page open while it works.");
-    if (list.length > 1 && list[list.length - 1].role !== "last") out.push("Tip: make your final touch a Last chance, so people act before the offer ends.");
     tips.innerHTML = "";
     out.forEach(function (x) { tips.appendChild(el("li", "", x)); });
-    Array.prototype.forEach.call(document.querySelectorAll(".add-touch"), function (b) {
-      b.disabled = flow.length >= MAX_TOUCHES || count(b.dataset.type) >= MAX_EACH;
-    });
-    Array.prototype.forEach.call(document.querySelectorAll(".starter"), function (b) { b.classList.remove("on"); });
   }
-  function refresh(keepFocus) {
-    try { localStorage.setItem("mailmind-flow", JSON.stringify(flow.map(function (t) { return [t.type, Number(t.gap) || 0, t.role]; }))); } catch (e) {}
-    if (keepFocus) {
-      // While a day box is being typed in, keep the list (and the cursor) and update the rest.
-      var list = keyed();
-      Array.prototype.forEach.call(document.querySelectorAll("#flow .gap"), function (g, n) { var m = list[n + 1]; if (m) g.lastChild.textContent = " days after #" + (n + 1) + " (day " + m.day + ")"; });
-      drawPicture(); drawSchedule(); return;
-    }
-    drawFlow(); drawSchedule();
-  }
-  (function starters() {
-    var box = document.getElementById("starters");
-    STARTERS.forEach(function (st) {
-      var b = el("button", "starter"); b.type = "button";
-      var icons = el("span", "st-icons", st.flow.map(function (f) { return TOUCH[f[0]].icon; }).join(" → ").replace(/(✉ → ){4,}/, "✉ → … → "));
-      b.appendChild(el("b", "", st.name)); b.appendChild(icons); b.appendChild(el("span", "", st.note));
-      b.addEventListener("click", function () {
-        setFlow(st.flow); form.elements.pages.checked = st.key !== "one" && st.key !== "series" ? true : form.elements.pages.checked;
-        refresh(); b.classList.add("on");
-      });
-      box.appendChild(b);
-    });
-  })();
-  Array.prototype.forEach.call(document.querySelectorAll(".add-touch"), function (b) {
-    b.addEventListener("click", function () {
-      var type = b.dataset.type, msg = document.getElementById("flow-msg");
-      if (flow.length >= MAX_TOUCHES) { msg.textContent = "A campaign can have up to " + MAX_TOUCHES + " touches."; return; }
-      flow.push({ id: ++flowSeq, type: type, gap: TOUCH[type].gap, role: flow.length ? "remind" : "intro" });
-      if (flow.length > 2) { flow.forEach(function (t, n) { if (n < flow.length - 1 && t.role === "last") t.role = "remind"; }); flow[flow.length - 1].role = "last"; }
-      msg.textContent = TOUCH[type].name + " added at the end. Drag it wherever you want it.";
+  Array.prototype.forEach.call(form.elements.mode, function (r) {
+    r.addEventListener("change", function () {
+      var ok = MODES[mode()];
+      plan.deps.forEach(function (d, i) { d.items = d.items.filter(function (x) { return ok.indexOf(x) > -1; }); if (!d.items.length) d.items = suggestItems(i); });
+      document.getElementById("flow-msg").textContent = "The menu now shows what fits a " + (mode() === "mail" ? "mail only" : mode() === "email" ? "email only" : "mail and email") + " campaign.";
       refresh();
     });
   });
-  document.getElementById("bulk-go").addEventListener("click", function () {
-    var n = Math.max(1, Math.min(12, Number(document.getElementById("bulk-n").value) || 1)), type = document.getElementById("bulk-type").value;
-    var gap = Math.max(1, Math.min(120, Number(document.getElementById("bulk-gap").value) || 30)), msg = document.getElementById("flow-msg"), added = 0;
-    for (var i = 0; i < n; i++) {
-      if (flow.length >= MAX_TOUCHES || count(type) >= MAX_EACH) break;
-      flow.push({ id: ++flowSeq, type: type, gap: flow.length ? gap : 0, role: flow.length ? "remind" : "intro" }); added++;
-    }
-    if (flow.length > 1) { flow.forEach(function (t, k) { if (k && t.role === "last") t.role = "remind"; }); flow[flow.length - 1].role = "last"; }
-    msg.textContent = added ? "Added " + added + " " + TOUCH[type].name.toLowerCase() + (added === 1 ? "" : "s") + ", " + gap + " days apart." + (added < n ? " That is the most this campaign can hold (" + MAX_EACH + " of each kind)." : "") : "This campaign already has the most it can hold (" + MAX_EACH + " of each kind, " + MAX_TOUCHES + " in all).";
+  document.getElementById("dep-minus").addEventListener("click", function () { setCount(plan.deps.length - 1); refresh(); });
+  document.getElementById("dep-plus").addEventListener("click", function () { setCount(plan.deps.length + 1); refresh(); });
+  document.getElementById("dep-gap").addEventListener("change", function () {
+    var g = Math.max(1, Math.min(120, Number(document.getElementById("dep-gap").value) || 14));
+    plan.deps.forEach(function (d, i) { if (i) d.gap = g; });
     refresh();
   });
+  document.getElementById("dep-suggest").addEventListener("click", function () { plan.deps.forEach(function (d, i) { d.items = suggestItems(i); }); refresh(); });
+  document.getElementById("dep-clear").addEventListener("click", function () { plan.deps.forEach(function (d) { d.items = []; }); refresh(); });
   form.elements.pages.addEventListener("change", function () { drawSchedule(); });
   Array.prototype.forEach.call(form.elements.kititem, function (c) { c.addEventListener("change", function () { drawSchedule(); }); });
   function kitItems() {
@@ -865,24 +887,39 @@
     if (other) list.push(other);
     return list;
   }
+  // Print specs: one size and paper row for each kind of mail piece in the campaign.
+  var fmtSel = {};
   function fillSpecs() {
-    var sp = SPECS[form.elements.format.value], size = form.elements.size, paper = form.elements.paper;
-    size.innerHTML = ""; paper.innerHTML = "";
-    sp.sizes.forEach(function (z, n) { var o = el("option", "", z[0]); if (n === sp.pick) o.selected = true; size.appendChild(o); });
-    sp.papers.forEach(function (name) { paper.appendChild(el("option", "", name)); });
+    var box = document.getElementById("fmt-rows"), used = ["postcard", "letter", "mailer"].filter(function (f) { return allItems().indexOf(f) > -1; });
+    box.innerHTML = "";
+    used.forEach(function (f) {
+      var sp = SPECS[f], sel = fmtSel[f] || (fmtSel[f] = { size: sp.pick, paper: 0 });
+      var row = el("div", "fmt-row"), size = document.createElement("select"), paper = document.createElement("select");
+      row.appendChild(el("b", "", ITEMS[f].icon + " " + ITEMS[f].name + "s"));
+      sp.sizes.forEach(function (z, n) { var o = el("option", "", z[0]); if (n === sel.size) o.selected = true; size.appendChild(o); });
+      sp.papers.forEach(function (name, n) { var o = el("option", "", name); if (n === sel.paper) o.selected = true; paper.appendChild(o); });
+      size.addEventListener("change", function () { sel.size = size.selectedIndex; drawSchedule(); });
+      paper.addEventListener("change", function () { sel.paper = paper.selectedIndex; drawSchedule(); });
+      var l1 = el("label", "", "Size"), l2 = el("label", "", "Paper"); l1.appendChild(size); l2.appendChild(paper);
+      row.appendChild(l1); row.appendChild(l2); box.appendChild(row);
+    });
   }
-  function spec() {
-    var k = fmt();
-    if (!k) return null;
-    var z = SPECS[k].sizes[form.elements.size.selectedIndex] || SPECS[k].sizes[0];
-    return { format: k, size: z[0], w: z[1], h: z[2], w2: z[3] || z[1], h2: z[4] || z[2] };
+  function specFor(f) {
+    if (!SPECS[f]) return null;
+    var sel = fmtSel[f] || { size: SPECS[f].pick, paper: 0 }, z = SPECS[f].sizes[sel.size] || SPECS[f].sizes[0];
+    return { format: f, size: z[0], w: z[1], h: z[2], w2: z[3] || z[1], h2: z[4] || z[2], paper: SPECS[f].papers[sel.paper] || SPECS[f].papers[0] };
   }
+  function specsMap() { var m = {}; keyed().forEach(function (x) { if (x.type === "mail") { m[x.k + "f"] = specFor(x.item); m[x.k + "b"] = m[x.k + "f"]; } }); return m; }
+  function spec() { var first = keyed().filter(function (x) { return x.type === "mail"; })[0]; return first ? specFor(first.item) : null; }
   function finishes() { return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
   function specText() {
     if (!hasPrint()) return "Email only, nothing printed";
-    var z = spec(), parts = [];
+    var parts = [];
     var other = form.elements.otherformat.value.trim();
-    if (z) parts.push(SPECS[z.format].name + ", " + z.size + ", " + form.elements.paper.value);
+    ["postcard", "letter", "mailer"].forEach(function (f) {
+      var n = allItems().filter(function (x) { return x === f; }).length, z = specFor(f);
+      if (n) parts.push(n + " x " + SPECS[f].name + ", " + z.size + ", " + z.paper);
+    });
     if (count("kit")) parts.push("Mail kit: 9 x 6 x 2 in branded mailer box with a 5 x 7 in welcome card; items: " + kitItems().join(", "));
     var spots = (S && S.spots) ? S.spots.map(function (r) { return r.finish + " on " + r.what + " (" + label(r.piece) + ")"; }) : [];
     return parts.join(". ") + ", " + (finishes().length ? "finishes: " + finishes().join(", ") : "no special finishes") + (spots.length ? ", exact finish spots the owner approved: " + spots.join("; ") : "") + ", printed digitally" + (other ? ". Also asked about: " + other : "");
@@ -892,8 +929,8 @@
     if (/^em\d+$/.test(id)) return "Email " + n;
     if (id.indexOf("kt") === 0) return "Mail kit " + n + " " + (side === "f" ? "box lid" : "welcome card");
     if (id.indexOf("pc") !== 0) return LABELS[id];
-    var sp = SPECS[(S && S.spec && S.spec.format) || fmt() || "postcard"];
-    return sp.name + " " + n + " " + sp.sides[side === "f" ? 0 : 1];
+    var k = id.slice(0, -1), info = (S && S.names && S.names[k]) || namesNow()[k], sp = SPECS[(info && info.item) || "postcard"];
+    return (info ? info.name : sp.name + " " + n) + " " + sp.sides[side === "f" ? 0 : 1];
   }
 
   // ----- Schedule: the in-home date, how fast that is, and the campaign map. -----
@@ -907,7 +944,7 @@
     for (var n = 0; t < target && n < 400;) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0 && t.getDay() !== 6) n++; }
     return n;
   }
-  function firstPrintDay() { var m = keyed().filter(function (x) { return x.t.type !== "email"; })[0]; return m ? m.day : 0; }
+  function firstPrintDay() { var m = keyed().filter(function (x) { return x.type !== "email"; })[0]; return m ? m.day : 0; }
   function speed() {
     var day = form.elements.inhome.value;
     if (day && hasPrint() && firstPrintDay()) { var dd = new Date(day + "T12:00:00"); dd.setDate(dd.getDate() + firstPrintDay()); day = dd.toISOString().slice(0, 10); }
@@ -921,9 +958,9 @@
     if (n < 15) return { key: "faster", cls: "warn", text: away + "Faster timing: about a 25% rush charge on printing and mailing." };
     return { key: "standard", cls: "ok", text: away + "Standard timing: no rush charge." };
   }
-  function campaignMap() { return keyed().map(function (m) { return { k: m.k, day: m.day, role: m.role, type: m.t.type }; }); }
+  function campaignMap() { return keyed().map(function (m) { return { k: m.k, day: m.day, role: m.role, type: m.type }; }); }
   function mapCompact() { return campaignMap().map(function (m) { return m.k + ":" + m.day; }).join(","); }
-  function touchName(k) { var n = k.slice(2); return k.indexOf("em") === 0 ? "Email " + n : k.indexOf("kt") === 0 ? "Mail kit " + n : SPECS[form.elements.format.value || "postcard"].name + " " + n; }
+  function touchName(k) { var info = (S && S.names && S.names[k]) || namesNow()[k]; return info ? info.name : k; }
   function touchDoes(k) { return k.indexOf("em") === 0 ? "goes out by email" : k.indexOf("kt") === 0 ? "arrives as a box" : "lands in mailboxes"; }
   function dateFor(day) {
     var start = form.elements.inhome.value;
@@ -943,6 +980,7 @@
   function drawSchedule() {
     var email = !hasPrint(), sp = speed(), box = document.getElementById("speed-box");
     document.getElementById("print-part").hidden = !count("mail");
+    fillSpecs();
     document.getElementById("kit-part").hidden = !count("kit");
     document.getElementById("email-info").hidden = !count("email");
     document.getElementById("times").hidden = email;
@@ -967,9 +1005,8 @@
     form.elements.map.value = scheduleLines().join("; ");
     form.elements.timing.value = speed().text;
   }
-  Array.prototype.forEach.call(form.elements.format, function (r) { r.addEventListener("change", function () { fillSpecs(); drawSchedule(); }); });
   form.elements.inhome.addEventListener("change", drawSchedule);
-  fillSpecs(); drawFlow(); drawSchedule();
+  drawBuilder(); drawSchedule();
 
   // ----- The campaign being worked on, and its pieces. -----
   var S = null, LOOK_NAMES = { a: "Bold", b: "Clean", c: "Warm" };
@@ -981,7 +1018,7 @@
     return lines.join(NL);
   }
   function frameSize(id) {
-    var z = S && S.spec;
+    var z = S && S.specs && S.specs[id];
     if (id.indexOf("pc") === 0 && z) return id.slice(-1) === "f" ? [z.w, z.h] : [z.w2, z.h2];
     if (id.indexOf("kt") === 0) return id.slice(-1) === "f" ? [864, 576] : [480, 672];
     return null;
@@ -1375,8 +1412,8 @@
     if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
     var go = document.getElementById("go");
     go.disabled = true;
-    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: pieceIds()[1], spots: [], plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
-    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote(), roles: roleMap(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
+    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: pieceIds()[1], spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
+    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote(), roles: roleMap(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       S.plan = plan;
