@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=13">
+<link rel="stylesheet" href="site.css?v=14">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -212,6 +212,7 @@
     </div>
     </div>
     <p class="filehint" id="flow-msg" role="status"></p>
+    <div class="purl-part subpart" id="purl-part" hidden></div>
     <div id="plays-part" hidden>
     <h3 class="sub">How it plays out</h3>
     <div class="flowline" id="flowline" aria-hidden="true"></div>
@@ -898,7 +899,7 @@
     return '<!doctype html><html><head><meta charset="utf-8"><title>Your print artwork</title><style>html,body{margin:0;background:#fff}img{display:block;width:' + w + 'px;height:' + h + 'px;object-fit:cover}</style></head><body><img alt="' + (side === "f" ? "Front" : "Back") + ' of your print artwork" src="{{ART_' + tok + "_" + side.toUpperCase() + '}}"></body></html>';
   }
   var MAX_DEPS = 12, MAX_PER_DEP = 8, MAX_EACH = 12;
-  var plan = { mode: "both", deps: [] };
+  var plan = { mode: "both", deps: [], purlLink: "both" };
   function mode() { return form.elements.mode.value; }
   function defaultRole(i, n) { return i === 0 ? "intro" : (i === n - 1 ? "last" : (i % 2 ? "remind" : "proof")); }
   function suggestItems(i, n) {
@@ -919,7 +920,7 @@
   try {
     var saved2 = JSON.parse(localStorage.getItem("mailmind-plan") || "null");
     if (saved2 && MODES[saved2.mode] && Array.isArray(saved2.deps) && saved2.deps.length) {
-      form.elements.mode.value = saved2.mode; document.getElementById("dep-gap").value = saved2.gap || 14;
+      form.elements.mode.value = saved2.mode; document.getElementById("dep-gap").value = saved2.gap || 14; if (saved2.purlLink) plan.purlLink = saved2.purlLink;
       plan.deps = saved2.deps.slice(0, MAX_DEPS).map(function (d) { return { gap: Number(d.gap) || 0, role: ROLE_NAMES[d.role] ? d.role : "remind", roleSet: !!d.roleSet, items: (d.items || []).filter(function (x) { return ITEMS[base(x)]; }).slice(0, MAX_PER_DEP) }; });
     }
   } catch (e) {}
@@ -970,6 +971,7 @@
     return r;
   }
   function canAdd(it, d) {
+    if (FOLLOWS.indexOf(base(it)) > -1 && !hasPurl()) return "Add a pURL landing page first. The " + ITEMS[base(it)].name.toLowerCase() + " comes with the pURL, because it answers the pURL's form.";
     if (MODES[mode()].indexOf(it) < 0) return "That is not part of a " + (mode() === "email" ? "email only" : "mail only") + " campaign. Change the campaign type in step 1 to add it.";
     if (d.items.length >= MAX_PER_DEP) return "A deployment can hold up to " + MAX_PER_DEP + " items.";
     if (ITEMS[base(it)].max && countItem(it) >= ITEMS[base(it)].max) return ITEMS[base(it)].max === 1 ? "Your campaign already has a " + ITEMS[base(it)].name.toLowerCase() + ". One is all you need." : "A campaign can have up to " + ITEMS[base(it)].max + " of these.";
@@ -984,9 +986,115 @@
     refresh();
   }
   function refresh() {
+    if (stripFollows()) setTimeout(function () { document.getElementById("flow-msg").textContent = "Without a pURL, the confirmation page and emails were removed too: they answer the pURL's form."; }, 0);
     if (path === "custom" && tplKey) { tplKey = ""; try { localStorage.removeItem("mailmind-tpl"); } catch (e) {} }
-    try { localStorage.setItem("mailmind-plan", JSON.stringify({ mode: mode(), gap: document.getElementById("dep-gap").value, deps: plan.deps })); } catch (e) {}
+    try { localStorage.setItem("mailmind-plan", JSON.stringify({ mode: mode(), gap: document.getElementById("dep-gap").value, deps: plan.deps, purlLink: plan.purlLink })); } catch (e) {}
     drawBuilder(); drawSchedule();
+  }
+  // ----- pURL: the confirmation page and emails only exist with a pURL, whose form they answer. -----
+  var FOLLOWS = ["confirm", "cfem", "tyem"];
+  var PURL_LINKS = {
+    both: ["QR code and link", "Recommended. Mail gets a QR code and a short printed web address; emails get a button."],
+    qr: ["QR code only", "Mail gets a QR code; emails get a button."],
+    link: ["Link only", "Mail gets a short printed web address, no QR code; emails get a button."],
+    none: ["Neither", "No QR code or link. Touches point to your phone number or address instead."]
+  };
+  function lpItems() { return allItems().filter(function (x) { return ITEMS[base(x)].key === "lp"; }); }
+  function hasPurl() { return lpItems().length > 0 || count("email") > 0; }
+  function purlVersions() { return Math.max(lpItems().length, hasPurl() ? 1 : 0); }
+  function purlLink() { var v = plan.purlLink; if (mode() === "email" && (v === "qr" || v === "both")) v = "link"; return PURL_LINKS[v] ? v : "both"; }
+  function stripFollows() {
+    if (hasPurl()) return false;
+    var gone = false;
+    plan.deps.forEach(function (d) { var n = d.items.length; d.items = d.items.filter(function (x) { return FOLLOWS.indexOf(base(x)) < 0; }); if (d.items.length < n) gone = true; });
+    return gone;
+  }
+  function firstLpDep() { for (var i = 0; i < plan.deps.length; i++) if (plan.deps[i].items.some(function (x) { return ITEMS[base(x)].key === "lp"; })) return i; return 0; }
+  function setFollow(k, on) {
+    if (on) { if (!hasItem(k)) addTo(k === "tyem" ? plan.deps.length - 1 : firstLpDep(), k); return; }
+    plan.deps.forEach(function (d) { d.items = d.items.filter(function (x) { return base(x) !== k; }); });
+    document.getElementById("flow-msg").textContent = ITEMS[k].name + " removed.";
+    refresh();
+  }
+  function setVersions(want) {
+    var n = plan.deps.length; want = Math.max(1, Math.min(3, n, want));
+    var have = lpItems().length;
+    if (want > have) {
+      var hasLp = plan.deps.map(function (d) { return d.items.some(function (x) { return ITEMS[base(x)].key === "lp"; }); });
+      for (var k = have; k < want; k++) {
+        var target = Math.round(k * n / want), tries = 0;
+        while (tries < n && (hasLp[target] || plan.deps[target].items.length >= MAX_PER_DEP)) { target = (target + 1) % n; tries++; }
+        if (tries >= n) break;
+        plan.deps[target].items.push("purl"); hasLp[target] = true;
+      }
+    } else {
+      for (var i = n - 1; i >= 0 && lpItems().length > want; i--) {
+        var d = plan.deps[i], at = d.items.lastIndexOf("purl");
+        if (at > -1 && !(i === firstLpDep() && lpItems().length === 1)) d.items.splice(at, 1);
+      }
+    }
+    document.getElementById("flow-msg").textContent = want === 1 ? "One pURL version for the whole campaign." : want + " pURL versions: each deployment's touches point to its own version, or the latest one before it.";
+    refresh();
+  }
+  function purlText() {
+    if (!hasPurl()) return "No pURL in this campaign: do not add a QR code, «Personalized QR Code» box or pURL web address anywhere. Use the phone number, address or website as the call to action.";
+    var v = purlLink(), n = purlVersions();
+    var t = v === "both" ? "Every mail piece shows the «Personalized QR Code» box and a short printed web address (the website followed by /«pURL Name»), and every email button opens the pURL."
+      : v === "qr" ? "Every mail piece shows the «Personalized QR Code» box but no printed web address, and every email button opens the pURL."
+      : v === "link" ? "Every mail piece shows a short printed web address (the website followed by /«pURL Name») and no QR code, and every email button opens the pURL."
+      : "Do not put a QR code, «Personalized QR Code» box or pURL web address on any piece, and do not link emails to the pURL. Use the phone number or address as the call to action.";
+    return t + (n > 1 ? " The campaign has " + n + " pURL versions; each touch points to the version in its own deployment or the latest one before it." : " There is one pURL for the whole campaign.");
+  }
+  function drawPurl() {
+    var box = document.getElementById("purl-part");
+    box.hidden = !path;
+    box.innerHTML = "";
+    if (!path) return;
+    var h = el("h3", "sub", ""); h.appendChild(el("span", "ti page", "🔗")); h.appendChild(document.createTextNode(" pURL landing page"));
+    box.appendChild(h);
+    if (!hasPurl()) {
+      box.appendChild(el("p", "filehint", "A pURL is a personal web page for each person, with their name, your offer and a short form. A confirmation page, confirmation email and thank-you email only work with a pURL, because they answer its form."));
+      var add = el("button", "btn ghost small", "+ Add a pURL to deployment 1"); add.type = "button";
+      add.addEventListener("click", function () { addTo(0, "purl"); });
+      box.appendChild(add);
+      return;
+    }
+    if (!lpItems().length) box.appendChild(el("p", "filehint", "Your email buttons open a pURL landing page, so one is included automatically."));
+    // 1. What comes with it
+    box.appendChild(el("b", "purl-q", "What comes with your pURL?"));
+    var fl = el("div", "purl-follows");
+    [["confirm", "Shows right after someone fills out the form."], ["cfem", "Sends right away, so they know you got it."], ["tyem", "Sends after they visit or buy."]].forEach(function (f) {
+      var lab = el("label", "purl-f"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = hasItem(f[0]);
+      cb.addEventListener("change", function () { setFollow(f[0], cb.checked); });
+      var tx = el("span", ""); tx.appendChild(el("b", "", ITEMS[f[0]].icon + " " + ITEMS[f[0]].name)); tx.appendChild(el("small", "", f[1] + " Recommended."));
+      lab.appendChild(cb); lab.appendChild(tx); fl.appendChild(lab);
+    });
+    box.appendChild(fl);
+    // 2. How many versions
+    var vrow = el("label", "purl-v"), vs = document.createElement("select"), nv = purlVersions();
+    vrow.appendChild(el("b", "purl-q", "How many versions?"));
+    [1, 2, 3].forEach(function (k) {
+      var o = el("option", "", k === 1 ? "1: one page for the whole campaign" : k + ": a fresh page for different deployments"); o.value = k;
+      if (k > plan.deps.length) o.disabled = true;
+      if (k === nv) o.selected = true; vs.appendChild(o);
+    });
+    vs.addEventListener("change", function () { setVersions(Number(vs.value)); });
+    vrow.appendChild(vs); box.appendChild(vrow);
+    // 3. How touches point to it
+    box.appendChild(el("b", "purl-q", nv === 1 ? "Point every touch to your pURL?" : "How should touches point to their pURL?"));
+    var lr = el("div", "purl-links"), cur = purlLink();
+    Object.keys(PURL_LINKS).forEach(function (k) {
+      if (mode() === "email" && (k === "qr" || k === "both")) return;
+      var lab = el("label", "choice mini" + (k === cur ? " on" : "")), r = document.createElement("input");
+      r.type = "radio"; r.name = "purllink"; r.value = k; r.checked = k === cur;
+      r.addEventListener("change", function () { plan.purlLink = k; refresh(); });
+      lab.appendChild(r);
+      lab.appendChild(el("b", "", mode() === "email" ? (k === "link" ? "Button in every email" : "No link") : PURL_LINKS[k][0]));
+      lab.appendChild(el("span", "", mode() === "email" ? (k === "link" ? "Recommended. Every email has a button that opens the pURL." : "Emails point to your phone number or address instead.") : PURL_LINKS[k][1]));
+      lr.appendChild(lab);
+    });
+    box.appendChild(lr);
   }
   // ----- Map view: the same deployments drawn as a flow, with a "Did they respond?" decision after each drop. -----
   var view = "list";
@@ -1142,8 +1250,9 @@
       menu.appendChild(box);
     });
     function menuItem(it, into) {
-      var c = el("div", "menu-item mtile " + ITEMS[base(it)].kind + (ITEMS[base(it)].own ? " own" : ""));
-      c.draggable = true; c.tabIndex = 0; c.title = ITEMS[base(it)].note;
+      var locked = FOLLOWS.indexOf(base(it)) > -1 && !hasPurl();
+      var c = el("div", "menu-item mtile " + ITEMS[base(it)].kind + (ITEMS[base(it)].own ? " own" : "") + (locked ? " locked" : ""));
+      c.draggable = true; c.tabIndex = 0; c.title = locked ? "Comes with a pURL landing page. Add a pURL first." : ITEMS[base(it)].note;
       c.setAttribute("aria-label", ITEMS[base(it)].name + ": " + ITEMS[base(it)].note + " Drag into a deployment, or press Enter to add it to deployment 1.");
       c.appendChild(el("span", "ti " + ITEMS[base(it)].kind, ITEMS[base(it)].icon));
       c.appendChild(el("b", "", SHORT[base(it)] || ITEMS[base(it)].name));
@@ -1250,6 +1359,7 @@
     });
     drawPicture(list);
     layoutMap();
+    drawPurl();
   }
   // The picture of how the deployments play out, and plain-word tips.
   function drawPicture(list) {
@@ -1316,7 +1426,7 @@
     document.getElementById("tpl-part").hidden = p !== "template";
     document.getElementById("custom-part").hidden = p !== "custom";
     document.getElementById("plays-part").hidden = !p;
-    drawTemplates(); drawSchedule();
+    drawTemplates(); drawSchedule(); drawPurl();
   }
   function drawTemplates() {
     var box = document.getElementById("tpls");
@@ -2112,7 +2222,7 @@
     var go = document.getElementById("go");
     go.disabled = true;
     S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
-    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], responder: responder(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
+    S.base = { purlLinks: purlText(), code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], responder: responder(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       S.plan = plan;

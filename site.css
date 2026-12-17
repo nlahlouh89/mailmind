@@ -711,3 +711,22 @@ ol.deps.fmap { gap: 0; }
 .fm-track li.auto { color: var(--muted); }
 .fm-edit { justify-self: start; border: 0; background: none; padding: 0; color: var(--navy); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 @media (max-width: 760px) { .fmap .fm-dec { grid-template-columns: 150px minmax(0, 1fr); } .fm-yes { display: none; } }
+/* pURL panel */
+.purl-part { display: grid; gap: 10px; margin-top: 14px; padding: 16px 18px; border: 1.5px solid #cfe9d8; border-radius: 16px; background: #f7fcf9; }
+.purl-part h3.sub { margin: 0; }
+.purl-part .filehint { margin: 0; }
+.purl-part > .btn { justify-self: start; }
+.purl-q { color: var(--navy); font-size: 15px; display: block; margin-top: 4px; }
+.purl-follows { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.purl-f { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #dcdcec; border-radius: 12px; background: #fff; cursor: pointer; }
+.purl-f input { margin-top: 3px; }
+.purl-f span { display: grid; gap: 2px; }
+.purl-f small { color: var(--muted); font-size: 12.5px; }
+.purl-v { display: grid; gap: 6px; justify-items: start; }
+.purl-v select { padding: 6px 8px; }
+.purl-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.choice.mini { padding: 10px 12px; }
+.choice.mini b { font-size: 14px; }
+.choice.mini span { font-size: 12.5px; }
+.menu-item.mtile.locked { opacity: .45; }
+.purl-v select { width: auto; max-width: 100%; }
