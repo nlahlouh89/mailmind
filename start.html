@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -691,12 +691,19 @@
     purl: { name: "pURL landing page", icon: "🔗", kind: "page", key: "lp", max: 3, note: "A personal page for each person, greeting them by name. QR codes and email buttons open it." },
     confirm: { name: "Confirmation page", icon: "✅", kind: "page", key: "ty", max: 1, note: "Shows right after they fill out the form." },
     cfem: { name: "Confirmation email", icon: "📩", kind: "auto", key: "cfem", max: 1, note: "Sends right away when someone responds." },
-    tyem: { name: "Thank-you email", icon: "💛", kind: "auto", key: "tyem", max: 1, note: "Sends after they visit or buy." }
+    tyem: { name: "Thank-you email", icon: "💛", kind: "auto", key: "tyem", max: 1, note: "Sends after they visit or buy." },
+    ownem: { name: "Your own email", icon: "📤", kind: "email", own: true, note: "Already have an email? Upload its HTML file and MailMind uses it as is." },
+    ownlp: { name: "Your own landing page", icon: "📤", kind: "page", key: "lp", max: 3, own: true, note: "Already have a pURL page? Upload its HTML file." }
   };
-  var MAILSET = ["postcard", "letter", "mailer", "kit"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem"], PAGESET = ["purl", "confirm", "cfem", "tyem"];
+  var MAILSET = ["postcard", "letter", "mailer", "kit"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem", "ownem"], PAGESET = ["purl", "ownlp", "confirm", "cfem", "tyem"];
   var MODES = { mail: MAILSET.concat(PAGESET), both: MAILSET.concat(EMAILSET, PAGESET), email: EMAILSET.concat(PAGESET) };
   var GROUPS = [["Mail", MAILSET], ["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]];
   var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance", news: "Newsletter", invite: "Event invite" };
+  // Uploaded HTML: each "own" item in a deployment carries a token (ownem:3) that points to its file.
+  function base(x) { return String(x).split(":")[0]; }
+  var ownFiles = {}, ownSeq = 0;
+  try { ownFiles = JSON.parse(localStorage.getItem("mailmind-own") || "{}") || {}; Object.keys(ownFiles).forEach(function (k) { ownSeq = Math.max(ownSeq, Number(k) || 0); }); } catch (e) { ownFiles = {}; }
+  function saveOwn() { try { localStorage.setItem("mailmind-own", JSON.stringify(ownFiles)); } catch (e) {} }
   var MAX_DEPS = 12, MAX_PER_DEP = 8, MAX_EACH = 12;
   var plan = { mode: "both", deps: [] };
   function mode() { return form.elements.mode.value; }
@@ -720,13 +727,13 @@
     var saved2 = JSON.parse(localStorage.getItem("mailmind-plan") || "null");
     if (saved2 && MODES[saved2.mode] && Array.isArray(saved2.deps) && saved2.deps.length) {
       form.elements.mode.value = saved2.mode; document.getElementById("dep-gap").value = saved2.gap || 14;
-      plan.deps = saved2.deps.slice(0, MAX_DEPS).map(function (d) { return { gap: Number(d.gap) || 0, role: ROLE_NAMES[d.role] ? d.role : "remind", roleSet: !!d.roleSet, items: (d.items || []).filter(function (x) { return ITEMS[x]; }).slice(0, MAX_PER_DEP) }; });
+      plan.deps = saved2.deps.slice(0, MAX_DEPS).map(function (d) { return { gap: Number(d.gap) || 0, role: ROLE_NAMES[d.role] ? d.role : "remind", roleSet: !!d.roleSet, items: (d.items || []).filter(function (x) { return ITEMS[base(x)]; }).slice(0, MAX_PER_DEP) }; });
     }
   } catch (e) {}
   if (!plan.deps.length) setCount(3);
   function allItems() { var out = []; plan.deps.forEach(function (d) { out = out.concat(d.items); }); return out; }
-  function count(kind) { return allItems().filter(function (x) { return ITEMS[x].kind === kind; }).length; }
-  function countItem(it) { return allItems().filter(function (x) { return x === it; }).length; }
+  function count(kind) { return allItems().filter(function (x) { return ITEMS[base(x)].kind === kind; }).length; }
+  function countItem(it) { var key = ITEMS[base(it)].key; return allItems().filter(function (x) { return base(x) === base(it) || (key && ITEMS[base(x)].key === key); }).length; }
   function hasPrint() { return count("mail") + count("kit") > 0; }
   function campaignType() {
     if (!hasPrint()) return "email";
@@ -739,12 +746,12 @@
     plan.deps.forEach(function (d, i) {
       day += i ? Math.max(0, Math.min(120, Math.round(Number(d.gap) || 0))) : 0;
       d.items.forEach(function (it) {
-        var I = ITEMS[it], kind = I.kind, k;
-        per[it] = (per[it] || 0) + 1;
+        var I = ITEMS[base(it)], kind = I.kind, k;
+        per[base(it)] = (per[base(it)] || 0) + 1;
         if (kind === "page" || kind === "auto") {
           if (I.key === "lp") { n.lp++; k = n.lp === 1 ? "lp" : "lp" + n.lp; } else k = I.key;
         } else { var pre = kind === "mail" ? "pc" : kind === "kit" ? "kt" : "em"; n[pre]++; k = pre + n[pre]; }
-        out.push({ k: k, day: Math.min(365, day), role: I.role || d.role, type: kind, item: it, dep: i, name: I.name + ((I.max === 1) ? "" : " " + per[it]) });
+        out.push({ k: k, day: Math.min(365, day), role: I.role || d.role, type: kind, item: base(it), dep: i, name: I.name + ((I.max === 1) ? "" : " " + per[base(it)]), own: I.own ? it.split(":")[1] : "" });
       });
     });
     // Every email button opens a landing page, so a campaign with emails always gets one.
@@ -770,14 +777,15 @@
   function canAdd(it, d) {
     if (MODES[mode()].indexOf(it) < 0) return "That is not part of a " + (mode() === "email" ? "email only" : "mail only") + " campaign. Change the campaign type in step 1 to add it.";
     if (d.items.length >= MAX_PER_DEP) return "A deployment can hold up to " + MAX_PER_DEP + " items.";
-    if (ITEMS[it].max && countItem(it) >= ITEMS[it].max) return ITEMS[it].max === 1 ? "Your campaign already has a " + ITEMS[it].name.toLowerCase() + ". One is all you need." : "A campaign can have up to " + ITEMS[it].max + " of these.";
-    if (count(ITEMS[it].kind) >= MAX_EACH) return "A campaign can have up to " + MAX_EACH + " of each kind.";
+    if (ITEMS[base(it)].max && countItem(it) >= ITEMS[base(it)].max) return ITEMS[base(it)].max === 1 ? "Your campaign already has a " + ITEMS[base(it)].name.toLowerCase() + ". One is all you need." : "A campaign can have up to " + ITEMS[base(it)].max + " of these.";
+    if (count(ITEMS[base(it)].kind) >= MAX_EACH) return "A campaign can have up to " + MAX_EACH + " of each kind.";
     return "";
   }
   function addTo(i, it) {
     var d = plan.deps[i], why = canAdd(it, d), msg = document.getElementById("flow-msg");
     if (why) { msg.textContent = why; return; }
-    d.items.push(it); msg.textContent = ITEMS[it].name + " added to deployment " + (i + 1) + ".";
+    var tok = ITEMS[base(it)].own && it.indexOf(":") < 0 ? it + ":" + (++ownSeq) : it;
+    d.items.push(tok); msg.textContent = ITEMS[base(it)].name + " added to deployment " + (i + 1) + "." + (ITEMS[base(it)].own ? " Now choose its HTML file." : "");
     refresh();
   }
   function refresh() {
@@ -798,10 +806,10 @@
       list.forEach(function (it) { menuItem(it); });
     });
     function menuItem(it) {
-      var c = el("div", "menu-item " + ITEMS[it].kind);
+      var c = el("div", "menu-item " + ITEMS[base(it)].kind);
       c.draggable = true; c.tabIndex = 0;
-      c.appendChild(el("span", "ti " + ITEMS[it].kind, ITEMS[it].icon));
-      var tx = el("span", "mi-text"); tx.appendChild(el("b", "", ITEMS[it].name)); tx.appendChild(el("small", "", ITEMS[it].note)); c.appendChild(tx);
+      c.appendChild(el("span", "ti " + ITEMS[base(it)].kind, ITEMS[base(it)].icon));
+      var tx = el("span", "mi-text"); tx.appendChild(el("b", "", ITEMS[base(it)].name)); tx.appendChild(el("small", "", ITEMS[base(it)].note)); c.appendChild(tx);
       c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "new:" + it); e.dataTransfer.effectAllowed = "copy"; });
       c.addEventListener("keydown", function (e) { if (e.key === "Enter") addTo(0, it); });
       menu.appendChild(c);
@@ -832,10 +840,30 @@
       var zone = el("div", "dep-zone");
       if (!d.items.length) zone.appendChild(el("span", "dep-hint", "Drag something from the menu here"));
       d.items.forEach(function (it, n) {
-        var chip = el("span", "dep-chip " + ITEMS[it].kind);
+        var chip = el("span", "dep-chip " + ITEMS[base(it)].kind);
         chip.draggable = true;
-        chip.appendChild(el("span", "", ITEMS[it].icon + " " + ITEMS[it].name + (ITEMS[it].kind === "auto" ? " (automatic)" : "")));
-        var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + ITEMS[it].name + " from deployment " + (i + 1));
+        chip.appendChild(el("span", "", ITEMS[base(it)].icon + " " + ITEMS[base(it)].name + (ITEMS[base(it)].kind === "auto" ? " (automatic)" : "")));
+        if (ITEMS[base(it)].own) {
+          var tok = it.split(":")[1], f = ownFiles[tok], up = el("label", "own-up" + (f ? " has" : ""), f ? "📎 " + f.name : "Choose HTML file"), inp = document.createElement("input");
+          inp.type = "file"; inp.accept = ".html,.htm,text/html"; inp.hidden = true;
+          up.title = f ? "Change the HTML file" : "Choose the HTML file";
+          inp.addEventListener("change", function () {
+            var file = inp.files && inp.files[0], msg = document.getElementById("flow-msg");
+            if (!file) return;
+            if (file.size > 800 * 1024) { msg.textContent = file.name + " is over 800 KB. Please use a smaller HTML file."; return; }
+            var r = new FileReader();
+            r.onload = function () {
+              var html = String(r.result || "").replace(/<script[\s\S]*?<\/script>/gi, "");
+              if (html.indexOf("<") < 0) { msg.textContent = file.name + " does not look like an HTML file."; return; }
+              ownFiles[tok] = { name: file.name, html: html }; saveOwn();
+              msg.textContent = file.name + " added. MailMind will use it as is (any scripts are removed for safety).";
+              refresh();
+            };
+            r.readAsText(file);
+          });
+          up.appendChild(inp); chip.appendChild(up);
+        }
+        var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + ITEMS[base(it)].name + " from deployment " + (i + 1));
         x.addEventListener("click", function () { d.items.splice(n, 1); refresh(); });
         chip.appendChild(x);
         chip.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "move:" + i + ":" + n); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
@@ -849,7 +877,7 @@
         var list = g[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
         if (!list.length) return;
         var og = document.createElement("optgroup"); og.label = g[0];
-        list.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; og.appendChild(o); });
+        list.forEach(function (it) { var o = el("option", "", ITEMS[base(it)].icon + " " + ITEMS[base(it)].name); o.value = it; og.appendChild(o); });
         pick.appendChild(og);
       });
       pick.addEventListener("change", function () { if (pick.value) addTo(i, pick.value); });
@@ -881,17 +909,17 @@
     line.innerHTML = "";
     var track = el("div", "fl-track"); line.appendChild(track);
     plan.deps.forEach(function (d, i) {
-      var kinds = d.items.map(function (x) { return ITEMS[x].kind; }), main = kinds.indexOf("kit") > -1 ? "kit" : kinds.indexOf("mail") > -1 ? "mail" : kinds.indexOf("email") > -1 ? "email" : kinds.length ? "page" : "none";
+      var kinds = d.items.map(function (x) { return ITEMS[base(x)].kind; }), main = kinds.indexOf("kit") > -1 ? "kit" : kinds.indexOf("mail") > -1 ? "mail" : kinds.indexOf("email") > -1 ? "email" : kinds.length ? "page" : "none";
       var dot = el("div", "fl-dot " + main);
       dot.style.left = (plan.deps.length === 1 ? 50 : (days[i] / last) * 100) + "%";
       dot.appendChild(el("span", "fl-ic", String(i + 1)));
-      dot.appendChild(el("span", "fl-lab", d.items.map(function (x) { return ITEMS[x].icon; }).join(" ") || "empty"));
+      dot.appendChild(el("span", "fl-lab", d.items.map(function (x) { return ITEMS[base(x)].icon; }).join(" ") || "empty"));
       dot.appendChild(el("span", "fl-day", "Day " + days[i]));
       track.appendChild(dot);
     });
     var tips = document.getElementById("flow-tips"), out = [];
     plan.deps.forEach(function (d, i) {
-      var names = d.items.map(function (x) { return ITEMS[x].name.toLowerCase(); });
+      var names = d.items.map(function (x) { return ITEMS[base(x)].name.toLowerCase(); });
       if (!names.length) { out.push("Deployment " + (i + 1) + " is empty. Drag something into it, or lower the number of deployments."); return; }
       var what = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
       out.push("Deployment " + (i + 1) + " (day " + days[i] + "): " + what + ". Job: " + ROLE_NAMES[d.role].toLowerCase() + ".");
@@ -906,7 +934,7 @@
   Array.prototype.forEach.call(form.elements.mode, function (r) {
     r.addEventListener("change", function () {
       var ok = MODES[mode()];
-      plan.deps.forEach(function (d, i) { d.items = d.items.filter(function (x) { return ok.indexOf(x) > -1; }); if (!d.items.length) d.items = suggestItems(i); });
+      plan.deps.forEach(function (d, i) { d.items = d.items.filter(function (x) { return ok.indexOf(base(x)) > -1; }); if (!d.items.length) d.items = suggestItems(i); });
       document.getElementById("flow-msg").textContent = "The menu now shows what fits a " + (mode() === "mail" ? "mail only" : mode() === "email" ? "email only" : "mail and email") + " campaign.";
       refresh();
     });
@@ -1244,9 +1272,10 @@
     results.innerHTML = "";
     S.ids.forEach(function (id, n) {
       chain = chain.then(function () {
-        note("ok", "Designing " + label(id) + " (" + (n + 1) + " of " + S.ids.length + "). Each piece can take a minute.");
+        if (!(S.own && S.own[id])) note("ok", "Designing " + label(id) + " (" + (n + 1) + " of " + S.ids.length + "). Each piece can take a minute.");
         var match = id === "tp" ? {} : { look: S.look, sample: S.sample };
-        var got = id === S.lead ? Promise.resolve(S.sample) : call(Object.assign({ step: "piece", piece: id, plan: S.plan }, match, S.base)).then(bare);
+        if (S.own && S.own[id]) note("ok", "Adding your own " + label(id) + " (" + (n + 1) + " of " + S.ids.length + ").");
+        var got = S.own && S.own[id] ? Promise.resolve(S.own[id]) : id === S.lead ? Promise.resolve(S.sample) : call(Object.assign({ step: "piece", piece: id, plan: S.plan }, match, S.base)).then(bare);
         return got.then(function (raw) { S.html[id] = withImages(raw); S.made++; show(id); });
       });
     });
@@ -1457,19 +1486,26 @@
       return;
     }
     if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
+    // Pieces the owner uploaded as HTML are used as is; every uploaded item needs its file first.
+    var own = {}, missing = [];
+    keyed().forEach(function (m) { if (m.own) { if (ownFiles[m.own]) own[m.k] = ownFiles[m.own].html; else missing.push(m.name + " in deployment " + (m.dep + 1)); } });
+    if (missing.length) { note("err", "Choose the HTML file for " + missing.join(", ") + " in part 4, or remove it."); return; }
+    var aiIds = pieceIds().filter(function (x) { return x !== "tp" && !own[x]; });
     var go = document.getElementById("go");
     go.disabled = true;
-    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: pieceIds()[1], spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
-    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote(), roles: roleMap(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
+    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
+    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       S.plan = plan;
       S.saver.add("Creative plan.txt", plan || "No plan text.", "text/plain");
+      if (!S.lead) { note("ok", "Everything except your targeting plan is your own HTML, so there are no looks to pick."); buildRest(); return null; }
       note("ok", "Designing 3 looks for your " + label(S.lead).toLowerCase() + ". This can take a couple of minutes.");
       return Promise.all(["a", "b", "c"].map(function (k) {
         return call(Object.assign({ step: "piece", piece: S.lead, plan: plan, look: k }, S.base)).then(function (t) { return { look: k, raw: bare(t) }; }).catch(function (err) { return { look: k, error: err.message }; });
       }));
     }).then(function (opts) {
+      if (!opts) return;
       var good = opts.filter(function (o) { return o.raw && o.raw.indexOf("<") > -1; });
       if (!good.length) throw new Error(opts[0].error || "No designs came back.");
       showOptions(good);
