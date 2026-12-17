@@ -40,9 +40,10 @@ var PIECES = {
   em1: EMAIL + " Email 1 follows postcard 1 and introduces the offer.",
   em2: EMAIL + " Email 2 follows postcard 2 and leads with the reasons to choose this business.",
   em3: EMAIL + " Email 3 is the last call before the offer ends.",
-  lp: PAGE + " This is the landing page the QR code opens. It greets «First Name», shows the offer and «Unique Promo Code», lists the reasons to choose the business, and has a short contact form (name, phone, email, message) whose action is [FORM ADDRESS]. Show an expiration date only when the brief gives an exact date. When the brief has a phone number, show it as a large tap-to-call link whose href starts with tel: so calls can be counted.",
-  ty: PAGE + " This is the thank-you page shown after the form is sent. Confirm the request and say what happens next in 3 steps.",
-  tyem: EMAIL + " This is the thank-you email sent after someone responds. Confirm the request and say what happens next."
+  lp: PAGE + " This is the personal landing page (pURL): every recipient gets their own web address, such as the website followed by «pURL Name», and it opens from their QR code and from every email button. It greets «First Name» by name, shows the offer and «Unique Promo Code», lists the reasons to choose the business, and has a short contact form (name, phone, email, message) whose action is [FORM ADDRESS]. Show an expiration date only when the brief gives an exact date. When the brief has a phone number, show it as a large tap-to-call link whose href starts with tel: so calls can be counted.",
+  ty: PAGE + " This is the confirmation page shown right after the form is sent. Thank «First Name», confirm the request was received, repeat «Unique Promo Code», and say what happens next in 3 simple steps, with the phone number.",
+  cfem: EMAIL + " This is the confirmation email sent right after someone fills out the landing page form. Thank «First Name», confirm what they asked for with «Request Details», repeat «Unique Promo Code» and how to redeem it, say what happens next and when, and give the phone number and address.",
+  tyem: EMAIL + " This is the thank-you email sent after the customer visits or buys. Thank «First Name» warmly, invite them back with a simple next step, and ask, without pressure, if they would share their experience or tell a friend. Do not invent reviews or quotes."
 };
 
 // Mail formats. Every mailing has two sides; their size in pixels comes from the print specs the owner picked (96 pixels to the inch).

@@ -165,7 +165,14 @@
     <h3 class="sub">How it plays out</h3>
     <div class="flowline" id="flowline" aria-hidden="true"></div>
     <ul class="flow-tips" id="flow-tips"></ul>
-    <label class="check"><input type="checkbox" name="pages" id="pages" checked><span><b>Add a web page and thank-you follow-up</b> (recommended). The QR code and email buttons open a page made for this offer. When someone responds they see a thank-you page and get a thank-you email.</span></label>
+    <h3 class="sub"><span class="stepnum">4</span> Follow-up pieces</h3>
+    <p class="filehint" id="follow-lead">These catch people after they respond, so no one falls through the cracks. Recommended for every campaign.</p>
+    <div class="follow" id="follow">
+      <label class="fol"><input type="checkbox" name="follow" value="lp" checked><span class="ti">🔗</span><span><b>Personal landing page (pURL)</b>Each person gets their own web link, like yourbusiness.com/jane-smith, that greets them by name. QR codes and email buttons open it.</span></label>
+      <label class="fol"><input type="checkbox" name="follow" value="ty" checked><span class="ti">✅</span><span><b>Confirmation page</b>Shows right after they fill out the form: "Got it, here is what happens next."</span></label>
+      <label class="fol"><input type="checkbox" name="follow" value="cfem" checked><span class="ti">📩</span><span><b>Confirmation email</b>Lands in their inbox right away with their request, their promo code and your contact info.</span></label>
+      <label class="fol"><input type="checkbox" name="follow" value="tyem" checked><span class="ti">💛</span><span><b>Thank-you email</b>Goes out after they visit or buy, to thank them and invite them back.</span></label>
+    </div>
     <input type="hidden" name="campaign" value="custom">
 
     <div id="print-part" class="subpart">
@@ -267,7 +274,7 @@
   var API_URL = "https://mailmind.natasha-975.workers.dev";
 
   var NL = String.fromCharCode(10);
-  var LABELS = { tp: "Targeting plan", lp: "Landing page", ty: "Thank-you page", tyem: "Thank-you email" };
+  var LABELS = { tp: "Targeting plan", lp: "Personal landing page (pURL)", ty: "Confirmation page", cfem: "Confirmation email", tyem: "Thank-you email" };
   var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing", "list", "emaillist"];
   var form = document.getElementById("f");
   var statusBox = document.getElementById("status");
@@ -733,7 +740,7 @@
   function pieceIds() {
     var ids = ["tp"];
     keyed().forEach(function (m) { if (m.type === "email") ids.push(m.k); else ids.push(m.k + "f", m.k + "b"); });
-    if (form.elements.pages.checked) ids.push("lp", "ty", "tyem");
+    ids = ids.concat(followIds());
     return ids;
   }
   function roleMap() {
@@ -758,6 +765,7 @@
     drawBuilder(); drawSchedule();
   }
   function drawBuilder() {
+    drawFollow();
     document.getElementById("dep-n").textContent = plan.deps.length;
     document.getElementById("dep-minus").disabled = plan.deps.length <= 1;
     document.getElementById("dep-plus").disabled = plan.deps.length >= MAX_DEPS;
@@ -879,7 +887,20 @@
   });
   document.getElementById("dep-suggest").addEventListener("click", function () { plan.deps.forEach(function (d, i) { d.items = suggestItems(i); }); refresh(); });
   document.getElementById("dep-clear").addEventListener("click", function () { plan.deps.forEach(function (d) { d.items = []; }); refresh(); });
-  form.elements.pages.addEventListener("change", function () { drawSchedule(); });
+  // Follow-up pieces. Email-only campaigns always need the landing page, because every email button opens it.
+  function followIds() {
+    var on = Array.prototype.filter.call(form.elements.follow, function (c) { return c.checked; }).map(function (c) { return c.value; });
+    if (mode() === "email" && on.indexOf("lp") < 0) on.unshift("lp");
+    return ["lp", "ty", "cfem", "tyem"].filter(function (k) { return on.indexOf(k) > -1; });
+  }
+  function drawFollow() {
+    var email = mode() === "email";
+    Array.prototype.forEach.call(form.elements.follow, function (c) {
+      if (c.value === "lp") { c.disabled = email; if (email) c.checked = true; }
+    });
+    document.getElementById("follow-lead").textContent = email ? "An email campaign needs a place for people to land and respond: your personal landing page is always included. Pick the rest." : "These catch people after they respond, so no one falls through the cracks. Recommended for every campaign.";
+  }
+  Array.prototype.forEach.call(form.elements.follow, function (c) { c.addEventListener("change", function () { drawSchedule(); }); });
   Array.prototype.forEach.call(form.elements.kititem, function (c) { c.addEventListener("change", function () { drawSchedule(); }); });
   function kitItems() {
     var list = Array.prototype.filter.call(form.elements.kititem, function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -974,7 +995,7 @@
   }
   function scheduleText() {
     var lines = ["MailMind campaign map and schedule", "", "Business: " + ((S && S.name) || form.elements.business.value), "Timing: " + speed().text, "Print specs: " + specText(), ""].concat(scheduleLines());
-    if (form.elements.pages.checked) lines.push("", "Landing page and thank-you page: live from day 0.", "Thank-you email: sent when someone responds.");
+    if (followIds().length) lines.push("", "Follow-up pieces: " + followIds().map(label).join(", ") + ". The landing page and confirmation page are live from day 0; the confirmation email goes out when someone responds, and the thank-you email after they visit or buy.");
     return lines.join(String.fromCharCode(13) + NL) + String.fromCharCode(13) + NL;
   }
   function drawSchedule() {
@@ -1000,7 +1021,7 @@
       what.appendChild(el("b", "", touchName(m.k))); what.appendChild(document.createTextNode(" " + touchDoes(m.k) + " · " + ROLE_NAMES[m.role]));
       li.appendChild(what); view.appendChild(li);
     });
-    var note2 = form.elements.pages.checked ? "The landing page and thank-you page are live from day 0. The thank-you email goes out when someone responds. " : "";
+    var note2 = followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "";
     document.getElementById("map-note").textContent = note2 + "Day 0 is your " + (campaignType() === "email" ? "first send date" : "first in-home date") + ". You can change the map any time before you deploy.";
     form.elements.map.value = scheduleLines().join("; ");
     form.elements.timing.value = speed().text;

@@ -478,3 +478,10 @@ ol.deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .menu-item.kit, .dep-chip.kit { margin: 0; }
 .menu-item.kit { display: grid; grid-template-columns: 40px minmax(0, 1fr); }
 .dep-chip.kit { display: inline-flex; }
+.follow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+.fol { display: grid; grid-template-columns: 22px 36px minmax(0, 1fr); gap: 10px; align-items: start; border: 2px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; font-weight: 400; font-size: 13px; color: var(--muted); cursor: pointer; }
+.fol b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 2px; }
+.fol input { width: 20px; height: 20px; margin-top: 6px; accent-color: var(--navy); }
+.fol:has(input:checked) { border-color: var(--navy); background: #fffbe0; }
+.fol:has(input:disabled) { cursor: default; }
+@media (max-width: 700px) { .follow { grid-template-columns: minmax(0, 1fr); } }
