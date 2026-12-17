@@ -71,7 +71,9 @@ var ROLE_TEXT = {
   intro: " Its job: introduce the business and the offer.",
   remind: " Its job: a friendly reminder. Restate the offer simply and refer back to the earlier touch.",
   proof: " Its job: show why to choose this business. Lead with the strongest reasons, then restate the offer.",
-  last: " Its job: the last call before the offer ends. Create honest urgency with the expiration date."
+  last: " Its job: the last call before the offer ends. Create honest urgency with the expiration date.",
+  news: " Its job: a helpful newsletter. Share two or three useful tips or bits of news drawn from the brief, then mention the offer briefly. Never invent facts.",
+  invite: " Its job: invite people to an event, open house or tasting. Use event details from the brief; where they are missing, write [EVENT DATE], [EVENT TIME] and [EVENT PLACE]."
 };
 function roleFor(id, roles) {
   var r = roles && typeof roles === "object" ? String(roles[id] || "") : "";
@@ -97,6 +99,7 @@ function taskFor(id, spec, roles, kit) {
   if (/^pc([1-9]|1[0-2])[fb]$/.test(id)) return mailTask(id, spec) + roleFor(id, roles);
   if (/^kt([1-9]|1[0-2])[fb]$/.test(id)) return KIT[id.slice(-1)](line(kit, 300)) + roleFor(id, roles);
   if (/^em([1-9]|1[0-2])$/.test(id)) return EMAIL + " This is email " + id.slice(2) + " of the campaign. Look at the campaign map in the brief to see which mail pieces or kits come before and after it, and refer to them naturally." + roleFor(id, roles);
+  if (/^lp[23]$/.test(id)) return PIECES.lp + " This is landing page " + id.charAt(2) + " of the campaign: look at the campaign map in the brief for the deployment it belongs to, and match that deployment's message so each landing page feels fresh.";
   return PIECES[id];
 }
 // What the press can add. Everything prints digitally, so these are specialty inks and simple after-press finishes.

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -165,14 +165,6 @@
     <h3 class="sub">How it plays out</h3>
     <div class="flowline" id="flowline" aria-hidden="true"></div>
     <ul class="flow-tips" id="flow-tips"></ul>
-    <h3 class="sub"><span class="stepnum">4</span> Follow-up pieces</h3>
-    <p class="filehint" id="follow-lead">These catch people after they respond, so no one falls through the cracks. Recommended for every campaign.</p>
-    <div class="follow" id="follow">
-      <label class="fol"><input type="checkbox" name="follow" value="lp" checked><span class="ti">🔗</span><span><b>Personal landing page (pURL)</b>Each person gets their own web link, like yourbusiness.com/jane-smith, that greets them by name. QR codes and email buttons open it.</span></label>
-      <label class="fol"><input type="checkbox" name="follow" value="ty" checked><span class="ti">✅</span><span><b>Confirmation page</b>Shows right after they fill out the form: "Got it, here is what happens next."</span></label>
-      <label class="fol"><input type="checkbox" name="follow" value="cfem" checked><span class="ti">📩</span><span><b>Confirmation email</b>Lands in their inbox right away with their request, their promo code and your contact info.</span></label>
-      <label class="fol"><input type="checkbox" name="follow" value="tyem" checked><span class="ti">💛</span><span><b>Thank-you email</b>Goes out after they visit or buy, to thank them and invite them back.</span></label>
-    </div>
     <input type="hidden" name="campaign" value="custom">
 
     <div id="print-part" class="subpart">
@@ -691,20 +683,37 @@
     letter: { name: "Letter", icon: "📄", kind: "mail", note: "A personal letter in an envelope." },
     mailer: { name: "Folded mailer", icon: "📰", kind: "mail", note: "A tri-fold with room for more story." },
     kit: { name: "Promo kit", icon: "🎁", kind: "kit", note: "A branded box with promo items inside." },
-    email: { name: "Email", icon: "@", kind: "email", note: "Lands in their inbox." }
+    email: { name: "Offer email", icon: "@", kind: "email", note: "Shares your offer. Its job follows the deployment." },
+    remindem: { name: "Reminder email", icon: "⏰", kind: "email", role: "remind", note: "A friendly nudge about your offer." },
+    lastem: { name: "Last-chance email", icon: "⌛", kind: "email", role: "last", note: "Your offer ends soon." },
+    newsem: { name: "Newsletter email", icon: "📰", kind: "email", role: "news", note: "Helpful tips or news, plus your offer." },
+    inviteem: { name: "Event invite email", icon: "🎉", kind: "email", role: "invite", note: "Invites people to an event or open house." },
+    purl: { name: "pURL landing page", icon: "🔗", kind: "page", key: "lp", max: 3, note: "A personal page for each person, greeting them by name. QR codes and email buttons open it." },
+    confirm: { name: "Confirmation page", icon: "✅", kind: "page", key: "ty", max: 1, note: "Shows right after they fill out the form." },
+    cfem: { name: "Confirmation email", icon: "📩", kind: "auto", key: "cfem", max: 1, note: "Sends right away when someone responds." },
+    tyem: { name: "Thank-you email", icon: "💛", kind: "auto", key: "tyem", max: 1, note: "Sends after they visit or buy." }
   };
-  var MODES = { mail: ["postcard", "letter", "mailer", "kit"], both: ["postcard", "letter", "mailer", "kit", "email"], email: ["email"] };
-  var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance" };
-  var MAX_DEPS = 12, MAX_PER_DEP = 4, MAX_EACH = 12;
+  var MAILSET = ["postcard", "letter", "mailer", "kit"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem"], PAGESET = ["purl", "confirm", "cfem", "tyem"];
+  var MODES = { mail: MAILSET.concat(PAGESET), both: MAILSET.concat(EMAILSET, PAGESET), email: EMAILSET.concat(PAGESET) };
+  var GROUPS = [["Mail", MAILSET], ["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]];
+  var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance", news: "Newsletter", invite: "Event invite" };
+  var MAX_DEPS = 12, MAX_PER_DEP = 8, MAX_EACH = 12;
   var plan = { mode: "both", deps: [] };
   function mode() { return form.elements.mode.value; }
   function defaultRole(i, n) { return i === 0 ? "intro" : (i === n - 1 ? "last" : (i % 2 ? "remind" : "proof")); }
-  function suggestItems(i) { var m = mode(); return m === "email" ? ["email"] : m === "mail" ? ["postcard"] : (i % 2 ? ["email"] : ["postcard"]); }
+  function suggestItems(i, n) {
+    var m = mode(), last = i === (n || plan.deps.length || 3) - 1;
+    var main = m === "email" ? (i === 0 ? "email" : last ? "lastem" : "remindem") : m === "mail" ? "postcard" : (i % 2 ? (last ? "lastem" : "remindem") : "postcard");
+    var out = [main];
+    if (i === 0) out.push("purl", "confirm", "cfem");
+    if (last && i > 0) out.push("tyem");
+    return out;
+  }
   function setCount(n, fill) {
     n = Math.max(1, Math.min(MAX_DEPS, n));
     var gap = Math.max(1, Math.min(120, Number(document.getElementById("dep-gap").value) || 14));
     while (plan.deps.length > n) plan.deps.pop();
-    while (plan.deps.length < n) plan.deps.push({ gap: plan.deps.length ? gap : 0, role: "", items: fill === false ? [] : suggestItems(plan.deps.length) });
+    while (plan.deps.length < n) plan.deps.push({ gap: plan.deps.length ? gap : 0, role: "", items: fill === false ? [] : suggestItems(plan.deps.length, n).filter(function (x) { return x !== "tyem" || !plan.deps.some(function (d) { return d.items.indexOf("tyem") > -1; }); }) });
     plan.deps.forEach(function (d, i) { if (!d.roleSet) d.role = defaultRole(i, plan.deps.length); });
   }
   try {
@@ -717,6 +726,7 @@
   if (!plan.deps.length) setCount(3);
   function allItems() { var out = []; plan.deps.forEach(function (d) { out = out.concat(d.items); }); return out; }
   function count(kind) { return allItems().filter(function (x) { return ITEMS[x].kind === kind; }).length; }
+  function countItem(it) { return allItems().filter(function (x) { return x === it; }).length; }
   function hasPrint() { return count("mail") + count("kit") > 0; }
   function campaignType() {
     if (!hasPrint()) return "email";
@@ -725,32 +735,42 @@
   }
   // Each item gets its piece key: pc1, pc2 for mail pieces, kt1 for kits, em1 for emails, numbered in order, plus a plain name.
   function keyed() {
-    var n = { pc: 0, kt: 0, em: 0 }, per = {}, day = 0, out = [];
+    var n = { pc: 0, kt: 0, em: 0, lp: 0 }, per = {}, day = 0, out = [];
     plan.deps.forEach(function (d, i) {
       day += i ? Math.max(0, Math.min(120, Math.round(Number(d.gap) || 0))) : 0;
       d.items.forEach(function (it) {
-        var kind = ITEMS[it].kind, pre = kind === "mail" ? "pc" : kind === "kit" ? "kt" : "em";
-        n[pre]++; per[it] = (per[it] || 0) + 1;
-        out.push({ k: pre + n[pre], day: Math.min(365, day), role: d.role, type: kind, item: it, dep: i, name: ITEMS[it].name + " " + per[it] });
+        var I = ITEMS[it], kind = I.kind, k;
+        per[it] = (per[it] || 0) + 1;
+        if (kind === "page" || kind === "auto") {
+          if (I.key === "lp") { n.lp++; k = n.lp === 1 ? "lp" : "lp" + n.lp; } else k = I.key;
+        } else { var pre = kind === "mail" ? "pc" : kind === "kit" ? "kt" : "em"; n[pre]++; k = pre + n[pre]; }
+        out.push({ k: k, day: Math.min(365, day), role: I.role || d.role, type: kind, item: it, dep: i, name: I.name + ((I.max === 1) ? "" : " " + per[it]) });
       });
     });
+    // Every email button opens a landing page, so a campaign with emails always gets one.
+    if (count("email") && !n.lp) out.push({ k: "lp", day: 0, role: "intro", type: "page", item: "purl", dep: 0, name: "pURL landing page 1", auto: true });
     return out;
   }
   function namesNow() { var m = {}; keyed().forEach(function (x) { m[x.k] = x; }); return m; }
   function pieceIds() {
-    var ids = ["tp"];
-    keyed().forEach(function (m) { if (m.type === "email") ids.push(m.k); else ids.push(m.k + "f", m.k + "b"); });
-    ids = ids.concat(followIds());
-    return ids;
+    var ids = ["tp"], later = [];
+    keyed().forEach(function (m) {
+      if (m.type === "email") ids.push(m.k);
+      else if (m.type === "page" || m.type === "auto") later.push(m.k);
+      else ids.push(m.k + "f", m.k + "b");
+    });
+    return ids.concat(later.sort(function (a, b) { return ["lp", "ty", "cfem", "tyem"].indexOf(a.replace(/\d+$/, "")) - ["lp", "ty", "cfem", "tyem"].indexOf(b.replace(/\d+$/, "")); }));
   }
+  function followIds() { return keyed().filter(function (m) { return m.type === "page" || m.type === "auto"; }).map(function (m) { return m.k; }); }
   function roleMap() {
     var r = {};
-    keyed().forEach(function (m) { if (m.type === "email") r[m.k] = m.role; else { r[m.k + "f"] = m.role; r[m.k + "b"] = m.role; } });
+    keyed().forEach(function (m) { if (m.type === "email" || m.type === "page") r[m.k] = m.role; else if (m.type !== "auto") { r[m.k + "f"] = m.role; r[m.k + "b"] = m.role; } });
     return r;
   }
   function canAdd(it, d) {
     if (MODES[mode()].indexOf(it) < 0) return "That is not part of a " + (mode() === "email" ? "email only" : "mail only") + " campaign. Change the campaign type in step 1 to add it.";
     if (d.items.length >= MAX_PER_DEP) return "A deployment can hold up to " + MAX_PER_DEP + " items.";
+    if (ITEMS[it].max && countItem(it) >= ITEMS[it].max) return ITEMS[it].max === 1 ? "Your campaign already has a " + ITEMS[it].name.toLowerCase() + ". One is all you need." : "A campaign can have up to " + ITEMS[it].max + " of these.";
     if (count(ITEMS[it].kind) >= MAX_EACH) return "A campaign can have up to " + MAX_EACH + " of each kind.";
     return "";
   }
@@ -765,21 +785,27 @@
     drawBuilder(); drawSchedule();
   }
   function drawBuilder() {
-    drawFollow();
     document.getElementById("dep-n").textContent = plan.deps.length;
     document.getElementById("dep-minus").disabled = plan.deps.length <= 1;
     document.getElementById("dep-plus").disabled = plan.deps.length >= MAX_DEPS;
     // The menu shows only what fits the campaign type.
     var menu = document.getElementById("menu-items");
     menu.innerHTML = "";
-    MODES[mode()].forEach(function (it) {
+    GROUPS.forEach(function (g) {
+      var list = g[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
+      if (!list.length) return;
+      menu.appendChild(el("span", "menu-g", g[0]));
+      list.forEach(function (it) { menuItem(it); });
+    });
+    function menuItem(it) {
       var c = el("div", "menu-item " + ITEMS[it].kind);
       c.draggable = true; c.tabIndex = 0;
       c.appendChild(el("span", "ti " + ITEMS[it].kind, ITEMS[it].icon));
       var tx = el("span", "mi-text"); tx.appendChild(el("b", "", ITEMS[it].name)); tx.appendChild(el("small", "", ITEMS[it].note)); c.appendChild(tx);
       c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "new:" + it); e.dataTransfer.effectAllowed = "copy"; });
+      c.addEventListener("keydown", function (e) { if (e.key === "Enter") addTo(0, it); });
       menu.appendChild(c);
-    });
+    }
     var ol = document.getElementById("deps"), list = keyed(), byK = {};
     list.forEach(function (m) { byK[m.dep + ":" + m.item + ":" + m.k] = m; });
     ol.innerHTML = "";
@@ -808,7 +834,7 @@
       d.items.forEach(function (it, n) {
         var chip = el("span", "dep-chip " + ITEMS[it].kind);
         chip.draggable = true;
-        chip.appendChild(el("span", "", ITEMS[it].icon + " " + ITEMS[it].name));
+        chip.appendChild(el("span", "", ITEMS[it].icon + " " + ITEMS[it].name + (ITEMS[it].kind === "auto" ? " (automatic)" : "")));
         var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + ITEMS[it].name + " from deployment " + (i + 1));
         x.addEventListener("click", function () { d.items.splice(n, 1); refresh(); });
         chip.appendChild(x);
@@ -816,13 +842,18 @@
         zone.appendChild(chip);
       });
       li.appendChild(zone);
-      var adds = el("div", "dep-adds");
-      MODES[mode()].forEach(function (it) {
-        var b = el("button", "dep-add", "+ " + ITEMS[it].icon); b.type = "button"; b.title = "Add a " + ITEMS[it].name.toLowerCase();
-        b.setAttribute("aria-label", "Add a " + ITEMS[it].name.toLowerCase() + " to deployment " + (i + 1));
-        b.addEventListener("click", function () { addTo(i, it); });
-        adds.appendChild(b);
+      var adds = el("div", "dep-adds"), pick = document.createElement("select");
+      pick.setAttribute("aria-label", "Add something to deployment " + (i + 1));
+      var first = el("option", "", "+ Add to deployment " + (i + 1) + "..."); first.value = ""; pick.appendChild(first);
+      GROUPS.forEach(function (g) {
+        var list = g[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
+        if (!list.length) return;
+        var og = document.createElement("optgroup"); og.label = g[0];
+        list.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; og.appendChild(o); });
+        pick.appendChild(og);
       });
+      pick.addEventListener("change", function () { if (pick.value) addTo(i, pick.value); });
+      adds.appendChild(pick);
       li.appendChild(adds);
       li.addEventListener("dragover", function (e) { e.preventDefault(); li.classList.add("over"); });
       li.addEventListener("dragleave", function (e) { if (!li.contains(e.relatedTarget)) li.classList.remove("over"); });
@@ -850,7 +881,7 @@
     line.innerHTML = "";
     var track = el("div", "fl-track"); line.appendChild(track);
     plan.deps.forEach(function (d, i) {
-      var kinds = d.items.map(function (x) { return ITEMS[x].kind; }), main = kinds.indexOf("kit") > -1 ? "kit" : kinds.indexOf("mail") > -1 ? "mail" : kinds.length ? "email" : "none";
+      var kinds = d.items.map(function (x) { return ITEMS[x].kind; }), main = kinds.indexOf("kit") > -1 ? "kit" : kinds.indexOf("mail") > -1 ? "mail" : kinds.indexOf("email") > -1 ? "email" : kinds.length ? "page" : "none";
       var dot = el("div", "fl-dot " + main);
       dot.style.left = (plan.deps.length === 1 ? 50 : (days[i] / last) * 100) + "%";
       dot.appendChild(el("span", "fl-ic", String(i + 1)));
@@ -865,6 +896,8 @@
       var what = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
       out.push("Deployment " + (i + 1) + " (day " + days[i] + "): " + what + ". Job: " + ROLE_NAMES[d.role].toLowerCase() + ".");
     });
+    if (count("email") && !countItem("purl")) out.push("Your emails need a page to link to, so a pURL landing page is added for you. Drag one in to choose its deployment.");
+    if (countItem("purl") || countItem("confirm") || countItem("cfem") || countItem("tyem")) out.push("Pages go live on their deployment day. The confirmation email sends the moment someone fills out the form, and the thank-you email after they visit or buy.");
     if (count("email") && hasPrint()) out.push("Mail and email together: an email a few days after a mail piece catches people while your offer is still fresh.");
     if (pieceIds().length > 14) out.push("Heads-up: this campaign has " + (pieceIds().length - 1) + " designs to make, so building it can take 15 minutes or more. Keep the page open while it works.");
     tips.innerHTML = "";
@@ -887,20 +920,6 @@
   });
   document.getElementById("dep-suggest").addEventListener("click", function () { plan.deps.forEach(function (d, i) { d.items = suggestItems(i); }); refresh(); });
   document.getElementById("dep-clear").addEventListener("click", function () { plan.deps.forEach(function (d) { d.items = []; }); refresh(); });
-  // Follow-up pieces. Email-only campaigns always need the landing page, because every email button opens it.
-  function followIds() {
-    var on = Array.prototype.filter.call(form.elements.follow, function (c) { return c.checked; }).map(function (c) { return c.value; });
-    if (mode() === "email" && on.indexOf("lp") < 0) on.unshift("lp");
-    return ["lp", "ty", "cfem", "tyem"].filter(function (k) { return on.indexOf(k) > -1; });
-  }
-  function drawFollow() {
-    var email = mode() === "email";
-    Array.prototype.forEach.call(form.elements.follow, function (c) {
-      if (c.value === "lp") { c.disabled = email; if (email) c.checked = true; }
-    });
-    document.getElementById("follow-lead").textContent = email ? "An email campaign needs a place for people to land and respond: your personal landing page is always included. Pick the rest." : "These catch people after they respond, so no one falls through the cracks. Recommended for every campaign.";
-  }
-  Array.prototype.forEach.call(form.elements.follow, function (c) { c.addEventListener("change", function () { drawSchedule(); }); });
   Array.prototype.forEach.call(form.elements.kititem, function (c) { c.addEventListener("change", function () { drawSchedule(); }); });
   function kitItems() {
     var list = Array.prototype.filter.call(form.elements.kititem, function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -947,7 +966,11 @@
   }
   function label(id) {
     var n = id.replace(/^[a-z]+(\d+).*$/, "$1"), side = id.slice(-1);
-    if (/^em\d+$/.test(id)) return "Email " + n;
+    if (/^(em\d+|lp\d*|ty|cfem|tyem)$/.test(id)) {
+      var inf = (S && S.names && S.names[id]) || namesNow()[id], many = (S && S.names && S.names.lp2) || namesNow().lp2;
+      if (inf) return id.indexOf("lp") === 0 && !many ? "pURL landing page" : inf.name;
+      if (/^em/.test(id)) return "Email " + n;
+    }
     if (id.indexOf("kt") === 0) return "Mail kit " + n + " " + (side === "f" ? "box lid" : "welcome card");
     if (id.indexOf("pc") !== 0) return LABELS[id];
     var k = id.slice(0, -1), info = (S && S.names && S.names[k]) || namesNow()[k], sp = SPECS[(info && info.item) || "postcard"];
@@ -981,8 +1004,11 @@
   }
   function campaignMap() { return keyed().map(function (m) { return { k: m.k, day: m.day, role: m.role, type: m.type }; }); }
   function mapCompact() { return campaignMap().map(function (m) { return m.k + ":" + m.day; }).join(","); }
-  function touchName(k) { var info = (S && S.names && S.names[k]) || namesNow()[k]; return info ? info.name : k; }
-  function touchDoes(k) { return k.indexOf("em") === 0 ? "goes out by email" : k.indexOf("kt") === 0 ? "arrives as a box" : "lands in mailboxes"; }
+  function touchName(k) {
+    if (/^(pc|kt)\d+$/.test(k)) { var i = (S && S.names && S.names[k]) || namesNow()[k]; return i ? i.name : k; }
+    return label(k);
+  }
+  function touchDoes(k) { return /^lp|^ty$/.test(k) ? "goes live" : k === "cfem" ? "sends when someone responds" : k === "tyem" ? "sends after they visit or buy" : k.indexOf("em") === 0 ? "goes out by email" : k.indexOf("kt") === 0 ? "arrives as a box" : "lands in mailboxes"; }
   function dateFor(day) {
     var start = form.elements.inhome.value;
     if (!start) return null;
@@ -991,7 +1017,7 @@
     return d;
   }
   function scheduleLines() {
-    return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k) + ", job: " + ROLE_NAMES[m.role]; });
+    return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k) + (m.type === "auto" || m.type === "page" ? "" : ", job: " + ROLE_NAMES[m.role]); });
   }
   function scheduleText() {
     var lines = ["MailMind campaign map and schedule", "", "Business: " + ((S && S.name) || form.elements.business.value), "Timing: " + speed().text, "Print specs: " + specText(), ""].concat(scheduleLines());
@@ -1018,7 +1044,7 @@
       var li = el("li", m.k.indexOf("em") === 0 ? "em" : m.k.indexOf("kt") === 0 ? "kt" : ""), d = dateFor(m.day), what = el("span", "what");
       li.appendChild(el("span", "day", "Day " + m.day));
       li.appendChild(el("span", "when", d ? shortDate(d) : "date to come"));
-      what.appendChild(el("b", "", touchName(m.k))); what.appendChild(document.createTextNode(" " + touchDoes(m.k) + " · " + ROLE_NAMES[m.role]));
+      what.appendChild(el("b", "", touchName(m.k))); what.appendChild(document.createTextNode(" " + touchDoes(m.k) + (m.type === "page" || m.type === "auto" ? "" : " · " + ROLE_NAMES[m.role])));
       li.appendChild(what); view.appendChild(li);
     });
     var note2 = followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "";

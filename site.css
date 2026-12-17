@@ -485,3 +485,8 @@ ol.deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .fol:has(input:checked) { border-color: var(--navy); background: #fffbe0; }
 .fol:has(input:disabled) { cursor: default; }
 @media (max-width: 700px) { .follow { grid-template-columns: minmax(0, 1fr); } }
+.menu-g { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 -2px; }
+.ti.page, .ti.auto { background: #e3f3e8; }
+.dep-chip.page, .dep-chip.auto { background: #e3f3e8; border-left-color: #1c6b3c; }
+.dep-adds select { width: auto; padding: 6px 8px; font-size: 13px; border-style: dashed; }
+.fl-dot.page .fl-ic { background: #1c6b3c; }
