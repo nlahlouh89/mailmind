@@ -258,11 +258,11 @@ figure.info { margin: 64px 0 0; background: #fff; border: 1px solid var(--line);
 .flow span.t { display: block; color: var(--muted); font-size: 15px; }
 
 /* numbers with labels */
-.kit { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.kit li { background: var(--soft); border-radius: 14px; padding: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; }
-.kit .n { grid-row: span 2; font-size: 52px; font-weight: 700; line-height: 1; color: var(--navy); min-width: 44px; text-align: center; background: linear-gradient(transparent 66%, var(--yellow) 66%, var(--yellow) 94%, transparent 94%); }
-.kit b { color: var(--navy); font-size: 17px; align-self: end; }
-.kit span.t { color: var(--muted); font-size: 14px; align-self: start; }
+.kit-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.kit-list li { background: var(--soft); border-radius: 14px; padding: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+.kit-list .n { grid-row: span 2; font-size: 52px; font-weight: 700; line-height: 1; color: var(--navy); min-width: 44px; text-align: center; background: linear-gradient(transparent 66%, var(--yellow) 66%, var(--yellow) 94%, transparent 94%); }
+.kit-list b { color: var(--navy); font-size: 17px; align-self: end; }
+.kit-list span.t { color: var(--muted); font-size: 14px; align-self: start; }
 
 /* the labelled mail piece */
 .anatomy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: center; margin-top: 32px; }
@@ -362,7 +362,7 @@ figure.info { margin: 64px 0 0; background: #fff; border: 1px solid var(--line);
   .flow li:last-child { padding-bottom: 0; }
   .flow .ic { grid-row: span 3; margin-bottom: 0; }
   .flow li::before { top: 68px; bottom: 4px; left: 30px; right: auto; width: 3px; height: auto; background: repeating-linear-gradient(180deg, var(--yellow) 0 8px, transparent 8px 14px); }
-  .kit, .formats, .doors, .tiers { grid-template-columns: minmax(0, 1fr); }
+  .kit-list, .formats, .doors, .tiers { grid-template-columns: minmax(0, 1fr); }
   .anatomy, .sees, .journey.two { grid-template-columns: minmax(0, 1fr); }
   .journey.two li:nth-last-child(1), .journey.two li { padding-bottom: 26px; }
   figure.info { padding: 24px 20px; }
