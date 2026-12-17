@@ -1034,23 +1034,28 @@
     document.getElementById("flow-msg").textContent = ITEMS[k].name + " removed.";
     refresh();
   }
+  // Where each pURL version goes: the first stays put, your own uploaded pages stay put, and the rest are spread evenly.
+  function versionDeps(want) {
+    var n = plan.deps.length, first = firstLpDep(), on = plan.deps.map(function () { return false; });
+    on[first] = true;
+    plan.deps.forEach(function (d, i) { if (d.items.some(function (x) { return base(x) === "ownlp"; })) on[i] = true; });
+    for (var k = 1; k < want && on.filter(Boolean).length < want; k++) {
+      var target = (first + Math.round(k * (n - first) / want)) % n, tries = 0;
+      while (tries < n && (on[target] || (!plan.deps[target].items.some(function (x) { return base(x) === "purl"; }) && plan.deps[target].items.length >= MAX_PER_DEP))) { target = (target + 1) % n; tries++; }
+      if (tries >= n) break;
+      on[target] = true;
+    }
+    var out = []; on.forEach(function (x, i) { if (x) out.push(i + 1); });
+    return out;
+  }
+  function andList(a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : String(a[0]); }
   function setVersions(want) {
     var n = plan.deps.length; want = Math.max(1, Math.min(3, n, want));
-    var have = lpItems().length;
-    if (want > have) {
-      var hasLp = plan.deps.map(function (d) { return d.items.some(function (x) { return ITEMS[base(x)].key === "lp"; }); });
-      for (var k = have; k < want; k++) {
-        var target = Math.round(k * n / want), tries = 0;
-        while (tries < n && (hasLp[target] || plan.deps[target].items.length >= MAX_PER_DEP)) { target = (target + 1) % n; tries++; }
-        if (tries >= n) break;
-        plan.deps[target].items.push("purl"); hasLp[target] = true;
-      }
-    } else {
-      for (var i = n - 1; i >= 0 && lpItems().length > want; i--) {
-        var d = plan.deps[i], at = d.items.lastIndexOf("purl");
-        if (at > -1 && !(i === firstLpDep() && lpItems().length === 1)) d.items.splice(at, 1);
-      }
-    }
+    var keepAt = versionDeps(want), first = firstLpDep();
+    if (!lpItems().length) plan.deps[first].items.push("purl");
+    // Take the generated pURLs out of every deployment except the first, then put them where versionDeps says.
+    plan.deps.forEach(function (d, i) { if (i !== first) d.items = d.items.filter(function (x) { return base(x) !== "purl"; }); });
+    keepAt.forEach(function (num) { var d = plan.deps[num - 1]; if (!d.items.some(function (x) { return ITEMS[base(x)].key === "lp"; })) d.items.push("purl"); });
     document.getElementById("flow-msg").textContent = want === 1 ? "One pURL version for the whole campaign." : want + " pURL versions: each deployment's touches point to its own version, or the latest one before it.";
     refresh();
   }
@@ -1097,7 +1102,7 @@
     var vrow = el("label", "purl-v"), vs = document.createElement("select"), nv = purlVersions();
     vrow.appendChild(el("b", "purl-q", "How many versions?"));
     [1, 2, 3].forEach(function (k) {
-      var o = el("option", "", k === 1 ? "1: one page for the whole campaign" : k + ": a fresh page for different deployments"); o.value = k;
+      var o = el("option", "", k === 1 ? "1 version: one page for the whole campaign" : k + " versions: a new page at deployments " + andList(versionDeps(k))); o.value = k;
       if (k > plan.deps.length) o.disabled = true;
       if (k === nv) o.selected = true; vs.appendChild(o);
     });
