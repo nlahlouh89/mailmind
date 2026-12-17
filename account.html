@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="pages.css?v=4">
+<link rel="stylesheet" href="pages.css?v=5">
 </head>
 <body>
 <header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">My account</span></div></header>
@@ -51,6 +51,12 @@
     <p class="headline" id="h-line"></p>
     <div class="row"><a class="btn" href="start.html">Start a new campaign</a><button class="btn ghost" type="button" id="b-refresh">Refresh</button><button class="btn ghost" type="button" id="b-out">Sign out</button></div>
     <div id="s-home" role="status" aria-live="polite"></div>
+    <details class="bizbox" id="d-biz">
+      <summary>🏪 Your businesses <span class="count" id="n-biz">0</span></summary>
+      <p class="small">Each business keeps its info and brand files, so they fill in when you start a campaign. Not ready for a campaign yet? Set up your business now and it will be ready. You can keep up to 5.</p>
+      <div id="l-biz"></div>
+      <div class="row"><a class="btn small" id="b-addbiz" href="start.html?profile=new">+ Add a business</a></div>
+    </details>
 
     <section id="dash" hidden aria-label="How your campaigns are doing">
       <div class="row seg" role="group" aria-label="Which campaigns to count">
@@ -433,11 +439,37 @@
       data = res.body; stats = {}; loading = true;
       say("s-home", "", "");
       view("v-home");
-      draw();
+      draw(); loadBiz();
       return loadStats().then(function () { loading = false; draw(); });
     }).catch(function () { loading = false; view(data ? "v-home" : "v-signin"); say(data ? "s-home" : "s-signin", "err", OFFLINE); }).then(function () { $("b-refresh").disabled = false; });
   }
   $("b-refresh").addEventListener("click", load);
+  // Business profiles: start a campaign for one, or delete it.
+  function loadBiz() {
+    MMAuth.post("?my=biz").then(function (res) {
+      var list = res.ok && Array.isArray(res.body.businesses) ? res.body.businesses : [], box = $("l-biz");
+      box.innerHTML = ""; $("n-biz").textContent = list.length;
+      if (!list.length) box.appendChild(el("div", "empty", "No saved businesses yet. Start a campaign and save your business in step 2."));
+      list.forEach(function (b) {
+        var row = el("div", "biz-row");
+        var info = el("div", ""); info.appendChild(el("b", "", b.name));
+        info.appendChild(el("span", "small", " · " + count((b.files || []).length, "brand file", "brand files") + (b.updated ? " · updated " + day(b.updated) : "")));
+        row.appendChild(info);
+        var acts = el("div", "row"), go = el("a", "btn small reuse", "Start a campaign for " + b.name);
+        go.href = "start.html?biz=" + encodeURIComponent(b.id); acts.appendChild(go);
+        var ed = el("a", "btn ghost small", "Edit"); ed.href = "start.html?profile=" + encodeURIComponent(b.id); acts.appendChild(ed);
+        var del = el("button", "btn ghost small", "Delete"), armed = false; del.type = "button";
+        del.addEventListener("click", function () {
+          if (!armed) { armed = true; del.textContent = "Yes, delete " + b.name + " and its files"; return; }
+          del.disabled = true;
+          MMAuth.post("?my=bizdel", { id: b.id }).then(function (r) { if (r.ok) loadBiz(); else { del.disabled = false; say("s-home", "err", r.body.error || "That business was not deleted."); } });
+        });
+        acts.appendChild(del); row.appendChild(acts); box.appendChild(row);
+      });
+      $("d-biz").open = true;
+      $("b-addbiz").hidden = list.length >= 5;
+    }).catch(function () {});
+  }
 
   // A link opened in the browser that asked for it finishes by itself. Anywhere else it waits for one press,
   // so a mail scanner that opens links cannot use the link up.

@@ -120,3 +120,7 @@ details.mini ul { font-size: 14px; color: var(--muted); }
 .camp.focus { outline: 3px solid var(--yellow); outline-offset: 2px; }
 form.tool input[type=date], form.tool input[type=file] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #a9a8c0; border-radius: 8px; font: 400 16px Inter, Arial, sans-serif; background: #fff; }
 .btn.reuse { background: #1d7a43; border-color: #1d7a43; color: #fff; text-decoration: none; }
+.bizbox { margin: 18px 0; border: 1px solid #dcdcec; border-radius: 12px; padding: 12px 16px; background: #f8f7fd; }
+.bizbox summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: 17px; }
+.bizbox .biz-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e4e3f0; }
+.bizbox .biz-row .row { margin: 0; }

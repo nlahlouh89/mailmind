@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=17">
+<link rel="stylesheet" href="site.css?v=19">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -47,6 +47,13 @@
     <h2><span class="wnum">Step 1 of 6</span> Your business</h2>
     <p class="lead">The basics that go on every piece, so people know who you are and how to reach you.</p>
     <div class="reuse-banner" id="reuse-banner" hidden role="status"></div>
+    <div class="biz-pick" id="biz-pick" hidden>
+      <b class="biz-q" id="biz-q">🏪 Which business is this campaign for?</b>
+      <span class="biz-sub" id="biz-sub">Pick a saved business and its info and brand files fill in for you.</span>
+      <span class="biz-sub" id="biz-none">Tip: save your business info and brand files as a business profile (in step 2, or from My campaigns), and next time they fill in for you.</span>
+      <div class="biz-cards" id="biz-cards" role="group" aria-labelledby="biz-q"></div>
+      <p class="filehint" id="biz-msg" role="status"></p>
+    </div>
     <div class="reuse-pick" id="reuse-pick" hidden>
       <span class="reuse-ic" aria-hidden="true">♻️</span>
       <div><b>Start from a past campaign?</b><span>Fills in everything from one of your campaigns: answers, deployments, responder track, pURL and print choices. Then change what's new.</span>
@@ -85,6 +92,13 @@
         </div>
         <div class="asset-list" id="asset-list" aria-live="polite"></div>
         <div class="filehint" id="asset-msg" role="status"></div>
+        <div class="biz-save" id="biz-save" hidden>
+          <b id="biz-save-title">💾 Save for next time</b>
+          <span>Keep this business's info from step 1 and these brand files in your account, so they fill in automatically. Own more than one business? Save each one.</span>
+          <div class="reuse-row"><button type="button" class="btn small" id="biz-update" hidden></button><button type="button" class="btn small" id="biz-asnew"></button></div>
+          <p class="filehint" id="biz-save-msg" role="status"></p>
+          <div class="reuse-row" id="biz-done" hidden></div>
+        </div>
       </div>
       <details class="maker full">
         <summary>No logo yet? Make one here</summary>
@@ -2253,6 +2267,144 @@
       go.disabled = false;
     });
   });
+  // ----- Business profiles: a signed-in customer keeps the basics and brand files of each business they run. -----
+  var BASICS = ["business", "type", "address", "phone", "website", "email", "colors"];
+  var bizList = [], activeBiz = "";
+  try { activeBiz = localStorage.getItem("mailmind-biz") || ""; } catch (e) {}
+  function setActiveBiz(id) { activeBiz = id || ""; try { if (id) localStorage.setItem("mailmind-biz", id); else localStorage.removeItem("mailmind-biz"); } catch (e) {} drawBiz(); }
+  function bizById(id) { return bizList.filter(function (b) { return b.id === id; })[0] || null; }
+  function bizMsg(t, where) { var m = document.getElementById(where || "biz-msg"); if (m) m.textContent = t; }
+  function bizFetchFile(id, f) {
+    return fetch(MMAuth.cfg.api + "?my=bizget", { method: "POST", headers: MMAuth.headers("application/json"), body: JSON.stringify({ id: id, f: f }) })
+      .then(function (r) { if (!r.ok) throw new Error("A brand file could not be loaded."); return r.blob(); });
+  }
+  // Fills step 1 and loads the business's brand files into step 2.
+  function useBiz(id, opts) {
+    opts = opts || {};
+    var b = bizById(id); if (!b) return Promise.resolve();
+    if (opts.basics !== false) BASICS.forEach(function (k) { if (form.elements[k] && b.basics && b.basics[k] != null) form.elements[k].value = b.basics[k]; });
+    form.dispatchEvent(new Event("input"));
+    setActiveBiz(id);
+    var files = b.files || [], done = 0;
+    if (!files.length) { bizMsg("Using " + b.name + "."); return Promise.resolve(); }
+    bizMsg("Loading " + b.name + "'s brand files (0 of " + files.length + ")...");
+    items = [];
+    return files.reduce(function (chain, f) {
+      return chain.then(function () {
+        return bizFetchFile(id, f.f).then(function (blob) {
+          var file = new File([blob], f.name || "file", { type: f.type || blob.type || "" });
+          items.push({ id: ++seq, name: file.name, file: file, kind: f.kind || guessKind(file), bizFile: f.f });
+          done++; bizMsg("Loading " + b.name + "'s brand files (" + done + " of " + files.length + ")...");
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () {
+      renderAssets(); syncAssets(); drawBiz();
+      bizMsg((profileMode ? "Editing " + b.name + ". Change anything, then save in step 2. " : "") + "Using " + b.name + ": business info and " + done + " brand file" + (done === 1 ? "" : "s") + " are filled in." + (done < files.length ? " " + (files.length - done) + " could not be loaded." : ""));
+    });
+  }
+  function loadBizList() {
+    if (!signedIn() || !window.MMAuth) return Promise.resolve([]);
+    return MMAuth.post("?my=biz").then(function (res) { bizList = res.ok && Array.isArray(res.body.businesses) ? res.body.businesses : []; drawBiz(); return bizList; }).catch(function () { drawBiz(); return []; });
+  }
+  // Saves step 1 and the brand files: as an update to the business in use, or as a new business.
+  function saveBiz(asNew) {
+    var basics = {}; BASICS.forEach(function (k) { basics[k] = String(form.elements[k].value || "").trim(); });
+    if (!basics.business) { bizMsg("Add your business name in step 1 first.", "biz-save-msg"); return Promise.resolve(); }
+    var id = asNew ? "" : activeBiz, keep = [];
+    var btns = document.querySelectorAll("#biz-save button"); Array.prototype.forEach.call(btns, function (x) { x.disabled = true; });
+    bizMsg("Saving...", "biz-save-msg");
+    return MMAuth.post("?my=bizsave", { id: id, basics: basics }).then(function (res) {
+      if (!res.ok) throw new Error(res.body.error || "The profile was not saved.");
+      id = res.body.id;
+      var up = items.slice(0, 20), n = 0;
+      return up.reduce(function (chain, it) {
+        return chain.then(function () {
+          if (it.bizFile && !asNew && id === activeBiz) { keep.push(it.bizFile); return; }
+          var body = it.file ? Promise.resolve(it.file) : fetch(it.made).then(function (r) { return r.blob(); });
+          return body.then(function (blob) {
+            n++; bizMsg("Saving brand files (" + n + " of " + up.length + ")...", "biz-save-msg");
+            var q = "?my=bizfile&id=" + id + "&name=" + encodeURIComponent(it.name) + "&kind=" + it.kind + "&type=" + encodeURIComponent(blob.type || "");
+            return fetch(MMAuth.cfg.api + q, { method: "POST", headers: MMAuth.headers("application/octet-stream"), body: blob }).then(function (r) { return r.json().then(function (j) { if (r.ok && j.f) { keep.push(j.f); it.bizFile = j.f; } }); });
+          });
+        });
+      }, Promise.resolve()).then(function () { return MMAuth.post("?my=bizsave", { id: id, basics: basics, keep: keep }); });
+    }).then(function () {
+      activeBiz = id; setActiveBiz(id);
+      return loadBizList().then(function () {
+        bizMsg("Saved to your business profile for " + basics.business + ". Next time, it fills in for you.", "biz-save-msg");
+        if (profileMode) {
+          var done = document.getElementById("biz-done"); done.hidden = false; done.innerHTML = "";
+          var a1 = el("a", "btn small", "Start a campaign for " + basics.business); a1.href = "start.html?biz=" + encodeURIComponent(id);
+          var a2 = el("a", "btn ghost small", "Back to My campaigns"); a2.href = "account.html";
+          done.appendChild(a1); done.appendChild(a2);
+        }
+      });
+    }).catch(function (err) { bizMsg(err.message, "biz-save-msg"); })
+      .then(function () { Array.prototype.forEach.call(btns, function (x) { x.disabled = false; }); });
+  }
+  function newBiz() {
+    BASICS.forEach(function (k) { if (form.elements[k]) form.elements[k].value = ""; });
+    form.dispatchEvent(new Event("input"));
+    items = []; renderAssets(); syncAssets();
+    setActiveBiz("");
+    bizMsg(profileMode ? "" : "Fill in the new business below. In step 2, save it as a business profile so it's ready next time.");
+    var f = form.elements.business; if (f) f.focus();
+  }
+  function drawBiz() {
+    var on = signedIn() && !!window.MMAuth, box = document.getElementById("biz-pick"), save = document.getElementById("biz-save");
+    box.hidden = !on || profileMode; save.hidden = !on;
+    if (!on) return;
+    var cur = bizById(activeBiz), cards = document.getElementById("biz-cards");
+    document.getElementById("biz-none").hidden = !!bizList.length;
+    document.getElementById("biz-sub").hidden = !bizList.length;
+    cards.hidden = !bizList.length;
+    cards.innerHTML = "";
+    bizList.forEach(function (b) {
+      var c = el("button", "biz-card" + (b.id === activeBiz ? " on" : "")); c.type = "button"; c.setAttribute("aria-pressed", b.id === activeBiz ? "true" : "false");
+      c.appendChild(el("b", "", b.name));
+      var n = (b.files || []).length;
+      c.appendChild(el("small", "", (b.basics && b.basics.type ? b.basics.type + " · " : "") + n + " brand file" + (n === 1 ? "" : "s")));
+      if (b.id === activeBiz) c.appendChild(el("span", "biz-tick", "✓ In use"));
+      c.addEventListener("click", function () { useBiz(b.id); });
+      cards.appendChild(c);
+    });
+    var nw = el("button", "biz-card new" + (!cur && bizList.length && String(form.elements.business.value || "").trim() ? " on" : "")); nw.type = "button";
+    nw.appendChild(el("b", "", "➕ A new business")); nw.appendChild(el("small", "", "Start with empty business info"));
+    nw.addEventListener("click", newBiz); cards.appendChild(nw);
+    var upd = document.getElementById("biz-update"), asNew = document.getElementById("biz-asnew");
+    upd.hidden = !cur; if (cur) upd.textContent = "💾 Update " + cur.name + "'s profile";
+    asNew.textContent = cur ? "Save as a new business" : "💾 Save as a business profile";
+    asNew.className = cur ? "btn ghost small" : "btn small";
+    asNew.disabled = !cur && bizList.length >= 5;
+    if (!cur && bizList.length >= 5) bizMsg("You have 5 saved businesses, the most an account can keep. Delete one in My campaigns to save another.", "biz-save-msg");
+  }
+  // Profile mode (start.html?profile=new or ?profile=<id>): set up a business without starting a campaign.
+  var arrival = new URLSearchParams(location.search), profileMode = !!arrival.get("profile");
+  if (profileMode) {
+    document.body.classList.add("profile-mode");
+    var stash = {}; ["mailmind-brief", "mailmind-step", "mailmind-far"].forEach(function (k) { try { stash[k] = localStorage.getItem(k); } catch (e) {} });
+    // Editing a profile never changes a campaign that is in progress on this device.
+    window.addEventListener("pagehide", function () { Object.keys(stash).forEach(function (k) { try { if (stash[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, stash[k]); } catch (e) {} }); });
+    var eb = document.querySelector(".build-head .eyebrow"); if (eb) eb.textContent = "BUSINESS PROFILE";
+    var hero = document.querySelector(".build-head h1");
+    if (hero) hero.textContent = "Set up your business.";
+    var lead = hero && hero.parentNode.querySelector("p");
+    if (lead) lead.textContent = "Save your business info and brand files once. When you start a campaign, pick this business and everything fills in.";
+    document.getElementById("biz-save-title").textContent = "💾 Save your business profile";
+  }
+  document.getElementById("biz-update").addEventListener("click", function () { saveBiz(false); });
+  document.getElementById("biz-asnew").addEventListener("click", function () { saveBiz(true); });
+  // On arrival: a business from a link, a profile to set up, or the question in step 1.
+  loadBizList().then(function () {
+    var want = arrival.get("biz"), prof = arrival.get("profile");
+    if (prof) {
+      history.replaceState(null, "", location.pathname + "?profile=" + encodeURIComponent(prof));
+      if (prof !== "new" && bizById(prof)) useBiz(prof); else newBiz();
+      goStep(1, true); return;
+    }
+    if (want && bizById(want)) { history.replaceState(null, "", location.pathname); useBiz(want).then(function () { goStep(1, true); }); }
+    else if (!String(form.elements.business.value || "").trim()) setActiveBiz("");
+  }, function () { drawBiz(); });
   // ----- Reuse: a signed-in customer can start a new campaign from a past one. -----
   // Everything the owner chose is saved with the campaign (never uploaded files), and can be loaded back here.
   function checkedVals(name) { return Array.prototype.filter.call(form.querySelectorAll("[name='" + name + "']"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; }); }
@@ -2265,7 +2417,7 @@
     });
     return { v: 1, answers: answers, mode: mode(), gap: document.getElementById("dep-gap").value, deps: deps, dropped: dropped, purlQr: plan.purlQr !== false, purlBtn: plan.purlBtn !== false,
       stoprule: stopRule(), respdir: form.elements.respdir.value, respdetail: form.elements.respdetail.value, resp: respState, fmtSel: fmtSel,
-      finishes: checkedVals("finish"), kititems: checkedVals("kititem"), kitother: form.elements.kitother.value, otherformat: form.elements.otherformat.value, path: path || "custom", tpl: tplKey || "" };
+      biz: activeBiz, finishes: checkedVals("finish"), kititems: checkedVals("kititem"), kitother: form.elements.kitother.value, otherformat: form.elements.otherformat.value, path: path || "custom", tpl: tplKey || "" };
   }
   function setRadio(name, val) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (r) { r.checked = r.value === val; }); }
   function setChecks(name, vals) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (c) { if (!c.disabled) c.checked = (vals || []).indexOf(c.value) > -1; }); }
@@ -2291,11 +2443,13 @@
     setPath("custom");
     refresh();
     form.dispatchEvent(new Event("input"));
+    var fromBiz = s.biz && /^[a-f0-9]{16}$/.test(s.biz) ? s.biz : "";
+    if (fromBiz) loadBizList().then(function () { if (bizById(fromBiz)) useBiz(fromBiz, { basics: false }); });
     var bn = document.getElementById("reuse-banner");
     bn.hidden = false; bn.innerHTML = "";
     bn.appendChild(el("b", "", "♻️ Started from \u201C" + (name || "a past campaign") + "\u201D"));
     var ul = el("ul");
-    ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", "Add your brand assets again in step 2 (files are not saved with a campaign)." ].concat(s.dropped && s.dropped.length ? ["Upload your own files again for: " + s.dropped.join(", ") + "."] : []).forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", fromBiz ? "Your brand files load from your business profile." : "Add your brand assets again in step 2, or save them as a business profile so they fill in next time." ].concat(s.dropped && s.dropped.length ? ["Upload your own files again for: " + s.dropped.join(", ") + "."] : []).forEach(function (t) { ul.appendChild(el("li", "", t)); });
     bn.appendChild(ul);
     goStep(1, true);
     window.scrollTo({ top: 0, behavior: "smooth" });
