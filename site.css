@@ -378,7 +378,7 @@ figure.info { margin: 64px 0 0; background: #fff; border: 1px solid var(--line);
 
 /* Campaign builder */
 .subnote { font-size: 14px; font-weight: 400; color: var(--muted); }
-.starters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.starters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .starter { text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 12px; cursor: pointer; display: grid; gap: 4px; font: 400 13px Inter, Arial, sans-serif; color: var(--muted); }
 .starter b { color: var(--navy); font-size: 15px; } .starter .st-icons { font-size: 16px; color: var(--ink); }
 .starter:hover, .starter.on { border-color: var(--navy); background: #fffbe0; }
@@ -438,3 +438,5 @@ ol.map li.kt { border-left-color: #c2410c; }
 .send-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; }
 .mic.on { background: #fde8e4; color: #8a1f0f; border-color: #8a1f0f; }
 .change textarea { grid-column: 1 / -1; }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.bulk input { width: 70px; padding: 8px; font-size: 14px; } .bulk select { width: auto; padding: 8px; font-size: 14px; }

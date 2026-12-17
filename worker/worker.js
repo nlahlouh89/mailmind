@@ -74,7 +74,7 @@ var ROLE_TEXT = {
 };
 function roleFor(id, roles) {
   var r = roles && typeof roles === "object" ? String(roles[id] || "") : "";
-  return ROLE_TEXT[r] || ROLES[id.charAt(2)] || ROLE_TEXT.remind;
+  return ROLE_TEXT[r] || ROLES[id.replace(/^[a-z]+(\d+).*$/, "$1")] || ROLE_TEXT.remind;
 }
 var KIT = {
   f: function () { return sheet("the lid of a 9 x 6 x 2 in branded mailer box that holds a promotional kit, seen from above", 864, 576) + " This is the outside of the box. Strong brand presence: the logo large, one short teaser line that makes people want to open it, and on a white label area at lower right a return address, a postage box and " + ADDRESS + ". No prices or offer details on the outside."; },
@@ -85,12 +85,12 @@ function mailTask(id, spec) {
   spec = spec || {};
   var kind = MAILS[spec.format] ? spec.format : "postcard";
   var z = { size: line(spec.size, 40) || "6 x 9 in", w: px(spec.w, 864), h: px(spec.h, 576), w2: px(spec.w2, px(spec.w, 864)), h2: px(spec.h2, px(spec.h, 576)) };
-  return MAILS[kind][id.charAt(3)](z);
+  return MAILS[kind][id.slice(-1)](z);
 }
 function taskFor(id, spec, roles, kit) {
-  if (/^pc[1-5][fb]$/.test(id)) return mailTask(id, spec) + roleFor(id, roles);
-  if (/^kt[1-5][fb]$/.test(id)) return KIT[id.charAt(3)](line(kit, 300)) + roleFor(id, roles);
-  if (/^em[1-5]$/.test(id)) return EMAIL + " This is email " + id.charAt(2) + " of the campaign. Look at the campaign map in the brief to see which mail pieces or kits come before and after it, and refer to them naturally." + roleFor(id, roles);
+  if (/^pc([1-9]|1[0-2])[fb]$/.test(id)) return mailTask(id, spec) + roleFor(id, roles);
+  if (/^kt([1-9]|1[0-2])[fb]$/.test(id)) return KIT[id.slice(-1)](line(kit, 300)) + roleFor(id, roles);
+  if (/^em([1-9]|1[0-2])$/.test(id)) return EMAIL + " This is email " + id.slice(2) + " of the campaign. Look at the campaign map in the brief to see which mail pieces or kits come before and after it, and refer to them naturally." + roleFor(id, roles);
   return PIECES[id];
 }
 // What the press can add. Everything prints digitally, so these are specialty inks and simple after-press finishes.
@@ -525,7 +525,7 @@ export default {
       if (save === "done") {
         var note;
         try { note = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
-        var files = (Array.isArray(note.names) ? note.names : []).slice(0, 48).map(fileName).filter(function (n) { return n; }).map(function (n) {
+        var files = (Array.isArray(note.names) ? note.names : []).slice(0, 90).map(fileName).filter(function (n) { return n; }).map(function (n) {
           return { name: n, url: url.origin + "/file/" + id + "/" + encodeURIComponent(n) };
         });
         if (!files.length) return reply(200, { saved: false });
