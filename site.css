@@ -511,3 +511,14 @@ ol.deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .stop-opt b { color: var(--navy); font-size: 15px; }
 .stop-opt input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--navy); }
 .stop-opt:has(input:checked) { border-color: var(--navy); background: #fffbe0; }
+.resp { border: 2px solid var(--navy); border-radius: 12px; padding: 14px; margin-top: 10px; background: #fff; display: grid; gap: 12px; }
+.resp-h { color: var(--navy); font-size: 16px; }
+.resp-dirs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.resp-dir { position: relative; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; font-weight: 400; font-size: 13px; color: var(--muted); cursor: pointer; }
+.resp-dir input { position: absolute; opacity: 0; }
+.resp-dir b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 2px; }
+.resp-dir:has(input:checked) { border-color: var(--navy); background: #fffbe0; box-shadow: inset 0 -4px 0 var(--yellow); }
+.resp-dir:has(input:focus-visible) { outline: 3px solid var(--yellow); }
+.resp-row { display: grid; grid-template-columns: 150px 170px minmax(0, 1fr); gap: 12px; align-items: end; }
+ol.map li.resp-li { border-left-color: #1c6b3c; background: #f3faf5; }
+@media (max-width: 700px) { .resp-dirs, .resp-row { grid-template-columns: minmax(0, 1fr); } }

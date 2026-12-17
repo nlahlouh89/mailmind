@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=7">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -182,7 +182,22 @@
     <div class="stops" id="stops">
       <label class="stop-opt"><input type="radio" name="stoprule" value="all" checked><span><b>Stop all remaining touches for them</b> (recommended). No more mail or emails go to that person. They still get the confirmation and thank-you emails.</span></label>
       <label class="stop-opt"><input type="radio" name="stoprule" value="reminders"><span><b>Stop reminders, keep the rest</b>. Reminder and last-chance pieces stop. Newsletters, event invites and thank-you emails still go out.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="track"><span><b>Switch them to a responder track</b>. Stop the rest of the campaign for them and send something made for people who said yes: new messaging, another promotion or a different direction.</span></label>
       <label class="stop-opt"><input type="radio" name="stoprule" value="none"><span><b>Keep sending everything</b>. Everyone on the list gets every touch, even if they already responded.</span></label>
+    </div>
+    <div class="resp" id="resp" hidden>
+      <b class="resp-h">Your responder track</b>
+      <div class="resp-dirs" role="radiogroup" aria-label="What should change for people who respond?">
+        <label class="resp-dir"><input type="radio" name="respdir" value="modify" checked><span><b>✏️ Modify the messaging</b>Same timing, new words: thank them and keep them coming back.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="promo"><span><b>🎁 Add another promotion</b>Reward them with a second offer, like 15% off their next visit.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="direction"><span><b>🧭 Go a different direction</b>Ask for a review, invite them to a loyalty club, or promote something else.</span></label>
+      </div>
+      <label id="resp-detail-l"><span id="resp-detail-t">What should the new messages say? <small>optional</small></span><textarea name="respdetail" id="resp-detail" placeholder="Thank them for coming in and invite them back for date night"></textarea></label>
+      <div class="resp-row">
+        <label>How many touches<select name="respcount"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label>Send them as<select name="resptype"><option value="email" selected>Emails</option><option value="postcard">Postcards</option></select></label>
+        <label>First one goes out<span class="gap"><input type="number" name="respgap" min="1" max="90" value="7" aria-label="Days after they respond"> days after they respond</span></label>
+      </div>
     </div>
     <p class="filehint" id="stop-note"></p>
     </div>
@@ -787,11 +802,13 @@
       else if (m.type === "page" || m.type === "auto") later.push(m.k);
       else ids.push(m.k + "f", m.k + "b");
     });
+    ids = ids.concat(respIds());
     return ids.concat(later.sort(function (a, b) { return ["lp", "ty", "cfem", "tyem"].indexOf(a.replace(/\d+$/, "")) - ["lp", "ty", "cfem", "tyem"].indexOf(b.replace(/\d+$/, "")); }));
   }
   function followIds() { return keyed().filter(function (m) { return m.type === "page" || m.type === "auto"; }).map(function (m) { return m.k; }); }
   function roleMap() {
     var r = {};
+    respIds().forEach(function (x) { r[x] = "responder"; });
     keyed().forEach(function (m) { if (m.type === "email" || m.type === "page") r[m.k] = m.role; else if (m.type !== "auto") { r[m.k + "f"] = m.role; r[m.k + "b"] = m.role; } });
     return r;
   }
@@ -1049,7 +1066,7 @@
     var sel = fmtSel[f] || { size: SPECS[f].pick, paper: 0 }, z = SPECS[f].sizes[sel.size] || SPECS[f].sizes[0];
     return { format: f, size: z[0], w: z[1], h: z[2], w2: z[3] || z[1], h2: z[4] || z[2], paper: SPECS[f].papers[sel.paper] || SPECS[f].papers[0] };
   }
-  function specsMap() { var m = {}; keyed().forEach(function (x) { if (x.type === "mail") { m[x.k + "f"] = specFor(x.item); m[x.k + "b"] = m[x.k + "f"]; } }); return m; }
+  function specsMap() { var m = {}; respIds().forEach(function (x) { if (x.indexOf("rp") === 0) m[x] = specFor("postcard"); }); keyed().forEach(function (x) { if (x.type === "mail") { m[x.k + "f"] = specFor(x.item); m[x.k + "b"] = m[x.k + "f"]; } }); return m; }
   function spec() { var first = keyed().filter(function (x) { return x.type === "mail"; })[0]; return first ? specFor(first.item) : null; }
   function finishes() { return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
   function specText() {
@@ -1066,6 +1083,8 @@
   }
   function label(id) {
     var n = id.replace(/^[a-z]+(\d+).*$/, "$1"), side = id.slice(-1);
+    if (/^re\d$/.test(id)) return "Responder email " + n;
+    if (/^rp\d[fb]$/.test(id)) return "Responder postcard " + n + " " + SPECS.postcard.sides[side === "f" ? 0 : 1];
     if (/^(em\d+|lp\d*|ty|cfem|tyem)$/.test(id)) {
       var inf = (S && S.names && S.names[id]) || namesNow()[id], many = (S && S.names && S.names.lp2) || namesNow().lp2;
       if (inf) return id.indexOf("lp") === 0 && !many ? "pURL landing page" : inf.name;
@@ -1117,17 +1136,44 @@
     return d;
   }
   function scheduleLines() {
-    return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k) + (m.type === "auto" || m.type === "page" ? "" : ", job: " + ROLE_NAMES[m.role]); });
+    var r = responder(), extra = [];
+    if (r) for (var n = 1; n <= r.count; n++) extra.push((r.gap * n) + " days after someone responds: Responder " + (r.type === "email" ? "email " : "postcard ") + n + " (" + RESP_DIRS[r.dir].toLowerCase() + ")");
+    return campaignMap().map(function (m) { var d = dateFor(m.day); return (d ? shortDate(d) + " (day " + m.day + ")" : "Day " + m.day) + ": " + touchName(m.k) + " " + touchDoes(m.k) + (m.type === "auto" || m.type === "page" ? "" : ", job: " + ROLE_NAMES[m.role]); }).concat(extra);
   }
   // Response suppression: who stops getting touches once they respond.
   var STOP_TEXT = {
     all: "Stop all remaining touches for anyone who responds (scans, fills out the form or uses their code). They still get the confirmation and thank-you emails.",
     reminders: "Stop reminder and last-chance touches for anyone who responds. Newsletters, event invites and thank-you emails still go out.",
-    none: "Keep sending every touch to everyone, even after they respond."
+    none: "Keep sending every touch to everyone, even after they respond.",
+    track: "Stop the rest of the campaign for anyone who responds and switch them to a responder track."
   };
+  var RESP_DIRS = { modify: "Modify the messaging: thank them and keep them coming back", promo: "Add another promotion", direction: "Go a different direction" };
+  function responder() {
+    if (stopRule() !== "track") return null;
+    var t = form.elements.resptype.value === "postcard" && hasPrint() ? "postcard" : (form.elements.resptype.value === "postcard" ? "postcard" : "email");
+    return { dir: form.elements.respdir.value, detail: form.elements.respdetail.value.trim(), count: Math.max(1, Math.min(3, Number(form.elements.respcount.value) || 2)), type: t, gap: Math.max(1, Math.min(90, Number(form.elements.respgap.value) || 7)) };
+  }
+  function respIds() {
+    var r = responder(), out = [];
+    if (!r) return out;
+    for (var n = 1; n <= r.count; n++) { if (r.type === "email") out.push("re" + n); else out.push("rp" + n + "f", "rp" + n + "b"); }
+    return out;
+  }
+  function respText() {
+    var r = responder();
+    if (!r) return "";
+    return "Responder track: " + RESP_DIRS[r.dir] + (r.detail ? " (" + r.detail + ")" : "") + ". " + r.count + " " + (r.type === "email" ? "email" : "postcard") + (r.count > 1 ? "s" : "") + ", the first " + r.gap + " days after someone responds, then " + r.gap + " days apart.";
+  }
+  function drawResp() {
+    var on = stopRule() === "track", dir = form.elements.respdir.value;
+    document.getElementById("resp").hidden = !on;
+    document.getElementById("resp-detail-t").innerHTML = dir === "promo" ? "What is the new offer? <small>for example 15% off your next visit, or a free dessert with any entrée</small>" : dir === "direction" ? "What direction should it take? <small>for example ask for a Google review, or invite them to our loyalty club</small>" : "What should the new messages say? <small>optional</small>";
+    document.getElementById("resp-detail").placeholder = dir === "promo" ? "15% off your next visit, good for 60 days" : dir === "direction" ? "Ask for a Google review and invite them to our loyalty club" : "Thank them for coming in and invite them back for date night";
+  }
   function stopRule() { var r = form.elements.stoprule; return (r && r.value) || "all"; }
   function stopNote() {
     if (stopRule() === "none") return "";
+    if (stopRule() === "track") return respText() + (hasPrint() ? " Mail pieces from the main campaign stop if the person responds before that piece goes to print, about 5 business days before it lands." : "");
     return hasPrint() ? "Emails stop right away. Mail pieces stop if the person responds before that piece goes to print, about 5 business days before it lands." : "Emails stop right away when someone responds.";
   }
   function scheduleText() {
@@ -1159,13 +1205,23 @@
       what.appendChild(el("b", "", touchName(m.k))); what.appendChild(document.createTextNode(" " + touchDoes(m.k) + (m.type === "page" || m.type === "auto" ? "" : " · " + ROLE_NAMES[m.role])));
       li.appendChild(what); view.appendChild(li);
     });
-    var note2 = (followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "") + (stopRule() === "none" ? "Everyone gets every touch. " : stopRule() === "all" ? "Anyone who responds stops getting touches. " : "Anyone who responds stops getting reminders. ");
+    var rr = responder();
+    if (rr) for (var rn = 1; rn <= rr.count; rn++) {
+      var rli = el("li", "resp-li"), rw = el("span", "what");
+      rli.appendChild(el("span", "day", "+" + (rr.gap * rn) + " days")); rli.appendChild(el("span", "when", "after they respond"));
+      rw.appendChild(el("b", "", "Responder " + (rr.type === "email" ? "email " : "postcard ") + rn)); rw.appendChild(document.createTextNode(" · " + RESP_DIRS[rr.dir]));
+      rli.appendChild(rw); view.appendChild(rli);
+    }
+    var note2 = (followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "") + (stopRule() === "none" ? "Everyone gets every touch. " : stopRule() === "all" ? "Anyone who responds stops getting touches. " : stopRule() === "track" ? "Anyone who responds switches to the responder track. " : "Anyone who responds stops getting reminders. ");
+    drawResp();
     var sn = document.getElementById("stop-note"); if (sn) sn.textContent = stopNote();
     document.getElementById("map-note").textContent = note2 + "Day 0 is your " + (campaignType() === "email" ? "first send date" : "first in-home date") + ". You can change the map any time before you deploy.";
     form.elements.map.value = scheduleLines().join("; ");
     form.elements.timing.value = speed().text;
   }
   form.elements.inhome.addEventListener("change", drawSchedule);
+  ["respdir", "respcount", "resptype"].forEach(function (n) { Array.prototype.forEach.call(form.querySelectorAll("[name=" + n + "]"), function (r) { r.addEventListener("change", drawSchedule); }); });
+  form.elements.respgap.addEventListener("change", drawSchedule);
   Array.prototype.forEach.call(form.elements.stoprule, function (r) { r.addEventListener("change", function () { try { localStorage.setItem("mailmind-stop", stopRule()); } catch (e) {} drawSchedule(); }); });
   try { var savedStop = localStorage.getItem("mailmind-stop"); if (savedStop && STOP_TEXT[savedStop]) form.elements.stoprule.value = savedStop; } catch (e) {}
   drawBuilder(); drawSchedule(); setPath(path);
@@ -1183,6 +1239,8 @@
     var z = S && S.specs && S.specs[id];
     if (id.indexOf("pc") === 0 && z) return id.slice(-1) === "f" ? [z.w, z.h] : [z.w2, z.h2];
     if (id.indexOf("kt") === 0) return id.slice(-1) === "f" ? [864, 576] : [480, 672];
+    var zr = S && S.specs && S.specs[id];
+    if (id.indexOf("rp") === 0 && zr) return id.slice(-1) === "f" ? [zr.w, zr.h] : [zr.w2, zr.h2];
     return null;
   }
   // Designs are shown in a locked-down frame: no scripts can run in it, and the page can still read it back after an edit.
@@ -1400,7 +1458,7 @@
 
   // MailMind looks at the finished print designs and the owner's photos, and points to the exact spot each finish should go,
   // such as gloss on just the food in a photo. The owner says yes, no thanks, or asks for a different idea.
-  function printSides() { return S.ids.filter(function (x) { return /^(pc|kt)\d+[fb]$/.test(x) && S.html[x]; }); }
+  function printSides() { return S.ids.filter(function (x) { return /^(pc|kt|rp)\d+[fb]$/.test(x) && S.html[x]; }); }
   function finishPayload(extra) {
     var sides = printSides().slice(0, 4);
     return Object.assign({ step: "finish", html: sides.map(function (x) { return "=== PIECE " + x + " (" + label(x) + ") ===" + NL + withTokens(S.html[x]); }).join(NL + NL), sides: sides, chosen: finishes().join(", "), photos: assets.photos.slice(0, 3) }, S.base, extra || {});
@@ -1573,6 +1631,8 @@
       return;
     }
     if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
+    var rsp = responder();
+    if (rsp && rsp.dir !== "modify" && !rsp.detail) { note("err", "In part 4, describe your responder track: " + (rsp.dir === "promo" ? "what is the new offer?" : "what direction should it take?")); document.getElementById("resp").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (!path) { note("err", "In part 4, pick a template campaign or choose to customize your own."); document.getElementById("paths").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     // Pieces the owner uploaded as HTML are used as is; every uploaded item needs its file first.
     var own = {}, missing = [];
@@ -1582,7 +1642,7 @@
     var go = document.getElementById("go");
     go.disabled = true;
     S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
-    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
+    S.base = { code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], responder: responder(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       S.plan = plan;
