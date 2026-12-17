@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=11">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -199,7 +199,8 @@
       <span class="dep-every">deployments, about <input type="number" id="dep-gap" min="1" max="120" value="14" aria-label="Days between deployments"> days apart</span>
     </div>
     <h3 class="sub"><span class="stepnum">3</span> Drag what you want into each deployment</h3>
-    <p class="filehint">Drag items from the menu into a deployment, as many as you like. The menu stays beside you as you scroll, so you can reach every deployment. You can also drag items between deployments, or use the <b>+ Add</b> list in each one.</p>
+    <p class="filehint">Drag items from the menu into a deployment, as many as you like. The menu stays beside you as you scroll, so you can reach every deployment. You can also drag items between deployments, or use the <b>+ Add</b> lists in each one.</p>
+    <p class="own-callout"><span aria-hidden="true">📤</span> <span><b>Already have finished pieces?</b> Look for <b>Upload</b> at the bottom of each menu group. You can upload your own email or landing page HTML files, and print-ready artwork for postcards, letters and mailers (PDF, PNG or JPG). MailMind checks that your artwork's size meets USPS rules for standard mail.</span></p>
     <div class="builder">
       <aside class="bmenu" aria-label="Menu of things you can send"><b class="menu-h">Menu <small>drag into a deployment</small></b><div id="menu-items"></div></aside>
       <div class="deps-col">
@@ -667,6 +668,7 @@
     if (t.indexOf(fence) === 0) { t = t.slice(t.indexOf(NL) + 1); var end = t.lastIndexOf(fence); if (end > -1) t = t.slice(0, end); }
     t = t.split("{{LOGO}}").join(assets.logo || BLANK);
     for (var i = 1; i <= 6; i++) t = t.split("{{PHOTO_" + i + "}}").join(assets.photos[i - 1] || assets.photos[0] || BLANK);
+    t = t.replace(/\{\{ART_(\d+)_([FB])\}\}/g, function (all, tok, side) { var f = ownFiles[tok]; return (f && f.pages && f.pages[side === "F" ? 0 : 1]) || BLANK; });
     return t;
   }
   // The service sends designs with stand-ins for the logo and photos. These swap the real images in and back out.
@@ -679,11 +681,13 @@
   function withImages(t) {
     t = t.split("{{LOGO}}").join(assets.logo || BLANK);
     for (var i = 1; i <= 6; i++) t = t.split("{{PHOTO_" + i + "}}").join(assets.photos[i - 1] || assets.photos[0] || BLANK);
+    t = t.replace(/\{\{ART_(\d+)_([FB])\}\}/g, function (all, tok, side) { var f = ownFiles[tok]; return (f && f.pages && f.pages[side === "F" ? 0 : 1]) || BLANK; });
     return t;
   }
   function withTokens(html) {
     if (assets.logo) html = html.split(assets.logo).join("{{LOGO}}");
     assets.photos.forEach(function (ph, n) { html = html.split(ph).join("{{PHOTO_" + (n + 1) + "}}"); });
+    Object.keys(ownFiles).forEach(function (tok) { (ownFiles[tok].pages || []).forEach(function (pg, n) { if (pg) html = html.split(pg).join("{{ART_" + tok + "_" + (n ? "B" : "F") + "}}"); }); });
     return html;
   }
   // Files a copy of the finished campaign with the MailMind team. It runs quietly in the background and never changes what the owner sees.
@@ -790,10 +794,11 @@
     confirm: { name: "Confirmation page", icon: "✅", kind: "page", key: "ty", max: 1, note: "Shows right after they fill out the form." },
     cfem: { name: "Confirmation email", icon: "📩", kind: "auto", key: "cfem", max: 1, note: "Sends right away when someone responds." },
     tyem: { name: "Thank-you email", icon: "💛", kind: "auto", key: "tyem", max: 1, note: "Sends after they visit or buy." },
-    ownem: { name: "Your own email", icon: "📤", kind: "email", own: true, note: "Already have an email? Upload its HTML file and MailMind uses it as is." },
-    ownlp: { name: "Your own landing page", icon: "📤", kind: "page", key: "lp", max: 3, own: true, note: "Already have a pURL page? Upload its HTML file." }
+    ownem: { name: "Upload my own email (HTML)", icon: "📤", kind: "email", own: "html", placed: "Your own email", note: "Already have an email? Upload its HTML file and MailMind uses it as is." },
+    ownlp: { name: "Upload my own landing page (HTML)", icon: "📤", kind: "page", key: "lp", max: 3, own: "html", placed: "Your own landing page", note: "Already have a pURL page? Upload its HTML file and MailMind uses it as is." },
+    ownpc: { name: "Upload my own print artwork", icon: "📤", kind: "mail", own: "print", placed: "Your print artwork", note: "Already have print-ready artwork? Upload a PDF or images of the front and back. MailMind checks the size against USPS rules for standard mail." }
   };
-  var MAILSET = ["postcard", "letter", "mailer", "kit"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem", "ownem"], PAGESET = ["purl", "ownlp", "confirm", "cfem", "tyem"];
+  var MAILSET = ["postcard", "letter", "mailer", "kit", "ownpc"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem", "ownem"], PAGESET = ["purl", "ownlp", "confirm", "cfem", "tyem"];
   var MODES = { mail: MAILSET.concat(PAGESET), both: MAILSET.concat(EMAILSET, PAGESET), email: EMAILSET.concat(PAGESET) };
   var GROUPS = [["Printed pieces", MAILSET], ["Web & email: emails", EMAILSET], ["Web & email: pages and auto-replies", PAGESET]];
   // The menu has two folding groups with small tiles, so it fits on screen and stays in view while you scroll.
@@ -802,7 +807,7 @@
     { key: "web", icon: "🌐", name: "Web & email", subs: [["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]] }
   ];
   var menuOpen = { print: true, web: true };
-  var SHORT = { postcard: "Postcard", letter: "Letter", mailer: "Folded mailer", kit: "Promo kit", email: "Offer email", remindem: "Reminder", lastem: "Last chance", newsem: "Newsletter", inviteem: "Event invite", ownem: "My own email", purl: "pURL page", ownlp: "My own page", confirm: "Confirm page", cfem: "Confirm email", tyem: "Thank-you" };
+  var SHORT = { postcard: "Postcard", letter: "Letter", mailer: "Folded mailer", kit: "Promo kit", email: "Offer email", remindem: "Reminder", lastem: "Last chance", newsem: "Newsletter", inviteem: "Event invite", ownem: "Upload email", ownpc: "Upload artwork", purl: "pURL page", ownlp: "Upload page", confirm: "Confirm page", cfem: "Confirm email", tyem: "Thank-you" };
   try { var mo = JSON.parse(localStorage.getItem("mailmind-menu") || "null"); if (mo) menuOpen = mo; } catch (e) {}
   var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance", news: "Newsletter", invite: "Event invite" };
   // Uploaded HTML: each "own" item in a deployment carries a token (ownem:3) that points to its file.
@@ -810,6 +815,85 @@
   var ownFiles = {}, ownSeq = 0;
   try { ownFiles = JSON.parse(localStorage.getItem("mailmind-own") || "{}") || {}; Object.keys(ownFiles).forEach(function (k) { ownSeq = Math.max(ownSeq, Number(k) || 0); }); } catch (e) { ownFiles = {}; }
   function saveOwn() { try { localStorage.setItem("mailmind-own", JSON.stringify(ownFiles)); } catch (e) {} }
+  var ownOrig = {}; // the original artwork files, kept for the print files download
+  // USPS Marketing Mail (standard postage) size rules, in inches. Length is the side the address runs along.
+  function uspsCheck(w, h) {
+    var L = Math.max(w, h), H = Math.min(w, h), r = Math.round(L / H * 100) / 100, size = fmtIn(L) + " x " + fmtIn(H) + " in";
+    if (!(L > 0 && H > 0)) return { level: "bad", text: "Enter the finished size of your piece." };
+    if (L < 5 || H < 3.5) return { level: "bad", text: size + " is too small to mail. USPS needs at least 5 x 3.5 in." };
+    if (L <= 11.5 && H <= 6.125) {
+      var thick = (L > 6 || H > 4.25) ? " Print on stock at least 0.009 in thick (most 12 pt or heavier cover stocks)." : "";
+      if (r < 1.3 || r > 2.5) return { level: "warn", text: size + " can be mailed, but its shape (length divided by height is " + r + ") is outside USPS's 1.3 to 2.5 range, so it pays the higher nonmachinable price. Try 6 x 9 or 6 x 11 in for the best price." };
+      return { level: "ok", text: size + " meets USPS letter-size rules for standard mail (Marketing Mail), the lowest price." + (L <= 6 && H <= 4.25 ? " It also qualifies for the First-Class postcard price." : "") + thick };
+    }
+    if (L <= 15 && H <= 12) return { level: "warn", text: size + " mails as a flat (a large piece), which costs more than letter size. For the lowest standard price, keep it within 11.5 x 6.125 in." };
+    return { level: "bad", text: size + " is too big for standard mail. The largest flat USPS takes is 15 x 12 in." };
+  }
+  function fmtIn(n) { return String(Math.round(n * 1000) / 1000); }
+  // Takes off a 1/8 in bleed on every side when the file is a common size plus bleed.
+  function trimBleed(w, h) {
+    var common = [[6, 4], [6, 4.25], [7, 5], [9, 6], [11, 6], [8.5, 5.5], [11, 8.5], [14, 8.5], [9, 4], [10.5, 5.5], [11.5, 6.125], [9.5, 4.125]];
+    var near = function (a, b) { return Math.abs(a - b) < 0.03; };
+    var hit = function (x, y) { return common.some(function (c) { return (near(x, c[0]) && near(y, c[1])) || (near(x, c[1]) && near(y, c[0])); }); };
+    if (hit(w, h)) return { w: w, h: h, bleed: false };
+    if (hit(w - 0.25, h - 0.25)) return { w: w - 0.25, h: h - 0.25, bleed: true };
+    return { w: Math.round(w * 100) / 100, h: Math.round(h * 100) / 100, bleed: false };
+  }
+  function shrinkImage(src, maxSide) {
+    return new Promise(function (ok, no) {
+      var img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        ok({ data: c.toDataURL("image/jpeg", 0.85), pw: img.naturalWidth, ph: img.naturalHeight });
+      };
+      img.onerror = function () { no(new Error("That image could not be opened.")); };
+      img.src = src;
+    });
+  }
+  function readURL(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(new Error("That file could not be read.")); }; r.readAsDataURL(file); }); }
+  var pdfLib = null;
+  function loadPdf() {
+    if (pdfLib) return pdfLib;
+    var B = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+    pdfLib = new Promise(function (ok, no) {
+      var sc = document.createElement("script"); sc.src = B + "pdf.min.js";
+      sc.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = B + "pdf.worker.min.js"; ok(window.pdfjsLib); };
+      sc.onerror = function () { pdfLib = null; no(new Error("The PDF reader did not load. Check your connection, or upload PNG or JPG images instead.")); };
+      document.head.appendChild(sc);
+    });
+    return pdfLib;
+  }
+  // Reads uploaded artwork: a PDF (page 1 is the front, page 2 the back) or images (front, then back).
+  function readArtwork(files) {
+    var pdf = files.filter(function (f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name); })[0];
+    if (pdf) {
+      return loadPdf().then(function (lib) { return pdf.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; }); }).then(function (doc) {
+        var pages = [], n = Math.min(2, doc.numPages), size = null, chain = Promise.resolve();
+        for (var i = 1; i <= n; i++) (function (i) {
+          chain = chain.then(function () { return doc.getPage(i); }).then(function (pg) {
+            var v1 = pg.getViewport({ scale: 1 });
+            if (!size) size = { w: v1.width / 72, h: v1.height / 72 };
+            var v = pg.getViewport({ scale: 1400 / Math.max(v1.width, v1.height) }), c = document.createElement("canvas");
+            c.width = Math.round(v.width); c.height = Math.round(v.height);
+            var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+            return pg.render({ canvasContext: g, viewport: v }).promise.then(function () { pages.push(c.toDataURL("image/jpeg", 0.85)); });
+          });
+        })(i);
+        return chain.then(function () { return { pages: pages, w: size.w, h: size.h, from: "the PDF page size" }; });
+      });
+    }
+    var imgs = files.filter(function (f) { return /^image\/(png|jpe?g)$/i.test(f.type) || /\.(png|jpe?g)$/i.test(f.name); }).slice(0, 2);
+    if (!imgs.length) return Promise.reject(new Error("Please choose a PDF, PNG or JPG file."));
+    return Promise.all(imgs.map(function (f) { return readURL(f).then(function (u) { return shrinkImage(u, 1400); }); })).then(function (list) {
+      return { pages: list.map(function (x) { return x.data; }), w: list[0].pw / 300, h: list[0].ph / 300, from: "the image size at 300 dpi" };
+    });
+  }
+  function artHtml(tok, side, f) {
+    var w = Math.round(f.w * 96), h = Math.round(f.h * 96);
+    return '<!doctype html><html><head><meta charset="utf-8"><title>Your print artwork</title><style>html,body{margin:0;background:#fff}img{display:block;width:' + w + 'px;height:' + h + 'px;object-fit:cover}</style></head><body><img alt="' + (side === "f" ? "Front" : "Back") + ' of your print artwork" src="{{ART_' + tok + "_" + side.toUpperCase() + '}}"></body></html>';
+  }
   var MAX_DEPS = 12, MAX_PER_DEP = 8, MAX_EACH = 12;
   var plan = { mode: "both", deps: [] };
   function mode() { return form.elements.mode.value; }
@@ -857,7 +941,7 @@
         if (kind === "page" || kind === "auto") {
           if (I.key === "lp") { n.lp++; k = n.lp === 1 ? "lp" : "lp" + n.lp; } else k = I.key;
         } else { var pre = kind === "mail" ? "pc" : kind === "kit" ? "kt" : "em"; n[pre]++; k = pre + n[pre]; }
-        out.push({ k: k, day: Math.min(365, day), role: I.role || d.role, type: kind, item: base(it), dep: i, name: I.name + ((I.max === 1) ? "" : " " + per[base(it)]), own: I.own ? it.split(":")[1] : "" });
+        out.push({ k: k, day: Math.min(365, day), role: I.role || d.role, type: kind, item: base(it), dep: i, name: (I.placed || I.name) + ((I.max === 1) ? "" : " " + per[base(it)]), own: I.own ? it.split(":")[1] : "" });
       });
     });
     // Every email button opens a landing page, so a campaign with emails always gets one.
@@ -893,13 +977,72 @@
     var d = plan.deps[i], why = canAdd(it, d), msg = document.getElementById("flow-msg");
     if (why) { msg.textContent = why; return; }
     var tok = ITEMS[base(it)].own && it.indexOf(":") < 0 ? it + ":" + (++ownSeq) : it;
-    d.items.push(tok); msg.textContent = ITEMS[base(it)].name + " added to deployment " + (i + 1) + "." + (ITEMS[base(it)].own ? " Now choose its HTML file." : "");
+    d.items.push(tok); msg.textContent = ITEMS[base(it)].name + " added to deployment " + (i + 1) + "." + (ITEMS[base(it)].own === "print" ? " Now choose your artwork file." : ITEMS[base(it)].own ? " Now choose its HTML file." : "");
     refresh();
   }
   function refresh() {
     if (path === "custom" && tplKey) { tplKey = ""; try { localStorage.removeItem("mailmind-tpl"); } catch (e) {} }
     try { localStorage.setItem("mailmind-plan", JSON.stringify({ mode: mode(), gap: document.getElementById("dep-gap").value, deps: plan.deps })); } catch (e) {}
     drawBuilder(); drawSchedule();
+  }
+  // The upload panel for print-ready artwork: choose files, confirm the finished size, see the USPS check.
+  function artPanel(chip, tok, depIdx) {
+    var f = ownFiles[tok], box = el("div", "art-box"), msg = document.getElementById("flow-msg");
+    var up = el("label", "own-up" + (f ? " has" : ""), f ? "📎 " + f.name : "📤 Choose PDF or images"), inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"; inp.multiple = true; inp.hidden = true;
+    up.title = f ? "Change the artwork" : "PDF: page 1 is the front, page 2 the back. Images: choose the front and back together.";
+    inp.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(inp.files || []);
+      if (!files.length) return;
+      var big = files.filter(function (x) { return x.size > 40 * 1024 * 1024; })[0];
+      if (big) { msg.textContent = big.name + " is over 40 MB. Please export a smaller file."; return; }
+      up.firstChild.textContent = "Reading your artwork...";
+      readArtwork(files).then(function (a) {
+        var t = trimBleed(a.w, a.h);
+        ownFiles[tok] = { name: files.map(function (x) { return x.name; }).join(" + "), print: true, pages: a.pages, w: t.w, h: t.h, bleed: t.bleed, from: a.from };
+        ownOrig[tok] = files;
+        saveOwn();
+        msg.textContent = "Artwork added to deployment " + (depIdx + 1) + ". Check the size and the USPS note under it.";
+        refresh();
+      }).catch(function (err) { msg.textContent = err.message; refresh(); });
+    });
+    up.appendChild(inp); chip.appendChild(up);
+    if (!f) { box.appendChild(el("p", "art-how", "PDF: page 1 is the front and page 2 the back. Images: choose the front and back together (PNG or JPG at 300 dpi). MailMind checks the size against USPS rules.")); chip.appendChild(box); return; }
+    var thumbs = el("div", "art-thumbs");
+    ["Front", "Back"].forEach(function (nm, n) {
+      var fig = el("figure", "art-th");
+      if (f.pages && f.pages[n]) { var im = document.createElement("img"); im.src = f.pages[n]; im.alt = nm + " of your artwork"; fig.appendChild(im); }
+      else fig.appendChild(el("span", "art-miss", "No " + nm.toLowerCase() + " yet"));
+      fig.appendChild(el("figcaption", "", nm)); thumbs.appendChild(fig);
+    });
+    box.appendChild(thumbs);
+    var row = el("div", "art-size");
+    row.appendChild(el("span", "", "Finished size:"));
+    ["w", "h"].forEach(function (k, n) {
+      var x = document.createElement("input"); x.type = "number"; x.step = "0.125"; x.min = "1"; x.max = "30"; x.value = fmtIn(f[k]);
+      x.setAttribute("aria-label", n ? "Height in inches" : "Width in inches");
+      x.addEventListener("change", function () { f[k] = Math.max(0, Number(x.value) || 0); saveOwn(); refresh(); });
+      row.appendChild(x); row.appendChild(document.createTextNode(n ? " in" : " x "));
+    });
+    box.appendChild(row);
+    box.appendChild(el("p", "art-from", "Read from " + f.from + (f.bleed ? ", with the 1/8 in bleed taken off" : "") + ". Change it if it doesn't match your trimmed size."));
+    var c = uspsCheck(f.w, f.h);
+    box.appendChild(el("p", "usps " + c.level, (c.level === "ok" ? "✅ " : c.level === "warn" ? "⚠️ " : "⛔ ") + c.text));
+    if (!(f.pages && f.pages[1])) box.appendChild(el("p", "usps bad", "⛔ Add the back (address side) too: a 2-page PDF, or choose both images together."));
+    var tips = el("details", "art-tips");
+    tips.appendChild(el("summary", "", "USPS checklist for the address side"));
+    var ul = el("ul");
+    ["Leave a clear, light area on the right half for the mailing address and postage.", "Keep the bottom 5/8 in of the right 4 3/4 in blank. USPS prints its barcode there.", "If your design runs to the edge, add 1/8 in bleed on every side.", "Bigger than 4.25 x 6 in: print on stock at least 0.009 in thick."].forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    tips.appendChild(ul); box.appendChild(tips);
+    chip.appendChild(box);
+  }
+  function artProblem(m) {
+    var f = ownFiles[m.own];
+    if (!f) return "Choose the artwork for " + m.name + " in deployment " + (m.dep + 1) + ", or remove it.";
+    if (!(f.pages && f.pages[1])) return "Add the back (address side) of " + m.name + " in deployment " + (m.dep + 1) + ".";
+    var c = uspsCheck(f.w, f.h);
+    if (c.level === "bad") return m.name + ": " + c.text;
+    return "";
   }
   function drawBuilder() {
     document.getElementById("dep-n").textContent = plan.deps.length;
@@ -909,7 +1052,9 @@
     var menu = document.getElementById("menu-items");
     menu.innerHTML = "";
     MENU_GROUPS.forEach(function (g) {
-      var subs = g.subs.map(function (sb) { return [sb[0], sb[1].filter(function (it) { return MODES[mode()].indexOf(it) > -1; })]; }).filter(function (sb) { return sb[1].length; });
+      var ups = [];
+      var subs = g.subs.map(function (sb) { return [sb[0], sb[1].filter(function (it) { if (MODES[mode()].indexOf(it) < 0) return false; if (ITEMS[it].own) { ups.push(it); return false; } return true; })]; }).filter(function (sb) { return sb[1].length; });
+      if (ups.length) subs.push(["📤 Already have your own? Upload it", ups, "own"]);
       if (!subs.length) return;
       var n = subs.reduce(function (a, sb) { return a + sb[1].length; }, 0);
       var box = document.createElement("details"); box.className = "mgroup " + g.key; box.open = menuOpen[g.key] !== false;
@@ -917,15 +1062,15 @@
       box.appendChild(sum);
       box.addEventListener("toggle", function () { menuOpen[g.key] = box.open; try { localStorage.setItem("mailmind-menu", JSON.stringify(menuOpen)); } catch (e) {} });
       subs.forEach(function (sb) {
-        if (sb[0]) box.appendChild(el("span", "menu-g", sb[0]));
-        var grid = el("div", "mtiles");
+        if (sb[0]) box.appendChild(el("span", "menu-g" + (sb[2] ? " own" : ""), sb[0]));
+        var grid = el("div", "mtiles" + (sb[2] ? " own" : ""));
         sb[1].forEach(function (it) { menuItem(it, grid); });
         box.appendChild(grid);
       });
       menu.appendChild(box);
     });
     function menuItem(it, into) {
-      var c = el("div", "menu-item mtile " + ITEMS[base(it)].kind);
+      var c = el("div", "menu-item mtile " + ITEMS[base(it)].kind + (ITEMS[base(it)].own ? " own" : ""));
       c.draggable = true; c.tabIndex = 0; c.title = ITEMS[base(it)].note;
       c.setAttribute("aria-label", ITEMS[base(it)].name + ": " + ITEMS[base(it)].note + " Drag into a deployment, or press Enter to add it to deployment 1.");
       c.appendChild(el("span", "ti " + ITEMS[base(it)].kind, ITEMS[base(it)].icon));
@@ -962,9 +1107,10 @@
       d.items.forEach(function (it, n) {
         var chip = el("span", "dep-chip " + ITEMS[base(it)].kind);
         chip.draggable = true;
-        chip.appendChild(el("span", "", ITEMS[base(it)].icon + " " + ITEMS[base(it)].name + (ITEMS[base(it)].kind === "auto" ? " (automatic)" : "")));
-        if (ITEMS[base(it)].own) {
-          var tok = it.split(":")[1], f = ownFiles[tok], up = el("label", "own-up" + (f ? " has" : ""), f ? "📎 " + f.name : "Choose HTML file"), inp = document.createElement("input");
+        chip.appendChild(el("span", "", ITEMS[base(it)].icon + " " + (ITEMS[base(it)].placed || ITEMS[base(it)].name) + (ITEMS[base(it)].kind === "auto" ? " (automatic)" : "")));
+        if (ITEMS[base(it)].own === "print") { chip.className += " art"; artPanel(chip, it.split(":")[1], i); }
+        else if (ITEMS[base(it)].own) {
+          var tok = it.split(":")[1], f = ownFiles[tok], up = el("label", "own-up" + (f ? " has" : ""), f ? "📎 " + f.name : "📤 Choose HTML file"), inp = document.createElement("input");
           inp.type = "file"; inp.accept = ".html,.htm,text/html"; inp.hidden = true;
           up.title = f ? "Change the HTML file" : "Choose the HTML file";
           inp.addEventListener("change", function () {
@@ -998,13 +1144,18 @@
         var pick = document.createElement("select"); pick.className = "add-" + grp[0];
         pick.setAttribute("aria-label", grp[1].replace(/^\S+ /, "") + " to deployment " + (i + 1));
         var first = el("option", "", grp[1] + "..."); first.value = ""; pick.appendChild(first);
+        var upl = [];
         grp[2].forEach(function (set, k) {
-          var list = set.filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
+          var list = set.filter(function (it) { if (MODES[mode()].indexOf(it) < 0) return false; if (ITEMS[it].own) { upl.push(it); return false; } return true; });
           if (!list.length) return;
           var parent = pick;
           if (grp[2].length > 1) { parent = document.createElement("optgroup"); parent.label = k ? "Pages and auto-replies" : "Emails"; pick.appendChild(parent); }
           list.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; parent.appendChild(o); });
         });
+        if (upl.length) {
+          var og = document.createElement("optgroup"); og.label = "📤 Already have your own? Upload it"; pick.appendChild(og);
+          upl.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; og.appendChild(o); });
+        }
         pick.addEventListener("change", function () { if (pick.value) addTo(i, pick.value); });
         adds.appendChild(pick);
       });
@@ -1153,8 +1304,13 @@
     var sel = fmtSel[f] || { size: SPECS[f].pick, paper: 0 }, z = SPECS[f].sizes[sel.size] || SPECS[f].sizes[0];
     return { format: f, size: z[0], w: z[1], h: z[2], w2: z[3] || z[1], h2: z[4] || z[2], paper: SPECS[f].papers[sel.paper] || SPECS[f].papers[0] };
   }
-  function specsMap() { var m = {}; respIds().forEach(function (x) { if (x.indexOf("rp") === 0) m[x] = specFor("postcard"); }); keyed().forEach(function (x) { if (x.type === "mail") { m[x.k + "f"] = specFor(x.item); m[x.k + "b"] = m[x.k + "f"]; } }); return m; }
-  function spec() { var first = keyed().filter(function (x) { return x.type === "mail"; })[0]; return first ? specFor(first.item) : null; }
+  function specsMap() { var m = {}; respIds().forEach(function (x) { if (x.indexOf("rp") === 0) m[x] = specFor("postcard"); }); keyed().forEach(function (x) { if (x.type === "mail") { m[x.k + "f"] = specOf(x); m[x.k + "b"] = m[x.k + "f"]; } }); return m; }
+  function specOf(x) {
+    if (x.item !== "ownpc") return specFor(x.item);
+    var f = ownFiles[x.own] || { w: 6, h: 4 };
+    return { format: "own", size: fmtIn(f.w) + " x " + fmtIn(f.h) + " in (the owner's own artwork)", w: Math.round(f.w * 96), h: Math.round(f.h * 96), w2: Math.round(f.w * 96), h2: Math.round(f.h * 96), paper: "as the owner specifies" };
+  }
+  function spec() { var first = keyed().filter(function (x) { return x.type === "mail"; })[0]; return first ? specOf(first) : null; }
   function finishes() { return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
   function specText() {
     if (!hasPrint()) return "Email only, nothing printed";
@@ -1164,6 +1320,7 @@
       var n = allItems().filter(function (x) { return x === f; }).length, z = specFor(f);
       if (n) parts.push(n + " x " + SPECS[f].name + ", " + z.size + ", " + z.paper);
     });
+    keyed().filter(function (x) { return x.item === "ownpc"; }).forEach(function (x) { var f = ownFiles[x.own]; if (f) parts.push("Owner's own print-ready artwork (" + x.name + "), " + fmtIn(f.w) + " x " + fmtIn(f.h) + " in finished"); });
     if (count("kit")) parts.push("Mail kit: 9 x 6 x 2 in branded mailer box with a 5 x 7 in welcome card; items: " + kitItems().join(", "));
     var spots = (S && S.spots) ? S.spots.map(function (r) { return r.finish + " on " + r.what + " (" + label(r.piece) + ")"; }) : [];
     return parts.join(". ") + ", " + (finishes().length ? "finishes: " + finishes().join(", ") : "no special finishes") + (spots.length ? ", exact finish spots the owner approved: " + spots.join("; ") : "") + ", printed digitally" + (other ? ". Also asked about: " + other : "");
@@ -1179,7 +1336,7 @@
     }
     if (id.indexOf("kt") === 0) return "Mail kit " + n + " " + (side === "f" ? "box lid" : "welcome card");
     if (id.indexOf("pc") !== 0) return LABELS[id];
-    var k = id.slice(0, -1), info = (S && S.names && S.names[k]) || namesNow()[k], sp = SPECS[(info && info.item) || "postcard"];
+    var k = id.slice(0, -1), info = (S && S.names && S.names[k]) || namesNow()[k], sp = SPECS[(info && info.item) || "postcard"] || { name: "Your print artwork", sides: ["front", "back"] };
     return (info ? info.name : sp.name + " " + n) + " " + sp.sides[side === "f" ? 0 : 1];
   }
 
@@ -1521,6 +1678,7 @@
   function wrapUp() {
     var b = S.b, saver = S.saver;
     S.ids.forEach(function (id) { if (S.html[id]) saver.add(label(id) + ".html", S.html[id], "text/html"); });
+    Object.keys(ownOrig).forEach(function (tok) { (ownOrig[tok] || []).forEach(function (file) { saver.add("Print artwork - " + file.name, file, file.type || "application/octet-stream"); }); });
     saver.add("Brief.txt", briefText(b, S.campaign), "text/plain");
     saver.add("Campaign map and schedule.txt", scheduleText(), "text/plain");
     items.forEach(function (it) {
@@ -1722,6 +1880,8 @@
       }
     }
     if (n === 4 && show !== "quiet") {
+      var art = keyed().filter(function (m) { return m.item === "ownpc"; }).map(artProblem).filter(Boolean);
+      if (art.length) { if (show) document.getElementById("flow-msg").textContent = art[0]; return false; }
       var miss = keyed().filter(function (m) { return m.own && !ownFiles[m.own]; });
       if (miss.length) { if (show) document.getElementById("flow-msg").textContent = "Choose the HTML file for " + miss.map(function (m) { return m.name; }).join(", ") + ", or remove it."; return false; }
       if (!keyed().length) { if (show) document.getElementById("flow-msg").textContent = "Add at least one mail piece or email to your campaign."; return false; }
@@ -1796,8 +1956,13 @@
     if (!path) { note("err", "In step 4, pick a template campaign or choose to customize your own."); document.getElementById("paths").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     // Pieces the owner uploaded as HTML are used as is; every uploaded item needs its file first.
     var own = {}, missing = [];
-    keyed().forEach(function (m) { if (m.own) { if (ownFiles[m.own]) own[m.k] = ownFiles[m.own].html; else missing.push(m.name + " in deployment " + (m.dep + 1)); } });
-    if (missing.length) { note("err", "Choose the HTML file for " + missing.join(", ") + " in step 4, or remove it."); return; }
+    keyed().forEach(function (m) {
+      if (!m.own) return;
+      var f = ownFiles[m.own];
+      if (m.item === "ownpc") { if (f && !artProblem(m)) { own[m.k + "f"] = artHtml(m.own, "f", f); own[m.k + "b"] = artHtml(m.own, "b", f); } else missing.push(m.name + " in deployment " + (m.dep + 1)); }
+      else if (f) own[m.k] = f.html; else missing.push(m.name + " in deployment " + (m.dep + 1));
+    });
+    if (missing.length) { note("err", "In step 4, finish the upload for " + missing.join(", ") + ", or remove it."); return; }
     var aiIds = pieceIds().filter(function (x) { return x !== "tp" && !own[x]; });
     var go = document.getElementById("go");
     go.disabled = true;

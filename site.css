@@ -636,3 +636,27 @@ main#build { max-width: 1040px; }
 .dep-adds select.add-print { border: 1px dashed var(--navy); }
 .dep-adds select.add-web { border: 1px dashed #c9a400; }
 .menu-item.mtile.kit { grid-template-columns: 26px minmax(0, 1fr); align-items: center; padding: 4px 6px; }
+/* Upload your own: clearly marked in the menu, the add lists and the deployments */
+.own-callout { display: flex; gap: 10px; align-items: flex-start; background: #fff8d6; border: 1px solid #f0d36a; border-radius: 12px; padding: 10px 14px; margin: 6px 0 14px; font-size: 14px; color: var(--navy); }
+.own-callout > span:first-child { font-size: 20px; line-height: 1.2; }
+.menu-g.own { color: var(--navy); background: #fff8d6; border-radius: 8px; padding: 4px 8px; margin-top: 4px; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 800; }
+.menu-item.mtile.own { border: 1.5px dashed var(--navy); background: #fffdf2; }
+.menu-item.mtile.own .ti { background: #ffe680; }
+.menu-item.mtile.own b { color: var(--navy); }
+.dep-chip.art { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; border: 1.5px dashed var(--navy); background: #fffdf2; border-radius: 14px; padding: 8px 10px; }
+.dep-chip.art .chip-x { margin-left: auto; }
+.art-box { flex-basis: 100%; display: grid; gap: 6px; font-size: 13px; }
+.art-how, .art-from { margin: 0; color: var(--muted); font-size: 12.5px; }
+.art-thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
+.art-th { margin: 0; display: grid; gap: 2px; justify-items: center; font-size: 12px; font-weight: 700; color: var(--navy); }
+.art-th img { max-width: 150px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.12); background: #fff; }
+.art-miss { display: grid; place-items: center; width: 150px; height: 100px; border: 1.5px dashed #c33; border-radius: 4px; color: #a22; font-weight: 700; font-size: 12px; background: #fff5f5; }
+.art-size { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; color: var(--navy); }
+.art-size input { width: 70px; padding: 4px 6px; }
+.usps { margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; }
+.usps.ok { background: #e8f6ec; color: #1d5c32; }
+.usps.warn { background: #fff4d9; color: #6b4b00; }
+.usps.bad { background: #fde8e8; color: #8a1f1f; }
+.art-tips summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: 12.5px; }
+.art-tips ul { margin: 4px 0 0 18px; padding: 0; font-size: 12.5px; }
+.dep-chip.art .art-box { order: 5; } .menu-g.own + .mtiles.own { margin-top: 2px; }
