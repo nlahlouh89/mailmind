@@ -377,6 +377,24 @@ export default {
         }
         return reply(200, { sent: true });
       }
+      if (auth === "team") {
+        // Team sign-in: an email already on the customer list plus the team invite code. No email is sent,
+        // so the team can get in even when the email automation is down.
+        var wanted = cleanEmail(ab.email);
+        if (!wanted) return reply(400, { error: "Please enter a valid email address." });
+        // At most 8 wrong codes in 10 minutes for each email, so the code cannot be guessed by trying over and over.
+        var tryKey = "tt/" + wanted, tries = Number(await env.STORE.get(tryKey)) || 0;
+        if (tries >= 8) return reply(429, { error: "Too many tries. Please wait 10 minutes and try again." });
+        if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) {
+          await env.STORE.put(tryKey, String(tries + 1), { expirationTtl: 600 });
+          return reply(401, { error: "That invite code is not right." });
+        }
+        var member = await env.STORE.get("u/" + wanted, { type: "json" });
+        if (!member) return reply(404, { error: "That email is not on the customer list yet. Add it on the team page first." });
+        var tsid = randomHex(24);
+        await env.STORE.put("s/" + (await hashed(tsid)), JSON.stringify({ email: wanted, created: Date.now(), by: "team" }), { expirationTtl: 2592000 });
+        return reply(200, { session: tsid, email: wanted, name: member.name || "" });
+      }
       if (auth === "finish") {
         var tok = String(ab.token || "");
         if (!TOKEN_RULE.test(tok)) return reply(400, LINK_GONE);
