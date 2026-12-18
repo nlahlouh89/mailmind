@@ -248,72 +248,141 @@
   document.body.appendChild(panel); document.body.appendChild(btn);
 
   // ----- Site tour -----
-  var TOURED = "mailmind-toured";
+  // One ordered walk through the whole site: the pages, then building a campaign step by step, then the account.
+  // It moves from page to page by itself and remembers its place in this tab.
+  var TOURED = "mailmind-toured", AT = "mm_tour_at";
+  var SIGNED_OUT = "You see this part after you sign in. ";
   var STEPS = [
-    { sel: "#wiz", title: "Six short steps", text: "This bar shows every step and what's coming next. A green check means a step is done. Click any step to jump back to it." },
-    { sel: ".wstep:not([hidden]) .reqnote", title: "Required fields", text: "Fields with a red * are required. Everything else is optional, so skip anything you don't know yet." },
-    { sel: ".wstep:not([hidden]) details.more, .wstep:not([hidden]) .lead", title: "More options", text: "Extra questions hide under More options, so each step stays short. Open them only if you want to." },
-    { sel: ".wstep:not([hidden]) .wnext, .wstep:not([hidden]) #go", title: "Next and Back", text: "Press Next when you're ready. It checks your required fields first. Your answers are saved on this device as you go." },
-    { sel: "#mm-help-btn", title: "Help is always here", text: "Stuck or curious? Ask the MailMind AI Help Agent anything about the site or your campaign." },
-    { sel: "#nav-account", title: "Save your campaigns", text: "Sign in to keep every campaign in My campaigns and skip the invite code. That's the tour. Have fun building!" }
+    // 1. The pages
+    { page: "index", part: "The pages", sel: null, title: "Welcome to MailMind", text: "This tour goes in order: first the pages, then building a campaign step by step, then what your account can do. Press Next to move on, Back to go back, or Skip tour to stop." },
+    { page: "index", part: "The pages", sel: "header.nav .menu", title: "The menu", text: "Every page is one click away up here. The tour will take you through them in this order." },
+    { page: "index", part: "The pages", sel: "figure.info h3", title: "Home: the short version", text: "The home page shows how a campaign moves, in five steps, and which steps are yours. Below it are doors to each page." },
+    { page: "what-we-do", part: "The pages", sel: ".page-head h1", title: "What we do", text: "This page shows what you get: a targeting plan, the words, the designs, follow-up emails, a web page and tracking." },
+    { page: "what-we-do", part: "The pages", sel: "figure.info h3", title: "What's in a campaign", text: "Scroll this page to see what a full campaign includes, a labelled sample mail piece, and the mail formats, papers and finishes you can pick." },
+    { page: "why-it-matters", part: "The pages", sel: ".versus", title: "Why it matters", text: "The old way and the MailMind way, side by side. Further down: one flyer against a planned campaign, and what tracking lets you see." },
+    { page: "how-it-works", part: "The pages", sel: ".page-head h1", title: "How it works", text: "The whole journey from your first answer to mail in mailboxes, how long each part takes, and how a response gets counted." },
+    // 2. Building a campaign
+    { page: "start", part: "Build a campaign", sel: "#wiz", title: "Six steps, one at a time", text: "This is where you build a campaign. The bar shows all six steps. A green check means a step is done, and you can click a finished step to go back to it. Your answers are saved on this device as you go." },
+    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="1"]', title: "Step 1: Your business", text: "Your name, address, phone, website and email. These go on every piece so people can reach you. If you are signed in and saved a business, pick it and this step fills itself in." },
+    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="2"]', title: "Step 2: Your brand", text: "One upload box for everything: logos, photos, brand guide and fonts. Drop them all in together. Nothing here is required. No logo yet? You can make a starter logo on this step." },
+    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="3"]', title: "Step 3: Your offer", text: "What you are promoting and the deal, such as 20% off a first visit. Short answers are fine. This is what the mail piece asks people to do, so one clear offer works best." },
+    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="4"]', title: "Step 4: Your campaign", text: "Choose a ready-made template or build your own mix of mailings, emails and pages. The most popular template is already picked, so you can just press Next. Format, size, paper and finishes are here too. Finishes are optional and add cost." },
+    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="5"]', title: "Step 5: Your timing", text: "The in-home date is the day your first piece should land in mailboxes. It is not the day it ships. Everything is planned backward from that date, and a sooner date can add a rush charge, which the page shows you." },
+    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="6"]', title: "Step 6: Review and generate", text: "Check your answers, tick the permission box and press Generate. Signed in? You do not need an invite code. Nothing prints at this point. You get designs to look at first." },
+    { page: "start", part: "Build a campaign", sel: ".wstep:not([hidden]) .reqnote", title: "Required fields", text: "A red * means a field is required. Everything else is optional, so skip anything you do not know yet." },
+    { page: "start", part: "Build a campaign", sel: ".wstep:not([hidden]) .wnext, .wstep:not([hidden]) #go", title: "Next and Back", text: "Next checks the required fields and moves you on. Back never loses your answers." },
+    { page: "start", part: "Build a campaign", sel: null, title: "After you press Generate", text: "MailMind makes three design looks. Pick one and the rest of the campaign is made to match. You can then edit any piece, see finishing ideas, and press Deploy to send it to the MailMind team. You approve a print proof before anything prints." },
+    { page: "start", part: "Build a campaign", sel: "#mm-help-btn", title: "Help is always here", text: "Stuck on any step? Ask the MailMind AI Help Agent. It can answer questions about the site and your campaign." },
+    // 3. Your account
+    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #h-who, #v-signin:not([hidden]) #f-signin", title: "Your account", text: "Sign in with your email to open My campaigns. Signed in, every campaign is saved here and you skip the invite code." },
+    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #d-biz", title: "Business profiles", text: "Save each business once, with its info and brand files. Start a campaign from a profile and steps 1 and 2 are filled in for you. You can keep up to 5.", off: true },
+    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #dash:not([hidden])", title: "Your dashboard", text: "Live numbers for your campaigns: how many people are on your lists, how many responded, the response rate and visits. You can see them by campaign, by day and by what brought people in, so you know what is paying off.", off: true },
+    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #l-active", title: "Active campaigns", text: "Every campaign that is running, with its schedule, any print proof waiting for your OK, and a link to its results.", off: true },
+    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #d-prev", title: "Campaign history", text: "Finished campaigns stay here with their results, so you can look back at what worked.", off: true },
+    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) .reuse", title: "Start from a past campaign", text: "Press \"Use as a starting point\" on any campaign to begin a new one with the same answers already filled in. Change what you need and generate.", off: true },
+    { page: "account", part: "Your account", sel: null, title: "That's the tour", text: "You can take it again any time from Take a tour in the menu. Ready? Start a campaign from the button at the top of any page." }
   ];
+  var FILES = { index: "index.html", "what-we-do": "what-we-do.html", "why-it-matters": "why-it-matters.html", "how-it-works": "how-it-works.html", start: "start.html", account: "account.html" };
   var tourBox = null, tourAt = 0;
   function visible(e) { return e && e.offsetParent !== null && e.getBoundingClientRect().width > 0; }
-  function pick(sel) { var all = document.querySelectorAll(sel); for (var i = 0; i < all.length; i++) if (visible(all[i])) return all[i]; return null; }
+  function pick(sel) { if (!sel) return null; var all = document.querySelectorAll(sel); for (var i = 0; i < all.length; i++) if (visible(all[i])) return all[i]; return null; }
+  function remember(i) { try { if (i === null) sessionStorage.removeItem(AT); else sessionStorage.setItem(AT, String(i)); } catch (e) {} }
+  function remembered() { try { var v = sessionStorage.getItem(AT); return v === null ? -1 : Number(v); } catch (e) { return -1; } }
+  function tourStyles() {
+    if (document.getElementById("mmt-style")) return;
+    var st = document.createElement("style"); st.id = "mmt-style";
+    st.textContent = ".mmt{position:fixed;inset:0;z-index:2147483000;pointer-events:none}" +
+      ".mmt-ring{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #ffde17,0 0 0 9999px rgba(20,20,45,.55);transition:all .25s ease;pointer-events:none}" +
+      ".mmt-ring.none{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(20,20,45,.55)}" +
+      ".mmt-card{position:fixed;pointer-events:auto;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,0,0,.3);display:grid;gap:6px;font-family:Inter,Arial,sans-serif;max-height:calc(100vh - 24px);overflow:auto}" +
+      ".mmt-count{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5b5a72}" +
+      ".mmt-title{color:#221f5e;font-size:18px}.mmt-text{margin:0;font-size:15px;line-height:1.5;color:#1c1b2e}" +
+      ".mmt-bar{height:6px;border-radius:3px;background:#e6e5f3;overflow:hidden;margin:2px 0 4px}.mmt-bar i{display:block;height:100%;background:#221f5e;border-radius:3px}" +
+      ".mmt-btns{display:flex;align-items:center;gap:8px;margin-top:8px}.mmt-btns span{flex:1}" +
+      ".mmt-btns button{font:600 14px Inter,Arial,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;border:2px solid #221f5e;min-height:40px}" +
+      ".mmt-next{background:#221f5e;color:#fff}.mmt-back{background:#fff;color:#221f5e}.mmt-back:disabled{opacity:.4;cursor:default}" +
+      ".mmt-btns .mmt-skip{border:0;background:none;color:#5b5a72;font-size:13px;text-decoration:underline;padding:0;min-height:0}" +
+      ".mmt-btns button:focus-visible{outline:3px solid #ffde17;outline-offset:2px}" +
+      "@media (prefers-reduced-motion: reduce){.mmt-ring{transition:none}}";
+    document.head.appendChild(st);
+  }
   function endTour() {
     try { localStorage.setItem(TOURED, "1"); } catch (e) {}
+    remember(null);
     if (tourBox) { tourBox.remove(); tourBox = null; }
     window.removeEventListener("resize", placeTour); window.removeEventListener("scroll", placeTour);
   }
   function placeTour() {
     if (!tourBox) return;
     var s = STEPS[tourAt], t = pick(s.sel), ring = tourBox.querySelector(".mmt-ring"), card = tourBox.querySelector(".mmt-card");
-    if (!t) return;
-    var r = t.getBoundingClientRect(), pad = 6;
-    ring.style.left = (r.left - pad) + "px"; ring.style.top = (r.top - pad) + "px"; ring.style.width = (r.width + pad * 2) + "px"; ring.style.height = (r.height + pad * 2) + "px";
-    var cw = Math.min(340, window.innerWidth - 24), below = r.bottom + 14 + 190 < window.innerHeight;
+    var cw = Math.min(360, window.innerWidth - 24);
     card.style.width = cw + "px";
+    if (!t) {
+      // Nothing to point at on this page right now: show the card in the middle.
+      ring.className = "mmt-ring none";
+      card.style.left = Math.max(12, (window.innerWidth - cw) / 2) + "px";
+      card.style.top = Math.max(12, (window.innerHeight - card.offsetHeight) / 2) + "px";
+      return;
+    }
+    ring.className = "mmt-ring";
+    var r = t.getBoundingClientRect(), pad = 6;
+    var top = Math.max(4, r.top - pad), bottom = Math.min(window.innerHeight - 4, r.bottom + pad);
+    ring.style.left = Math.max(4, r.left - pad) + "px"; ring.style.top = top + "px";
+    ring.style.width = (Math.min(window.innerWidth - 4, r.right + pad) - Math.max(4, r.left - pad)) + "px"; ring.style.height = Math.max(0, bottom - top) + "px";
+    var h = card.offsetHeight, below = bottom + 14 + h < window.innerHeight, above = top - 14 - h > 0;
     card.style.left = Math.max(12, Math.min(window.innerWidth - cw - 12, r.left + r.width / 2 - cw / 2)) + "px";
-    card.style.top = (below ? r.bottom + 14 : Math.max(12, r.top - 14 - card.offsetHeight)) + "px";
+    card.style.top = (below ? bottom + 14 : above ? top - 14 - h : Math.max(12, window.innerHeight - h - 12)) + "px";
   }
   function showTour(i) {
     var total = STEPS.length;
-    while (i < total && !pick(STEPS[i].sel)) i++;
+    if (i < 0) i = 0;
     if (i >= total) { endTour(); return; }
-    tourAt = i;
-    var s = STEPS[i], t = pick(s.sel);
-    t.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
-    tourBox.querySelector(".mmt-count").textContent = "Tour " + (i + 1) + " of " + total;
+    var s = STEPS[i];
+    // The next stop is on another page: remember the place and go there.
+    if (s.page !== PAGE) { remember(i); location.href = FILES[s.page]; return; }
+    tourAt = i; remember(i);
+    var t = pick(s.sel);
+    if (t) t.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+    tourBox.querySelector(".mmt-count").textContent = s.part + " \u00b7 " + (i + 1) + " of " + total;
+    tourBox.querySelector(".mmt-bar i").style.width = Math.round((i + 1) / total * 100) + "%";
     tourBox.querySelector(".mmt-title").textContent = s.title;
-    tourBox.querySelector(".mmt-text").textContent = s.text;
+    tourBox.querySelector(".mmt-text").textContent = (!t && s.off ? SIGNED_OUT : "") + s.text;
     tourBox.querySelector(".mmt-back").disabled = i === 0;
     tourBox.querySelector(".mmt-next").textContent = i === total - 1 ? "Done" : "Next";
-    setTimeout(placeTour, 30);
+    placeTour(); setTimeout(placeTour, 60); setTimeout(placeTour, 400);
     tourBox.querySelector(".mmt-next").focus();
   }
-  function startTour() {
-    if (PAGE !== "start") { location.href = "start.html?tour=1"; return; }
-    if (tourBox) return;
-    open(false);
-    tourBox = el("div", "mmt");
-    tourBox.innerHTML = '<div class="mmt-ring" aria-hidden="true"></div><div class="mmt-card" role="dialog" aria-modal="true" aria-labelledby="mmt-title"><span class="mmt-count"></span><b class="mmt-title" id="mmt-title"></b><p class="mmt-text"></p><div class="mmt-btns"><button type="button" class="mmt-skip">Skip tour</button><span></span><button type="button" class="btn ghost small mmt-back">Back</button><button type="button" class="btn small mmt-next">Next</button></div></div>';
-    document.body.appendChild(tourBox);
-    tourBox.querySelector(".mmt-skip").addEventListener("click", endTour);
-    tourBox.querySelector(".mmt-back").addEventListener("click", function () { var j = tourAt - 1; while (j > 0 && !pick(STEPS[j].sel)) j--; showTour(Math.max(0, j)); });
-    tourBox.querySelector(".mmt-next").addEventListener("click", function () { if (tourAt >= STEPS.length - 1) endTour(); else showTour(tourAt + 1); });
-    tourBox.addEventListener("keydown", function (e) { if (e.key === "Escape") endTour(); });
-    window.addEventListener("resize", placeTour); window.addEventListener("scroll", placeTour, { passive: true });
-    showTour(0);
+  function startTour(from) {
+    var i = typeof from === "number" ? from : 0;
+    if (STEPS[i].page !== PAGE) { remember(i); location.href = FILES[STEPS[i].page]; return; }
+    if (!tourBox) {
+      open(false);
+      tourStyles();
+      tourBox = el("div", "mmt");
+      tourBox.innerHTML = '<div class="mmt-ring" aria-hidden="true"></div><div class="mmt-card" role="dialog" aria-modal="true" aria-labelledby="mmt-title"><span class="mmt-count"></span><div class="mmt-bar" aria-hidden="true"><i></i></div><b class="mmt-title" id="mmt-title"></b><p class="mmt-text" aria-live="polite"></p><div class="mmt-btns"><button type="button" class="mmt-skip">Skip tour</button><span></span><button type="button" class="mmt-back">Back</button><button type="button" class="mmt-next">Next</button></div></div>';
+      document.body.appendChild(tourBox);
+      tourBox.querySelector(".mmt-skip").addEventListener("click", endTour);
+      tourBox.querySelector(".mmt-back").addEventListener("click", function () { showTour(tourAt - 1); });
+      tourBox.querySelector(".mmt-next").addEventListener("click", function () { if (tourAt >= STEPS.length - 1) endTour(); else showTour(tourAt + 1); });
+      tourBox.addEventListener("keydown", function (e) { if (e.key === "Escape") endTour(); });
+      window.addEventListener("resize", placeTour); window.addEventListener("scroll", placeTour, { passive: true });
+    }
+    showTour(i);
   }
   window.MMTour = { start: startTour };
-  // "Take a tour" in the top menu on every page.
+  // "Take a tour" in the top menu on every page starts from the beginning.
   Array.prototype.forEach.call(document.querySelectorAll("a.tour-link"), function (a) {
-    a.addEventListener("click", function (e) { if (PAGE === "start") { e.preventDefault(); startTour(); } });
+    a.addEventListener("click", function (e) { e.preventDefault(); startTour(0); });
   });
-  // The tour opens by itself once for a signed-in customer's first visit, or when asked for with ?tour=1.
-  if (PAGE === "start") {
-    var asked = /[?&]tour=1/.test(location.search), seen = false, signed = false;
+  // Pick the tour back up after it moved to this page, start it when asked for with ?tour=1,
+  // or open the campaign part once for a signed-in customer's first visit to the builder.
+  (function () {
+    var at = remembered(), asked = /[?&]tour=1/.test(location.search), seen = false, signed = false, firstBuild = 0;
     try { seen = localStorage.getItem(TOURED) === "1"; signed = !!(window.MMAuth && MMAuth.get()); } catch (e) {}
-    if (asked || (signed && !seen)) setTimeout(startTour, 700);
-  }
+    while (firstBuild < STEPS.length && STEPS[firstBuild].page !== "start") firstBuild++;
+    if (asked) { setTimeout(function () { startTour(0); }, 400); return; }
+    if (at >= 0 && at < STEPS.length && STEPS[at].page === PAGE) { setTimeout(function () { startTour(at); }, 700); return; }
+    if (at >= 0) remember(null);
+    if (PAGE === "start" && signed && !seen) setTimeout(function () { startTour(firstBuild); }, 700);
+  })();
 })();
