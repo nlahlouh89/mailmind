@@ -50,7 +50,7 @@
     <div class="biz-pick" id="biz-pick" hidden>
       <b class="biz-q" id="biz-q">🏪 Which business is this campaign for?</b>
       <span class="biz-sub" id="biz-sub">Pick a saved business and its info and brand files fill in for you.</span>
-      <span class="biz-sub" id="biz-none">Tip: save your business info and brand files as a business profile (in step 2, or from My campaigns), and next time they fill in for you.</span>
+      <span class="biz-sub" id="biz-none">Tip: save your business info and brand files as a business profile (in step 2, or from Company Profiles in My account), and next time they fill in for you.</span>
       <div class="biz-cards" id="biz-cards" role="group" aria-labelledby="biz-q"></div>
       <p class="filehint" id="biz-msg" role="status"></p>
     </div>
@@ -366,7 +366,7 @@
     </div>
     <div class="grid" style="margin-top:18px">
       <label id="code-label">Invite code <small>from your MailMind contact</small><input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <div class="signed" id="signed-in" hidden><b>Signed in as <span id="signed-email"></span></b><span>This campaign will be saved to <a href="account.html">My campaigns</a>.</span></div>
+      <div class="signed" id="signed-in" hidden><b>Signed in as <span id="signed-email"></span></b><span>This campaign will be saved to <a href="account.html">My account</a>.</span></div>
       <div style="display:flex;align-items:flex-end"><button class="btn" type="submit" id="go" style="width:100%">Generate my campaign</button></div>
     </div>
     <p class="signin-hint" id="signin-hint">Have a MailMind account? <a href="account.html">Sign in</a> and you will not need a code.</p>
@@ -385,6 +385,7 @@
 <footer><div class="wrap">MailMind AI pilot. Designs are drafts made with AI. Review everything before it prints or sends.</div></footer>
 
 <script src="account.js"></script>
+<script src="sample.js?v=1"></script>
 <script src="track.js"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
@@ -416,7 +417,7 @@
     document.getElementById("signin-hint").hidden = !!s;
     document.getElementById("signed-in").hidden = !s;
     document.getElementById("signed-email").textContent = s ? s.email : "";
-    document.getElementById("nav-account").textContent = s ? "My campaigns" : "Sign in";
+    document.getElementById("nav-account").textContent = s ? "My account" : "Sign in";
   }
   showSession();
   function brief() {
@@ -786,8 +787,8 @@
       var box = document.createElement("div");
       box.className = "note " + (res.ok ? "ok" : "warn");
       box.id = "account-box";
-      if (res.ok) { S.record = res.body.id || ""; box.innerHTML = "<b>Saved to your account.</b> Find this campaign any time on <a href=\"account.html\">My campaigns</a>."; }
-      else { box.textContent = "This campaign could not be added to My campaigns. " + (res.body.error || "") + " Your files are still below."; showSession(); }
+      if (res.ok) { S.record = res.body.id || ""; box.innerHTML = "<b>Saved to your account.</b> Find this campaign any time in <a href=\"account.html\">My account</a>."; }
+      else { box.textContent = "This campaign could not be added to My account. " + (res.body.error || "") + " Your files are still below."; showSession(); }
       results.insertBefore(box, results.firstChild);
     });
   }
@@ -2352,7 +2353,7 @@
         if (profileMode) {
           var done = document.getElementById("biz-done"); done.hidden = false; done.innerHTML = "";
           var a1 = el("a", "btn small", "Start a campaign for " + basics.business); a1.href = "start.html?biz=" + encodeURIComponent(id);
-          var a2 = el("a", "btn ghost small", "Back to My campaigns"); a2.href = "account.html";
+          var a2 = el("a", "btn ghost small", "Back to My account"); a2.href = "account.html";
           done.appendChild(a1); done.appendChild(a2);
         }
       });
@@ -2394,7 +2395,7 @@
     asNew.textContent = cur ? "Save as a new business" : "💾 Save as a business profile";
     asNew.className = cur ? "btn ghost small" : "btn small";
     asNew.disabled = !cur && bizList.length >= 5;
-    if (!cur && bizList.length >= 5) bizMsg("You have 5 saved businesses, the most an account can keep. Delete one in My campaigns to save another.", "biz-save-msg");
+    if (!cur && bizList.length >= 5) bizMsg("You have 5 saved businesses, the most an account can keep. Delete one under Company Profiles in My account to save another.", "biz-save-msg");
   }
   // Profile mode (start.html?profile=new or ?profile=<id>): set up a business without starting a campaign.
   var arrival = new URLSearchParams(location.search), profileMode = !!arrival.get("profile");
@@ -2439,7 +2440,7 @@
   }
   function setRadio(name, val) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (r) { r.checked = r.value === val; }); }
   function setChecks(name, vals) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (c) { if (!c.disabled) c.checked = (vals || []).indexOf(c.value) > -1; }); }
-  function applySetup(s, name) {
+  function applySetup(s, name, again) {
     if (!s || typeof s !== "object" || !Array.isArray(s.deps)) return false;
     var a = s.answers || {};
     FIELDS.forEach(function (k) { if (k === "timing" || !form.elements[k] || a[k] == null) return; if (form.elements[k] instanceof RadioNodeList || (form.elements[k].length && form.elements[k][0] && form.elements[k][0].type === "radio")) setRadio(k, a[k]); else form.elements[k].value = a[k]; });
@@ -2465,20 +2466,32 @@
     if (fromBiz) loadBizList().then(function () { if (bizById(fromBiz)) useBiz(fromBiz, { basics: false }); });
     var bn = document.getElementById("reuse-banner");
     bn.hidden = false; bn.innerHTML = "";
-    bn.appendChild(el("b", "", "♻️ Started from \u201C" + (name || "a past campaign") + "\u201D"));
+    var brand = fromBiz ? "Your brand files load from your business profile." : "Add your brand assets again in step 2, or save them as a business profile so they fill in next time.";
+    var own = s.dropped && s.dropped.length ? ["Upload your own files again for: " + s.dropped.join(", ") + "."] : [];
+    // "Run it again" keeps everything and opens on the first step that still needs something: normally the dates in step 5.
+    var need = again ? firstBadStep() : 1, land = again ? (need && need < 5 ? need : 5) : 1;
+    bn.appendChild(el("b", "", again ? "\ud83d\udd01 Running \u201C" + (name || "a past campaign") + "\u201D again" : "\u267b\ufe0f Started from \u201C" + (name || "a past campaign") + "\u201D"));
     var ul = el("ul");
-    ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", fromBiz ? "Your brand files load from your business profile." : "Add your brand assets again in step 2, or save them as a business profile so they fill in next time." ].concat(s.dropped && s.dropped.length ? ["Upload your own files again for: " + s.dropped.join(", ") + "."] : []).forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    (again ? [land === 5 ? "Everything is set up the same way as last time. Pick your new start date on this step." : "Everything is set up the same way as last time. This step needs one thing from you first, then pick your new start date in step 5.",
+      "Check the offer and how long it runs in step 3. To change anything else, tap its step above.",
+      "MailMind makes fresh designs from the same answers when you generate. Mailing lists are never saved, so you upload your list again.", brand]
+      : ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", brand]).concat(own).forEach(function (t) { ul.appendChild(el("li", "", t)); });
     bn.appendChild(ul);
-    goStep(1, true);
+    // The note sits at the top of the step you land on.
+    var host = stepEl(land), lead = host.querySelector(".lead");
+    if (lead && lead.parentNode === host) host.insertBefore(bn, lead.nextSibling); else host.insertBefore(bn, host.firstChild);
+    goStep(land, true);
     window.scrollTo({ top: 0, behavior: "smooth" });
     return true;
   }
-  function loadSetup(id, name) {
+  function loadSetup(id, name, again) {
     var msg = document.getElementById("reuse-msg");
+    // A sample campaign from the account page's sample data: its setup is built in, nothing is read from the account.
+    if (window.MMSample && MMSample.isSample(id)) { var demo = MMSample.setup(id); if (demo) applySetup(demo.setup, demo.name + " (sample)", again); return Promise.resolve(); }
     if (msg) msg.textContent = "Loading that campaign...";
     return MMAuth.post("?my=setup", { id: id }).then(function (res) {
       if (res.status === 401) { if (msg) msg.textContent = "Please sign in again to use a past campaign."; return; }
-      if (!res.ok || !applySetup(res.body.setup, name || res.body.name)) { if (msg) msg.textContent = (res.body && res.body.error) || "That campaign could not be loaded."; return; }
+      if (!res.ok || !applySetup(res.body.setup, name || res.body.name, again)) { if (msg) msg.textContent = (res.body && res.body.error) || "That campaign could not be loaded."; return; }
       if (msg) msg.textContent = "";
     }).catch(function () { if (msg) msg.textContent = "That campaign could not be loaded. Check your connection and try again."; });
   }
@@ -2504,14 +2517,14 @@
       armed = false; go.textContent = "Use it"; go.classList.remove("warn");
       loadSetup(o.value, o.dataset.name);
     });
-    var from = new URLSearchParams(location.search).get("from");
-    if (from && /^[0-9a-z]{9}-[0-9a-z]{4}$/.test(from) && signedIn()) {
+    var asked = new URLSearchParams(location.search), from = asked.get("from");
+    if (from && (/^[0-9a-z]{9}-[0-9a-z]{4}$/.test(from) || (window.MMSample && MMSample.isSample(from))) && signedIn()) {
       history.replaceState(null, "", location.pathname);
-      loadSetup(from, "");
+      loadSetup(from, "", asked.get("again") === "1");
     }
     drawReusePicker();
   })();
 </script>
-<script src="help.js?v=3"></script>
+<script src="help.js?v=4"></script>
 </body>
 </html>

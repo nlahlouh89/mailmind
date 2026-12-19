@@ -5,12 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>My campaigns | MailMind AI</title>
+<title>My account | MailMind AI</title>
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="pages.css?v=5">
+<style>
+/* My account: the sub menu, the sample-data bar and the small numbers on each campaign. */
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 22px 0 0; padding: 6px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; }
+.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 68px; padding: 8px 6px; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--navy); font: 700 14px Inter, Arial, sans-serif; text-align: center; cursor: pointer; }
+.tabs button .ti { font-size: 22px; line-height: 1; }
+.tabs button:hover { background: #fff; }
+.tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
+.tabs button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.tabs .count { display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-size: 12px; }
+.panel > h2.sec:first-child { margin-top: 24px; }
+.samplebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 18px 0 0; padding: 12px 16px; border: 2px dashed var(--navy); border-radius: 12px; background: #fffbe0; color: var(--navy); }
+.samplebar p { margin: 0; flex: 1 1 320px; font-size: 15px; }
+.tag.sample { background: #fffbe0; border: 1px dashed var(--navy); }
+.tiles.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ministats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ministats li { background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+.ministats b { display: block; font-size: 20px; line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; }
+.ministats span { font-size: 12px; color: var(--muted); }
+.how2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.how2 li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; font-size: 14px; color: var(--muted); }
+.how2 b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 2px; }
+.btn.again { background: var(--navy-2); }
+.days.week { height: 110px; gap: 10px; }
+.days.week .col i { max-width: 46px; }
+.axis.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; text-align: center; }
+@media (min-width: 701px) { .bars.wide li { grid-template-columns: minmax(0, 280px) minmax(0, 1fr) 156px; } }
+.panel .bizbox { margin-top: 16px; }
+.panel .bizbox .biz-row:first-child { border-top: 0; }
+@media (max-width: 700px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ministats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how2 { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
 </head>
 <body>
 <header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">My account</span></div></header>
@@ -46,70 +81,141 @@
   </section>
 
   <section id="v-home" hidden>
-    <h1>My campaigns</h1>
+    <h1>My account</h1>
     <p class="sub" id="h-who"></p>
-    <p class="headline" id="h-line"></p>
-    <div class="row"><a class="btn" href="start.html">Start a new campaign</a><button class="btn ghost" type="button" id="b-refresh">Refresh</button><button class="btn ghost" type="button" id="b-out">Sign out</button></div>
+    <div class="row"><a class="btn" href="start.html">Start a new campaign</a><button class="btn ghost" type="button" id="b-refresh">Refresh</button></div>
+    <div class="samplebar" id="sample-bar" hidden>
+      <p><b>🧪 You are looking at sample data.</b> These campaigns and numbers are made up, so you can see how your account looks with results. Your own campaigns are untouched and come back when you leave the sample.</p>
+      <button class="btn small" type="button" id="b-sample-off">Back to my campaigns</button>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="My account sections">
+      <button type="button" role="tab" id="t-dash" data-tab="dash" aria-controls="p-dash" aria-selected="true"><span class="ti" aria-hidden="true">📊</span><span>Live Campaign Dashboard</span></button>
+      <button type="button" role="tab" id="t-hist" data-tab="hist" aria-controls="p-hist" aria-selected="false"><span class="ti" aria-hidden="true">🗂️</span><span>Campaign History <span class="count" id="n-hist">0</span></span></button>
+      <button type="button" role="tab" id="t-biz" data-tab="biz" aria-controls="p-biz" aria-selected="false"><span class="ti" aria-hidden="true">🏪</span><span>Company Profiles <span class="count" id="n-biz">0</span></span></button>
+      <button type="button" role="tab" id="t-acct" data-tab="acct" aria-controls="p-acct" aria-selected="false"><span class="ti" aria-hidden="true">⚙️</span><span>Account &amp; Help</span></button>
+    </nav>
     <div id="s-home" role="status" aria-live="polite"></div>
-    <details class="bizbox" id="d-biz">
-      <summary>🏪 Your businesses <span class="count" id="n-biz">0</span></summary>
-      <p class="small">Each business keeps its info and brand files, so they fill in when you start a campaign. Not ready for a campaign yet? Set up your business now and it will be ready. You can keep up to 5.</p>
-      <div id="l-biz"></div>
-      <div class="row"><a class="btn small" id="b-addbiz" href="start.html?profile=new">+ Add a business</a></div>
-    </details>
 
-    <section id="dash" hidden aria-label="How your campaigns are doing">
-      <div class="row seg" role="group" aria-label="Which campaigns to count">
-        <span class="small">Count:</span>
-        <button class="btn small" type="button" id="scope-active" aria-pressed="true">Active campaigns</button>
-        <button class="btn ghost small" type="button" id="scope-all" aria-pressed="false">All campaigns</button>
+    <section class="panel" id="p-dash" role="tabpanel" aria-labelledby="t-dash">
+      <h2 class="sec">📊 Live Campaign Dashboard</h2>
+      <p class="headline" id="h-line"></p>
+      <div class="empty" id="sample-offer" hidden>
+        <b>Want to see this page with results on it?</b> Open a sample account with made-up campaigns, charts and numbers. Nothing is saved and your own campaigns are not changed.
+        <div class="row"><button class="btn small" type="button" id="b-sample-on">👀 Show a sample dashboard</button></div>
       </div>
-      <ul class="tiles" id="k-tiles">
-        <li class="tile"><b id="k-total">0</b><span>people on your lists</span></li>
-        <li class="tile"><b id="k-resp">0</b><span>responded</span></li>
-        <li class="tile"><b id="k-rate">0%</b><span>response rate</span></li>
-        <li class="tile"><b id="k-visits">0</b><span>total visits</span></li>
-      </ul>
-      <p class="small" id="k-note" hidden></p>
-      <section class="card" id="c-camps">
-        <h2>Response rate by campaign</h2>
-        <p class="hint" id="g-camps-hint">People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page.</p>
-        <ul class="bars wide" id="g-camps"></ul>
+      <section id="dash" hidden aria-label="How your campaigns are doing">
+        <div class="row seg" role="group" aria-label="Which campaigns to count">
+          <span class="small">Count:</span>
+          <button class="btn small" type="button" id="scope-active" aria-pressed="true">Active campaigns</button>
+          <button class="btn ghost small" type="button" id="scope-all" aria-pressed="false">All campaigns</button>
+        </div>
+        <ul class="tiles six" id="k-tiles">
+          <li class="tile"><b id="k-total">0</b><span>people on your lists</span></li>
+          <li class="tile"><b id="k-resp">0</b><span>responded</span></li>
+          <li class="tile"><b id="k-rate">0%</b><span>response rate</span></li>
+          <li class="tile"><b id="k-visits">0</b><span>total visits</span></li>
+          <li class="tile"><b id="k-back">0</b><span>came back for a second look</span></li>
+          <li class="tile"><b id="k-calls">0</b><span>tapped to call</span></li>
+        </ul>
+        <p class="small" id="k-note" hidden></p>
+        <section class="card" id="c-funnel">
+          <h2>From mailbox to response</h2>
+          <p class="hint">Each bar is a share of everyone on your lists. It shows how many people took each step.</p>
+          <ul class="bars wide" id="g-funnel"></ul>
+        </section>
+        <section class="card" id="c-camps">
+          <h2>Response rate by campaign</h2>
+          <p class="hint" id="g-camps-hint">People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page.</p>
+          <ul class="bars wide" id="g-camps"></ul>
+        </section>
+        <section class="card" id="c-days">
+          <h2>Visits by day</h2>
+          <p class="hint" id="g-days-hint"></p>
+          <div class="days" id="g-days" role="img"></div>
+          <div class="axis"><span id="g-first"></span><span>Today</span></div>
+        </section>
+        <section class="card" id="c-week">
+          <h2>Busiest days of the week</h2>
+          <p class="hint" id="g-week-hint"></p>
+          <div class="days week" id="g-week" role="img"></div>
+          <div class="axis week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        </section>
+        <section class="card" id="c-touch">
+          <h2>What brought people in</h2>
+          <p class="hint">People who responded, by the postcard or email they used. Someone who used two is counted under both.</p>
+          <ul class="bars" id="g-touch"></ul>
+        </section>
       </section>
-      <section class="card" id="c-days">
-        <h2>Visits by day</h2>
-        <p class="hint" id="g-days-hint"></p>
-        <div class="days" id="g-days" role="img"></div>
-        <div class="axis"><span id="g-first"></span><span>Today</span></div>
-      </section>
-      <section class="card" id="c-touch">
-        <h2>What brought people in</h2>
-        <p class="hint">People who responded, by the postcard or email they used. Someone who used two is counted under both.</p>
-        <ul class="bars" id="g-touch"></ul>
-      </section>
+      <h2 class="sec">Active campaigns (<span id="n-active">0</span>)</h2>
+      <div id="l-active" class="camps"></div>
     </section>
 
-    <h2 class="sec">Active campaigns (<span id="n-active">0</span>)</h2>
-    <div id="l-active" class="camps"></div>
-    <details id="d-prev">
-      <summary>Previous campaigns (<span id="n-prev">0</span>)</summary>
-      <div><div id="l-prev" class="camps"></div></div>
-    </details>
-    <details>
-      <summary>How this page works</summary>
-      <div><ul>
-        <li><b>Active</b> means the offer is still running. A campaign moves to Previous when its offer end date passes, or when you press "Mark as finished".</li>
-        <li><b>Tracking page</b> shows who scanned a QR code or clicked an email link. It is there when a CSV mailing list was uploaded with the campaign.</li>
-        <li>The numbers at the top add up every counted campaign that has a tracking page. Use "Active campaigns" or "All campaigns" to choose which ones count.</li>
-        <li><b>Print proofs:</b> after you deploy a campaign, the team emails you when its print proof is ready. Nothing prints until you approve it, and answering by the date shown keeps your in-home date.</li>
-        <li><b>Responded</b> means a person used their personal link at least once. <b>Visits</b> counts every time a link was used.</li>
-        <li>Email security tools sometimes open links by themselves, which can add a few extra email visits.</li>
-        <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
-      </ul></div>
-    </details>
+    <section class="panel" id="p-hist" role="tabpanel" aria-labelledby="t-hist" hidden>
+      <h2 class="sec">🗂️ Campaign History</h2>
+      <p class="headline" id="hist-line"></p>
+      <ul class="how2" id="hist-how">
+        <li><b>♻️ Use as a starting point</b>Opens the builder at step 1 with that campaign's answers filled in. Change only what you want, then generate.</li>
+        <li><b>🔁 Run it again</b>Keeps everything the same and takes you straight to picking new dates.</li>
+      </ul>
+      <div class="row seg" role="group" aria-label="Which campaigns to show">
+        <span class="small">Show:</span>
+        <button class="btn small" type="button" id="hf-all" aria-pressed="true">All</button>
+        <button class="btn ghost small" type="button" id="hf-run" aria-pressed="false">Running</button>
+        <button class="btn ghost small" type="button" id="hf-done" aria-pressed="false">Finished</button>
+      </div>
+      <div id="l-hist" class="camps"></div>
+    </section>
+
+    <section class="panel" id="p-biz" role="tabpanel" aria-labelledby="t-biz" hidden>
+      <h2 class="sec">🏪 Company Profiles</h2>
+      <p class="headline">Save each business once. Its info and brand files fill in when you start a campaign.</p>
+      <div class="bizbox" id="d-biz">
+        <div id="l-biz"></div>
+        <div class="row"><a class="btn small" id="b-addbiz" href="start.html?profile=new">+ Add a business</a></div>
+      </div>
+      <ul class="small">
+        <li>Start a campaign from a profile and you begin at step 3, with steps 1 and 2 done.</li>
+        <li>Not ready for a campaign yet? Set up your business now and it will be ready.</li>
+        <li>You can keep up to 5.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="p-acct" role="tabpanel" aria-labelledby="t-acct" hidden>
+      <h2 class="sec">⚙️ Account &amp; Help</h2>
+      <section class="card">
+        <h2>Your sign-in</h2>
+        <p class="hint" id="a-who"></p>
+        <ul class="small"><li>No password. Each time, MailMind emails you a sign-in link.</li><li>Signing out only affects this browser.</li></ul>
+        <div class="row"><button class="btn ghost small" type="button" id="b-out">Sign out</button></div>
+      </section>
+      <section class="card">
+        <h2>Sample data</h2>
+        <p class="hint">See your account with made-up campaigns, charts and numbers. Nothing is saved, and your own campaigns are not changed.</p>
+        <div class="row"><button class="btn small" type="button" id="b-sample-toggle">👀 Show sample data</button></div>
+      </section>
+      <section class="card">
+        <h2>Get help</h2>
+        <ul class="small"><li><b>Take the tour</b> for a step-by-step walk through the site and this account.</li><li><b>Ask the MailMind AI Help Agent</b> with the Help button at the bottom of any page.</li></ul>
+        <div class="row"><a class="btn ghost small" href="index.html?tour=1">Take the tour</a></div>
+      </section>
+      <details>
+        <summary>How these pages work</summary>
+        <div><ul>
+          <li><b>Active</b> means the offer is still running. A campaign becomes Finished when its offer end date passes, or when you press "Mark as finished".</li>
+          <li><b>Tracking page</b> shows who scanned a QR code or clicked an email link. It is there when a CSV mailing list was uploaded with the campaign.</li>
+          <li>The dashboard numbers add up every counted campaign that has a tracking page. Use "Active campaigns" or "All campaigns" to choose which ones count.</li>
+          <li><b>Print proofs:</b> after you deploy a campaign, the team emails you when its print proof is ready. Nothing prints until you approve it, and answering by the date shown keeps your in-home date.</li>
+          <li><b>Responded</b> means a person used their personal link at least once. <b>Visits</b> counts every time a link was used.</li>
+          <li>Email security tools sometimes open links by themselves, which can add a few extra email visits.</li>
+          <li><b>Reusing a campaign</b> brings back your answers, schedule and print choices. Mailing lists and uploaded files are never saved, so you add those again, and MailMind makes fresh designs from the same answers.</li>
+          <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
+        </ul></div>
+      </details>
+    </section>
   </section>
 </main>
 <script src="account.js"></script>
+<script src="sample.js?v=1"></script>
 <script>
 (function () {
   var TYPES = { single: "One mailing", series: "3-mailing series", full: "Full campaign", email: "Email campaign" };
@@ -163,11 +269,37 @@
     MMAuth.post("?auth=out").catch(function () {}).then(function () { MMAuth.clear(); view("v-signin"); say("s-signin", "ok", "You are signed out."); });
   });
 
+  // The sub menu: one section shows at a time.
+  var TABS = ["dash", "hist", "biz", "acct"], curTab = "dash";
+  function tab(name, keep) {
+    if (TABS.indexOf(name) < 0) name = "dash";
+    curTab = name;
+    TABS.forEach(function (t) { $("p-" + t).hidden = t !== name; $("t-" + t).setAttribute("aria-selected", String(t === name)); $("t-" + t).tabIndex = t === name ? 0 : -1; });
+    if (!keep) { try { sessionStorage.setItem("mm-acct-tab", name); } catch (e) {} }
+  }
+  Array.prototype.forEach.call($("tabs").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () { tab(b.dataset.tab); });
+    b.addEventListener("keydown", function (e) {
+      var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      var next = TABS[(TABS.indexOf(b.dataset.tab) + step + TABS.length) % TABS.length];
+      tab(next); $("t-" + next).focus();
+    });
+  });
+  try { tab(sessionStorage.getItem("mm-acct-tab") || "dash", true); } catch (e) { tab("dash", true); }
+  // The site tour opens the section it is talking about.
+  window.MMAccountTab = function (name) { tab(name, true); };
+
   // My campaigns.
   // An offer counts as running through the end of its last day (20 hours past the stored midday).
   var GRACE = 72000000;
   var TOUCHES = [["p1", "Postcard 1"], ["p2", "Postcard 2"], ["p3", "Postcard 3"], ["em", "Email"], ["direct", "Typed or shared link"]];
-  var data = null, scope = "", stats = {}, loading = false;
+  var data = null, real = null, scope = "", stats = {}, loading = false, hist = "all";
+  // Sample data: made-up campaigns shown in place of the customer's own, only in this browser, and labeled everywhere.
+  var sample = false;
+  try { sample = localStorage.getItem("mailmind-sample") === "1"; } catch (e) {}
+  if (/[?&]sample=1(&|$)/.test(location.search)) { sample = true; try { localStorage.setItem("mailmind-sample", "1"); } catch (e) {} history.replaceState(null, "", location.pathname + location.hash); }
+  if (!window.MMSample) sample = false;
   function isActive(c, now) { return c.d === 2 || (c.d !== 1 && (!c.x || c.x + GRACE >= now)); }
   function pct(got, total) { return total ? Math.round(got / total * 1000) / 10 : 0; }
   function dayStart(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
@@ -177,17 +309,17 @@
   function fetchStats(c) {
     return fetch(MMAuth.cfg.api + "/stats/" + c.k + "?k=" + c.r, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j) { stats[c.k] = null; return; }
-      var who = {}, touch = {}, events = [], callers = {};
+      var who = {}, touch = {}, events = [], callers = {}, seen = {};
       (j.events || []).forEach(function (e) {
         if (j.rows[e[0]] === undefined) return;
         if (e[1] === "call") { callers[e[0]] = 1; return; }
         events.push(e);
-        who[e[0]] = 1;
+        who[e[0]] = 1; seen[e[0]] = (seen[e[0]] || 0) + 1;
         (touch[e[1]] || (touch[e[1]] = {}))[e[0]] = 1;
       });
       var byTouch = {};
       Object.keys(touch).forEach(function (t) { byTouch[t] = Object.keys(touch[t]).length; });
-      stats[c.k] = { calls: Object.keys(callers).length, got: Object.keys(who).length, total: j.total || 0, visits: events.length, times: events.map(function (e) { return e[2]; }), touch: byTouch, more: !!j.more };
+      stats[c.k] = { calls: Object.keys(callers).length, got: Object.keys(who).length, total: j.total || 0, visits: events.length, times: events.map(function (e) { return e[2]; }), touch: byTouch, repeat: Object.keys(seen).filter(function (k) { return seen[k] > 1; }).length, more: !!j.more };
     }).catch(function () { stats[c.k] = null; });
   }
   // Reads every tracked campaign's numbers, a few at a time.
@@ -197,11 +329,21 @@
     return Promise.all([worker(), worker(), worker(), worker()]);
   }
 
-  function card(c, now, active) {
+  function ministats(s) {
+    var ul = el("ul", "ministats");
+    [[s.got.toLocaleString("en-US"), "responded"], [pct(s.got, s.total) + "%", "response rate"], [s.visits.toLocaleString("en-US"), "visits"], [s.calls.toLocaleString("en-US"), "tapped to call"]].forEach(function (x) { var li = document.createElement("li"); li.appendChild(el("b", "", x[0])); li.appendChild(el("span", "", x[1])); ul.appendChild(li); });
+    return ul;
+  }
+  var NO_REUSE = "This campaign was built before MailMind saved campaign setups, so it cannot be reused. Campaigns you build now can.";
+  // where: "dash" is the full card on the dashboard; "hist" is the card in Campaign History.
+  function card(c, now, active, where) {
+    var inHist = where === "hist", brief = inHist && active;
     var box = el("article", "camp" + (active ? "" : " past"));
     var top = el("div", "camp-top");
     top.appendChild(el("h3", "", c.n || "Campaign"));
     if (TYPES[c.t]) top.appendChild(el("span", "tag", TYPES[c.t]));
+    if (inHist) top.appendChild(el("span", "tag" + (active ? " live" : ""), active ? "Running now" : "Finished"));
+    if (c.sample) top.appendChild(el("span", "tag sample", "Sample"));
     box.appendChild(top);
     var line = el("p", "camp-line quiet", "No tracking page: no CSV mailing list was uploaded with this campaign.");
     if (c.k) {
@@ -210,6 +352,7 @@
       else line.textContent = s === null || !loading ? "Open the tracking page to see responses." : "Checking responses...";
     }
     box.appendChild(line);
+    if (c.k && stats[c.k]) box.appendChild(ministats(stats[c.k]));
     var facts = el("ul", "facts");
     facts.appendChild(el("li", "", "Started " + day(c.c)));
     if (c.x) facts.appendChild(el("li", "", (c.x + GRACE >= now ? "Offer ends " : "Offer ended ") + day(c.x)));
@@ -218,10 +361,10 @@
     if (c.l) facts.appendChild(el("li", "", count(c.l, "person", "people") + " on the list"));
     if (c.s) facts.appendChild(el("li", "", (c.t === "email" ? "First send date " : "First in-home date ") + day(new Date(c.s + "T12:00:00").getTime())));
     if (c.dp) top.appendChild(el("span", "tag live", "Deployed " + shortDay(c.dp)));
-    box.id = "camp-" + c.id;
+    if (!brief) box.id = "camp-" + c.id;
     box.appendChild(facts);
-    if (c.ps) box.appendChild(proofBox(c));
-    if (c.m) {
+    if (c.ps && !brief) box.appendChild(proofBox(c));
+    if (c.m && !brief) {
       var mapBox = document.createElement("details"), inner = el("div", ""), steps = el("ul", "");
       mapBox.className = "mini";
       mapBox.appendChild(el("summary", "", "Campaign map and schedule"));
@@ -233,7 +376,7 @@
       inner.appendChild(steps); mapBox.appendChild(inner); box.appendChild(mapBox);
     }
     var row = el("div", "row");
-    if (c.k) {
+    if (c.k && !c.sample) {
       var open = el("a", "btn small", "Open tracking page");
       open.href = "results.html#" + c.k + "." + c.r; open.target = "_blank"; open.rel = "noopener";
       row.appendChild(open);
@@ -241,13 +384,27 @@
     if (c.u) {
       var again = el("a", "btn small reuse", "♻️ Use as a starting point");
       again.href = "start.html?from=" + encodeURIComponent(c.id);
-      again.title = "Start a new campaign with this one's answers, deployments and choices filled in";
+      again.title = "Start a new campaign with this one's answers, deployments and choices filled in. Change only what you want.";
       row.appendChild(again);
+      var rerun = el("a", "btn small again", "\ud83d\udd01 Run it again");
+      rerun.href = "start.html?from=" + encodeURIComponent(c.id) + "&again=1";
+      rerun.title = "Run the same campaign again. Everything stays the same and you pick new dates.";
+      row.appendChild(rerun);
+    }
+    if (brief) {
+      var see = el("button", "btn ghost small", "See it on the dashboard"); see.type = "button";
+      see.addEventListener("click", function () { tab("dash"); var spot = document.getElementById("camp-" + c.id); if (spot) spot.scrollIntoView({ block: "center" }); });
+      row.appendChild(see);
+      box.appendChild(row);
+      if (!c.u) box.appendChild(el("p", "small", NO_REUSE));
+      return box;
     }
     var move = el("button", "btn ghost small", active ? "Mark as finished" : "Move back to active");
     move.type = "button";
     move.addEventListener("click", function () {
       move.disabled = true;
+      // A sample campaign only changes on this screen.
+      if (c.sample) { c.d = active ? 1 : 2; draw(); return; }
       MMAuth.post("?my=set", { id: c.id, done: active }).then(function (res) {
         if (res.status === 401) { view("v-signin"); return; }
         if (!res.ok) { move.disabled = false; say("s-home", "err", res.body.error || "That change was not saved. Please try again."); return; }
@@ -257,6 +414,7 @@
     });
     row.appendChild(move);
     box.appendChild(row);
+    if (inHist && !c.u) box.appendChild(el("p", "small", NO_REUSE));
     return box;
   }
 
@@ -342,19 +500,21 @@
     var dash = $("dash"), all = active.concat(past), counted = scope === "active" ? active : all;
     var words = scope === "active" ? count(active.length, "active campaign", "active campaigns") : count(all.length, "campaign", "campaigns");
     dash.hidden = !all.length;
+    $("sample-offer").hidden = sample || !window.MMSample || all.some(function (c) { return c.k; });
     $("scope-active").className = "btn small" + (scope === "active" ? "" : " ghost"); $("scope-active").setAttribute("aria-pressed", String(scope === "active"));
     $("scope-all").className = "btn small" + (scope === "all" ? "" : " ghost"); $("scope-all").setAttribute("aria-pressed", String(scope === "all"));
-    if (!all.length) { $("h-line").textContent = "You have no campaigns yet. Start your first one below."; return; }
+    if (!all.length) { $("h-line").textContent = "You have no campaigns yet. Press \u201CStart a new campaign\u201D to build your first one."; return; }
     var tracked = counted.filter(function (c) { return c.k; }), ready = tracked.filter(function (c) { return stats[c.k]; });
-    var total = 0, got = 0, visits = 0, times = [], touch = {}, capped = false, calls = 0;
+    var total = 0, got = 0, visits = 0, times = [], touch = {}, capped = false, calls = 0, back = 0;
     ready.forEach(function (c) {
       var s = stats[c.k];
-      calls += s.calls;
+      calls += s.calls; back += s.repeat || 0;
       total += s.total; got += s.got; visits += s.visits; capped = capped || s.more;
       times = times.concat(s.times);
       Object.keys(s.touch).forEach(function (t) { touch[t] = (touch[t] || 0) + s.touch[t]; });
     });
     $("k-total").textContent = total.toLocaleString("en-US"); $("k-resp").textContent = got.toLocaleString("en-US"); $("k-rate").textContent = pct(got, total) + "%"; $("k-visits").textContent = visits.toLocaleString("en-US");
+    $("k-back").textContent = back.toLocaleString("en-US"); $("k-calls").textContent = calls.toLocaleString("en-US");
     $("k-tiles").hidden = !tracked.length;
     var pending = loading && ready.length < tracked.length;
     if (pending) $("h-line").textContent = "Adding up your numbers...";
@@ -367,8 +527,16 @@
     if (untracked) notes.push(count(untracked, "campaign has", "campaigns have") + " no tracking page, so " + (untracked === 1 ? "it is" : "they are") + " not counted here.");
     if (failed) notes.push(count(failed, "campaign's", "campaigns'") + " numbers could not be loaded.");
     if (capped) notes.push("Very busy campaigns count their first 10,000 visits.");
-    if (calls) notes.unshift(count(calls, "person", "people") + " tapped the phone number on a landing page.");
     $("k-note").textContent = notes.join(" "); $("k-note").hidden = !notes.length;
+
+    // From mailbox to response: each step as a share of everyone on the lists.
+    var fl = $("g-funnel"); fl.innerHTML = "";
+    $("c-funnel").hidden = !total || !ready.length;
+    if (total && ready.length) {
+      [["On your lists", total, "Everyone you mailed or emailed"], ["Responded", got, "Used their personal link at least once"], ["Came back again", back, "Used their link on more than one visit"], ["Tapped to call", calls, "Tapped the phone number on a landing page"]].forEach(function (f) {
+        bar(fl, f[0], f[1] / total, f[1].toLocaleString("en-US") + " \u00b7 " + pct(f[1], total) + "%", "", f[0] + ": " + f[1].toLocaleString("en-US") + " of " + total.toLocaleString("en-US") + " (" + pct(f[1], total) + "%). " + f[2] + ".");
+      });
+    }
 
     // Response rate by campaign, best first.
     var camps = $("g-camps"); camps.innerHTML = "";
@@ -376,10 +544,10 @@
     var best = Math.max.apply(null, ranked.map(function (c) { return pct(stats[c.k].got, stats[c.k].total); }).concat([0]));
     ranked.slice(0, 10).forEach(function (c) {
       var s = stats[c.k], rate = pct(s.got, s.total), label = (c.n || "Campaign") + " · " + shortDay(c.c);
-      bar(camps, label, best ? rate / best : 0, s.got + " of " + s.total + " · " + rate + "%", "results.html#" + c.k + "." + c.r, label + ": " + s.got + " of " + s.total + " responded (" + rate + "%)");
+      bar(camps, label, best ? rate / best : 0, s.got + " of " + s.total + " · " + rate + "%", c.sample ? "" : "results.html#" + c.k + "." + c.r, label + ": " + s.got + " of " + s.total + " responded (" + rate + "%)");
     });
     $("c-camps").hidden = !ranked.length;
-    $("g-camps-hint").textContent = "People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page." + (ranked.length > 10 ? " Showing the 10 with the highest response rate." : "");
+    $("g-camps-hint").textContent = "People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign." + (sample ? "" : " Press a name to open its tracking page.") + (ranked.length > 10 ? " Showing the 10 with the highest response rate." : "");
 
     // Visits by day: one thin column per day for the last 30 days.
     var cols = $("g-days"); cols.innerHTML = "";
@@ -400,6 +568,23 @@
       $("g-days-hint").textContent = peak ? "Last 30 days. Busiest day: " + count(peak, "visit", "visits") + ". Point at a bar for its date and count." : "No visits in the last 30 days.";
     }
 
+    // Busiest days of the week: every visit, by the weekday it happened on.
+    var wk = $("g-week"); wk.innerHTML = "";
+    $("c-week").hidden = !visits;
+    if (visits) {
+      var NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], perWeek = [0, 0, 0, 0, 0, 0, 0];
+      times.forEach(function (t) { perWeek[new Date(t).getDay()]++; });
+      var top = Math.max.apply(null, perWeek), topDay = perWeek.indexOf(top);
+      perWeek.forEach(function (n, i) {
+        var col = el("div", "col"), tip = el("span", "tip", NAMES[i] + ": " + count(n, "visit", "visits")), mark = document.createElement("i");
+        col.tabIndex = 0;
+        mark.style.height = n ? Math.max(3, n / top * 100) + "%" : "0";
+        col.appendChild(tip); col.appendChild(mark); wk.appendChild(col);
+      });
+      wk.setAttribute("aria-label", "Visits by day of the week. Busiest: " + NAMES[topDay] + " with " + top + ".");
+      $("g-week-hint").textContent = "Every visit, by the day of the week it happened. Busiest: " + NAMES[topDay] + " (" + count(top, "visit", "visits") + ").";
+    }
+
     // What brought people in.
     var tl = $("g-touch"); tl.innerHTML = "";
     var used = TOUCHES.filter(function (t) { return touch[t[0]]; }), most = Math.max.apply(null, used.map(function (t) { return touch[t[0]]; }).concat([1]));
@@ -411,23 +596,55 @@
     var now = Date.now(), list = data.campaigns.slice().sort(function (a, b) { return b.c - a.c; });
     var active = list.filter(function (c) { return isActive(c, now); }), past = list.filter(function (c) { return !isActive(c, now); });
     if (!scope && list.length) scope = active.length ? "active" : "all";
-    $("h-who").textContent = "Signed in as " + data.email + (data.name ? " (" + data.name + ")" : "");
+    var who = "Signed in as " + real.email + (real.name ? " (" + real.name + ")" : "");
+    $("h-who").textContent = who; $("a-who").textContent = who + ".";
+    $("sample-bar").hidden = !sample;
+    $("b-sample-toggle").textContent = sample ? "Back to my campaigns" : "\ud83d\udc40 Show sample data";
+    $("b-sample-toggle").hidden = !window.MMSample;
     dashboard(active, past);
-    var a = $("l-active"), p = $("l-prev");
-    a.innerHTML = ""; p.innerHTML = "";
-    if (!active.length) a.appendChild(el("div", "empty", list.length ? "No active campaigns right now." : "Your campaigns will show here after you build one."));
-    active.forEach(function (c) { a.appendChild(card(c, now, true)); });
-    if (!past.length) p.appendChild(el("div", "empty", "No previous campaigns yet."));
-    past.forEach(function (c) { p.appendChild(card(c, now, false)); });
+    var a = $("l-active"), h = $("l-hist");
+    a.innerHTML = ""; h.innerHTML = "";
+    if (!active.length) a.appendChild(el("div", "empty", list.length ? "No active campaigns right now. Finished ones are in Campaign History." : "Your campaigns will show here after you build one."));
+    active.forEach(function (c) { a.appendChild(card(c, now, true, "dash")); });
+    // Campaign History: every campaign, newest first.
+    var shownList = hist === "run" ? active : hist === "done" ? past : list;
+    [["all", "hf-all"], ["run", "hf-run"], ["done", "hf-done"]].forEach(function (x) { $(x[1]).className = "btn small" + (hist === x[0] ? "" : " ghost"); $(x[1]).setAttribute("aria-pressed", String(hist === x[0])); });
+    $("hist-line").textContent = list.length ? "You have run " + count(list.length, "campaign", "campaigns") + ": " + active.length + " running now and " + past.length + " finished. Reuse any of them to save time." : "No campaigns yet. After you build one, it is kept here with its results.";
+    if (!shownList.length) h.appendChild(el("div", "empty", !list.length ? "Your campaigns will show here after you build one." : hist === "run" ? "No campaigns are running right now." : "No finished campaigns yet."));
+    shownList.forEach(function (c) { h.appendChild(card(c, now, isActive(c, now), "hist")); });
     $("n-active").textContent = active.length;
-    $("n-prev").textContent = past.length;
-    if (!active.length && past.length) $("d-prev").open = true;
+    $("n-hist").textContent = list.length;
     // A link from a print proof email opens on that campaign.
     if (focus) {
       var spot = document.getElementById("camp-" + focus);
-      if (spot) { if (spot.parentNode === p) $("d-prev").open = true; spot.className += " focus"; if (!shown) { shown = true; spot.scrollIntoView(); } }
+      if (spot) { if (!shown) tab(spot.parentNode === h ? "hist" : "dash", true); spot.className += " focus"; if (!shown) { shown = true; spot.scrollIntoView(); } }
     }
   }
+  $("hf-all").addEventListener("click", function () { hist = "all"; if (data) draw(); });
+  $("hf-run").addEventListener("click", function () { hist = "run"; if (data) draw(); });
+  $("hf-done").addEventListener("click", function () { hist = "done"; if (data) draw(); });
+  // Picks what to show: the customer's own campaigns, or the labeled sample.
+  function useData() {
+    if (sample && window.MMSample) {
+      var made = MMSample.build(Date.now());
+      data = { email: real.email, name: real.name, campaigns: made.campaigns }; stats = made.stats; loading = false;
+      return Promise.resolve();
+    }
+    data = real; stats = {}; loading = true;
+    return loadStats().then(function () { loading = false; });
+  }
+  function setSample(on) {
+    sample = !!on && !!window.MMSample;
+    try { if (sample) localStorage.setItem("mailmind-sample", "1"); else localStorage.removeItem("mailmind-sample"); } catch (e) {}
+    if (!real) return;
+    scope = ""; hist = "all";
+    var wait = useData();
+    draw(); tab("dash"); window.scrollTo(0, 0);
+    wait.then(draw);
+  }
+  $("b-sample-on").addEventListener("click", function () { setSample(true); });
+  $("b-sample-off").addEventListener("click", function () { setSample(false); });
+  $("b-sample-toggle").addEventListener("click", function () { setSample(!sample); });
   $("scope-active").addEventListener("click", function () { scope = "active"; if (data) draw(); });
   $("scope-all").addEventListener("click", function () { scope = "all"; if (data) draw(); });
   function load() {
@@ -436,11 +653,12 @@
     MMAuth.post("?my=list").then(function (res) {
       if (res.status === 401) { view("v-signin"); say("s-signin", "warn", "Please sign in again."); return; }
       if (!res.ok) { view("v-home"); say("s-home", "err", res.body.error || "Your campaigns could not be loaded. Please try again."); return; }
-      data = res.body; stats = {}; loading = true;
+      real = res.body;
       say("s-home", "", "");
       view("v-home");
+      var wait = useData();
       draw(); loadBiz();
-      return loadStats().then(function () { loading = false; draw(); });
+      return wait.then(draw);
     }).catch(function () { loading = false; view(data ? "v-home" : "v-signin"); say(data ? "s-home" : "s-signin", "err", OFFLINE); }).then(function () { $("b-refresh").disabled = false; });
   }
   $("b-refresh").addEventListener("click", load);
@@ -449,7 +667,7 @@
     MMAuth.post("?my=biz").then(function (res) {
       var list = res.ok && Array.isArray(res.body.businesses) ? res.body.businesses : [], box = $("l-biz");
       box.innerHTML = ""; $("n-biz").textContent = list.length;
-      if (!list.length) box.appendChild(el("div", "empty", "No saved businesses yet. Start a campaign and save your business in step 2."));
+      if (!list.length) box.appendChild(el("div", "empty", "No saved businesses yet. Press \u201C+ Add a business\u201D, or save your business in step 2 while you build a campaign."));
       list.forEach(function (b) {
         var row = el("div", "biz-row");
         var info = el("div", ""); info.appendChild(el("b", "", b.name));
@@ -466,7 +684,6 @@
         });
         acts.appendChild(del); row.appendChild(acts); box.appendChild(row);
       });
-      $("d-biz").open = true;
       $("b-addbiz").hidden = list.length >= 5;
     }).catch(function () {});
   }
@@ -483,6 +700,6 @@
   if (!arrive()) load();
 })();
 </script>
-<script src="help.js?v=3"></script>
+<script src="help.js?v=4"></script>
 </body>
 </html>

@@ -274,13 +274,13 @@
     { page: "start", part: "Build a campaign", sel: null, title: "After you press Generate", text: "MailMind makes three design looks. Pick one and the rest of the campaign is made to match. You can then edit any piece, see finishing ideas, and press Deploy to send it to the MailMind team. You approve a print proof before anything prints." },
     { page: "start", part: "Build a campaign", sel: "#mm-help-btn", title: "Help is always here", text: "Stuck on any step? Ask the MailMind AI Help Agent. It can answer questions about the site and your campaign." },
     // 3. Your account
-    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #h-who, #v-signin:not([hidden]) #f-signin", title: "Your account", text: "Sign in with your email to open My campaigns. Signed in, every campaign is saved here and you skip the invite code." },
-    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #d-biz", title: "Business profiles", text: "Save each business once, with its info and brand files. Start a campaign from a profile and steps 1 and 2 are filled in for you. You can keep up to 5.", off: true },
-    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #dash:not([hidden])", title: "Your dashboard", text: "Live numbers for your campaigns: how many people are on your lists, how many responded, the response rate and visits. You can see them by campaign, by day and by what brought people in, so you know what is paying off.", off: true },
-    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #l-active", title: "Active campaigns", text: "Every campaign that is running, with its schedule, any print proof waiting for your OK, and a link to its results.", off: true },
-    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) #d-prev", title: "Campaign history", text: "Finished campaigns stay here with their results, so you can look back at what worked.", off: true },
-    { page: "account", part: "Your account", sel: "#v-home:not([hidden]) .reuse", title: "Start from a past campaign", text: "Press \"Use as a starting point\" on any campaign to begin a new one with the same answers already filled in. Change what you need and generate.", off: true },
-    { page: "account", part: "Your account", sel: null, title: "That's the tour", text: "You can take it again any time from Take a tour in the menu. Ready? Start a campaign from the button at the top of any page." }
+    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #tabs, #v-signin:not([hidden]) #f-signin", title: "Your account", text: "Sign in with your email to open My account. Every campaign is saved here and you skip the invite code. The menu has four parts: Live Campaign Dashboard, Campaign History, Company Profiles, and Account & Help." },
+    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #k-tiles:not([hidden]), #v-home:not([hidden]) #sample-offer:not([hidden])", title: "Live Campaign Dashboard", text: "Live numbers and charts for your campaigns: how many people are on your lists, how many responded, the response rate, visits by day and what brought people in. No results yet? Press Show a sample dashboard to see it with made-up numbers.", off: true },
+    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #l-active", title: "Active campaigns", text: "Every campaign that is running, with its schedule, any print proof waiting for your OK, and a link to its results.", off: true },
+    { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #l-hist", title: "Campaign History", text: "Every campaign you have run, newest first, with its results. Finished campaigns stay here so you can look back at what worked.", off: true },
+    { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #hist-how", title: "Reuse a past campaign", text: "Use as a starting point opens the builder with the same answers filled in, so you change only what you want. Run it again keeps everything and takes you straight to picking new dates.", off: true },
+    { page: "account", part: "Your account", tab: "biz", sel: "#v-home:not([hidden]) #d-biz", title: "Company Profiles", text: "Save each business once, with its info and brand files. Start a campaign from a profile and steps 1 and 2 are filled in for you. You can keep up to 5.", off: true },
+    { page: "account", part: "Your account", sel: null, title: "That's the tour", text: "You can take it again any time from Take a tour in the menu, or from Account & Help. Ready? Start a campaign from the button at the top of any page." }
   ];
   var FILES = { index: "index.html", "what-we-do": "what-we-do.html", "why-it-matters": "why-it-matters.html", "how-it-works": "how-it-works.html", start: "start.html", account: "account.html" };
   var tourBox = null, tourAt = 0;
@@ -341,6 +341,8 @@
     // The next stop is on another page: remember the place and go there.
     if (s.page !== PAGE) { remember(i); location.href = FILES[s.page]; return; }
     tourAt = i; remember(i);
+    // On the account page, open the section this step talks about.
+    if (s.tab && window.MMAccountTab) { try { window.MMAccountTab(s.tab); } catch (e) {} }
     var t = pick(s.sel);
     if (t) t.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
     tourBox.querySelector(".mmt-count").textContent = s.part + " \u00b7 " + (i + 1) + " of " + total;
