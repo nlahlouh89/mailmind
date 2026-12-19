@@ -142,6 +142,7 @@
   <section class="step wstep" id="offer-part" data-step="3" hidden>
     <h2><span class="wnum">Step 3 of 6</span> Your offer</h2>
     <p class="lead">What you are promoting and why people should act now. Short answers are fine.</p>
+    <div class="reuse-banner" id="biz-jump" role="status" hidden></div>
     <p class="reqnote"><span class="req">*</span> Required fields</p>
     <div class="grid">
       <label class="full"><span>What product or service do you want to promote? <span class="req" aria-hidden="true">*</span></span><textarea name="product" required></textarea></label>
@@ -2307,6 +2308,17 @@
       bizMsg((profileMode ? "Editing " + b.name + ". Change anything, then save in step 2. " : "") + "Using " + b.name + ": business info and " + done + " brand file" + (done === 1 ? "" : "s") + " are filled in." + (done < files.length ? " " + (files.length - done) + " could not be loaded." : ""));
     });
   }
+  // A saved business fills steps 1 and 2, so a campaign started from one opens at step 3 (the offer).
+  // If the profile is missing a must-answer field, it opens at the step that needs it instead.
+  function afterBiz(id) {
+    var b = bizById(id), note = document.getElementById("biz-jump");
+    var need = !checkStep(1, false) ? 1 : !checkStep(2, false) ? 2 : 0;
+    if (!b || need) { note.hidden = true; if (need) { goStep(need, true); setTimeout(function () { checkStep(need, true); }, 50); } return; }
+    note.hidden = false; note.innerHTML = "";
+    note.appendChild(el("b", "", "\u2713 Using " + b.name + "\u2019s business profile"));
+    note.appendChild(el("span", "", " Steps 1 and 2 are filled in, so you start here at step 3. To check or change them, tap step 1 or 2 above."));
+    goStep(3, true);
+  }
   function loadBizList() {
     if (!signedIn() || !window.MMAuth) return Promise.resolve([]);
     return MMAuth.post("?my=biz").then(function (res) { bizList = res.ok && Array.isArray(res.body.businesses) ? res.body.businesses : []; drawBiz(); return bizList; }).catch(function () { drawBiz(); return []; });
@@ -2352,6 +2364,7 @@
     form.dispatchEvent(new Event("input"));
     items = []; renderAssets(); syncAssets();
     setActiveBiz("");
+    document.getElementById("biz-jump").hidden = true;
     bizMsg(profileMode ? "" : "Fill in the new business below. In step 2, save it as a business profile so it's ready next time.");
     var f = form.elements.business; if (f) f.focus();
   }
@@ -2370,7 +2383,7 @@
       var n = (b.files || []).length;
       c.appendChild(el("small", "", (b.basics && b.basics.type ? b.basics.type + " · " : "") + n + " brand file" + (n === 1 ? "" : "s")));
       if (b.id === activeBiz) c.appendChild(el("span", "biz-tick", "✓ In use"));
-      c.addEventListener("click", function () { useBiz(b.id); });
+      c.addEventListener("click", function () { useBiz(b.id).then(function () { if (!profileMode && curStep === 1 && activeBiz === b.id) afterBiz(b.id); }); });
       cards.appendChild(c);
     });
     var nw = el("button", "biz-card new" + (!cur && bizList.length && String(form.elements.business.value || "").trim() ? " on" : "")); nw.type = "button";
@@ -2407,7 +2420,7 @@
       if (prof !== "new" && bizById(prof)) useBiz(prof); else newBiz();
       goStep(1, true); return;
     }
-    if (want && bizById(want)) { history.replaceState(null, "", location.pathname); useBiz(want).then(function () { goStep(1, true); }); }
+    if (want && bizById(want)) { history.replaceState(null, "", location.pathname); useBiz(want).then(function () { afterBiz(want); }); }
     else if (!String(form.elements.business.value || "").trim()) setActiveBiz("");
   }, function () { drawBiz(); });
   // ----- Reuse: a signed-in customer can start a new campaign from a past one. -----
