@@ -11,3 +11,4 @@ GitHub builds the app on a cloud Mac (see `.github/workflows/ios-app.yml`):
 - A build is sent to TestFlight only when someone asks for it, and only if the three Apple key secrets are set in this repository: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
 
 Builds sent to TestFlight are numbered by GitHub run number.
+
