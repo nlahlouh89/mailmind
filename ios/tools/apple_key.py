@@ -14,6 +14,25 @@ def b64(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=")
 
 
+def make_token(key_id, issuer, key_path):
+    """A short-lived pass for Apple's App Store Connect service, signed with the key file. None if the key cannot sign."""
+    now = int(time.time())
+    head = b64(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}).encode())
+    claims = b64(json.dumps({"iss": issuer, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"}).encode())
+    signing_input = head + b"." + claims
+    made = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key_path], input=signing_input, capture_output=True)
+    if made.returncode != 0:
+        return None
+    der = made.stdout
+    # openssl gives the signature in one format; Apple wants the two numbers side by side.
+    i = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
+    r_len = der[i + 1]; r = der[i + 2:i + 2 + r_len]
+    j = i + 2 + r_len
+    s_len = der[j + 1]; s = der[j + 2:j + 2 + s_len]
+    sig = int.from_bytes(r, "big").to_bytes(32, "big") + int.from_bytes(s, "big").to_bytes(32, "big")
+    return (signing_input + b"." + b64(sig)).decode()
+
+
 def main():
     folder = os.path.join(os.environ["RUNNER_TEMP"], "keys")
     os.makedirs(folder, exist_ok=True)
@@ -44,22 +63,10 @@ def main():
         return 1
 
     # Ask Apple a harmless question with the key: "which apps can this key see?"
-    now = int(time.time())
-    head = b64(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}).encode())
-    claims = b64(json.dumps({"iss": issuer, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"}).encode())
-    signing_input = head + b"." + claims
-    made = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key_path], input=signing_input, capture_output=True)
-    if made.returncode != 0:
+    token = make_token(key_id, issuer, key_path)
+    if not token:
         print("::error::The key file could not be read as a private key. ASC_KEY_P8 is probably not the full text of the AuthKey file.")
         return 1
-    der = made.stdout
-    # openssl gives the signature in one format; Apple wants the two numbers side by side.
-    i = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
-    r_len = der[i + 1]; r = der[i + 2:i + 2 + r_len]
-    j = i + 2 + r_len
-    s_len = der[j + 1]; s = der[j + 2:j + 2 + s_len]
-    sig = int.from_bytes(r, "big").to_bytes(32, "big") + int.from_bytes(s, "big").to_bytes(32, "big")
-    token = (signing_input + b"." + b64(sig)).decode()
     req = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?limit=200&fields[apps]=name,bundleId", headers={"Authorization": "Bearer " + token})
     try:
         with urllib.request.urlopen(req, timeout=30) as res:

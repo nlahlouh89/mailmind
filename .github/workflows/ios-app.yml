@@ -29,8 +29,29 @@ env:
   SCHEME: MailMind
 
 jobs:
+  status:
+    name: TestFlight status
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[status]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APP_BUNDLE_ID: com.natashalahlouh.mailmind
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask Apple where the build stands
+        run: |
+          python3 ios/tools/apple_key.py
+          python3 ios/tools/apple_status.py
+      - name: Remove the Apple key from this machine
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
+
   build:
     name: Test build
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[status]')
     runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
