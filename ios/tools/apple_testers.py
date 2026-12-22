@@ -51,20 +51,23 @@ def main():
     who = holders[0]["attributes"]
     email = who.get("username") or who.get("email") or ""
     testers = call("GET", "/v1/betaTesters?filter[email]=" + urllib.parse.quote(email) + "&limit=5").get("data", [])
-    if testers:
+    added = False
+    for t in testers:
         try:
-            call("POST", "/v1/betaGroups/%s/relationships/betaTesters" % group["id"], {"data": [{"type": "betaTesters", "id": testers[0]["id"]}]})
+            call("POST", "/v1/betaGroups/%s/relationships/betaTesters" % group["id"], {"data": [{"type": "betaTesters", "id": t["id"]}]})
+            added = True
             print("Account holder: added to the group (an invite email goes to their Apple ID address)")
+            break
         except RuntimeError as e:
-            if "409" in str(e):
-                print("Account holder: already in the group")
-            else:
-                raise
-    else:
-        call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters",
-            "attributes": {"email": email, "firstName": who.get("firstName"), "lastName": who.get("lastName")},
-            "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}})
-        print("Account holder: added to the group as a new tester (an invite email goes to their Apple ID address)")
+            print("Adding the existing tester record did not work: " + str(e))
+    if not added:
+        try:
+            call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters",
+                "attributes": {"email": email, "firstName": who.get("firstName"), "lastName": who.get("lastName")},
+                "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": group["id"]}]}}}})
+            print("Account holder: added to the group as a tester (an invite email goes to their Apple ID address)")
+        except RuntimeError as e:
+            print("Adding by email did not work either: " + str(e))
     count = len(call("GET", "/v1/betaGroups/%s/betaTesters?limit=200&fields[betaTesters]=inviteType" % group["id"]).get("data", []))
     print("Testers now in \"%s\": %d" % (group_name, count))
     return 0
