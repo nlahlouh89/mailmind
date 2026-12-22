@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4T854ZYRYN.com.natashalahlouh.mailmind"],
+        "components": [
+          { "/": "/mailmind/account.html", "comment": "Sign-in links and print proof links open in the MailMind app" }
+        ]
+      }
+    ]
+  }
+}
