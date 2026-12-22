@@ -49,6 +49,9 @@ jobs:
             GROUP_NAME="Team" python3 ios/tools/apple_testers.py
           fi
           python3 ios/tools/apple_status.py
+          if [[ "$COMMIT_MESSAGE" == *"[who]"* ]]; then
+            python3 ios/tools/apple_who.py
+          fi
       - name: Remove the Apple key from this machine
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"
