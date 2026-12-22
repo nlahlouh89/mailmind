@@ -39,11 +39,15 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APP_BUNDLE_ID: com.natashalahlouh.mailmind
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@v4
       - name: Ask Apple where the build stands
         run: |
           python3 ios/tools/apple_key.py
+          if [[ "$COMMIT_MESSAGE" == *"[add-me]"* ]]; then
+            GROUP_NAME="Team" python3 ios/tools/apple_testers.py
+          fi
           python3 ios/tools/apple_status.py
       - name: Remove the Apple key from this machine
         if: always()
