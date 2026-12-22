@@ -98,17 +98,16 @@ jobs:
           APP_BUNDLE_ID: com.natashalahlouh.mailmind
         run: python3 ios/tools/apple_key.py
 
-      - name: Build and sign the app
+      - name: Build the app for release
+        # The app is built here with a stand-in signature, so no certificate is needed on this cloud Mac.
+        # Apple's real signature is added in the next step, in Apple's cloud.
         run: |
           set -o pipefail
-          source "$RUNNER_TEMP/keys/ids.env"
           xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/MailMind.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER_ID" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             archive 2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)|\*\* " || true
           if ! grep -q "ARCHIVE SUCCEEDED" archive.log; then
@@ -117,6 +116,8 @@ jobs:
             tail -40 archive.log
             exit 1
           fi
+          echo "---- what the built app is allowed to do ----"
+          codesign -d --entitlements - "$RUNNER_TEMP/MailMind.xcarchive/Products/Applications/MailMind.app" 2>&1 | grep -E "associated-domains|applinks|application-identifier|Key|String" | head -12 || true
 
       - name: Send it to TestFlight
         run: |
