@@ -5,7 +5,6 @@
 //   ACCESS_CODE        the invite code business owners type on the site. It can only build campaigns.
 //   TEAM_CODE          the MailMind team's own code. It opens customer accounts, so never give it to a customer. It must differ from ACCESS_CODE.
 //   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive and sends sign-in emails
-//   LEAD_HOOK_URL      optional: the address of an automation that emails the business each time someone sends the landing page form
 // Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
 // STORE also keeps response tracking: one record per tracked campaign, its landing page, and one small entry per visit.
 // STORE also keeps what people send through a landing page form (ld/) and the confirmation page they see next (ty/).
@@ -406,10 +405,6 @@ export default {
       if (before.keys.length >= LEADS_EACH) return plainPage(429, "<h1>We already have your details.</h1><p>" + esc(lcamp.name) + " has your earlier messages." + callUs + "</p>");
       var lnow = Date.now(), lsrc = SOURCES[ls[2]] ? ls[2] : "direct";
       await env.STORE.put("ld/" + ls[0] + "/" + ls[1] + "/" + recordId(lnow), JSON.stringify(answers), { metadata: { c: ls[1], s: lsrc, t: lnow } });
-      // The alert is extra: the reply is already saved, so a problem here never shows to the person who sent it.
-      if (env.LEAD_HOOK_URL && lcamp.email) {
-        try { await fetch(env.LEAD_HOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: JSON.stringify({ kind: "lead", to: lcamp.email, business: lcamp.name, code: ls[1], source: lsrc, answers: answers, link: SITE + "account.html" }) }) }); } catch (e) {}
-      }
       return Response.redirect(finished, 303);
     }
     // The confirmation page after the form: the campaign's own design when there is one, otherwise a plain thank-you.

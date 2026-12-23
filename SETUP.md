@@ -16,7 +16,6 @@ Rough cost: about 40 cents for a full campaign on Sonnet, more with redos.
    - ANTHROPIC_API_KEY: the key from step 1
    - ACCESS_CODE: an invite code you make up and give to business owners
    - TEAM_CODE: a different, long code only the MailMind team knows. It opens every customer's account, so never give it to a customer. Changing it signs the team out everywhere.
-   - LEAD_HOOK_URL (optional): the address of an automation that emails the business each time someone sends the landing page form. Without it, replies still show in My account and on the results page.
 4. Copy the Worker address. It looks like https://mailmind.YOURNAME.workers.dev
 
 ## 3. Connect the site
