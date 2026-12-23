@@ -1,0 +1,71 @@
+/* The Accessibility button at the bottom left of every page, its panel, and what each setting changes. Settings are switched on by access.js. */
+.mma-btn, .mma, .mma * { box-sizing: border-box; }
+.mma-btn { position: fixed; left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; margin: 0; padding: 0 18px 0 13px; border: 2px solid #162856; border-radius: 999px; background: #fff; color: #162856; font: 600 15px/1.2 Hind, Arial, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(22,40,86,.18); }
+.mma-btn svg { flex: none; }
+.mma-btn span { padding-top: 3px; }
+.mma-btn:hover { background: #dce7fd; }
+.mma-btn:focus-visible, .mma button:focus-visible, .mma h2:focus-visible { outline: 3px solid #245fe6; outline-offset: 2px; }
+.mma { position: fixed; left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 62; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; border: 1px solid #7c88a6; border-radius: 16px; background: #fff; color: #0d1730; font: 400 15px/1.45 Hind, Arial, sans-serif; box-shadow: 0 16px 44px rgba(13,23,48,.24); }
+.mma[hidden], .mma-btn[hidden] { display: none; }
+.mma-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mma h2 { margin: 0; color: #162856; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.mma h3 { margin: 13px 0 7px; color: #162856; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.mma p { margin: 4px 0 0; color: #55607d; }
+.mma button { font-family: inherit; cursor: pointer; }
+.mma-x { min-height: 44px; padding: 3px 14px 0; border: 2px solid #162856; border-radius: 10px; background: #fff; color: #162856; font-size: 15px; font-weight: 600; }
+.mma-sets { display: grid; gap: 8px; }
+.mma-set { display: grid; gap: 1px; width: 100%; min-height: 56px; padding: 9px 14px 7px; border: 2px solid #dce2ee; border-radius: 12px; background: #fff; color: #0d1730; text-align: left; line-height: 1.35; }
+.mma-set b { color: #162856; font-size: 16px; font-weight: 600; }
+.mma-set span { color: #55607d; font-size: 14px; }
+.mma-set[aria-pressed=true] { border-color: #162856; background: #dce7fd; box-shadow: inset 0 -4px 0 #245fe6; }
+.mma-size { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mma-size button { min-height: 44px; padding: 4px 6px 0; border: 2px solid #dce2ee; border-radius: 10px; background: #fff; color: #162856; font-size: 15px; font-weight: 600; }
+.mma-size button[aria-pressed=true] { border-color: #162856; background: #162856; color: #fff; }
+.mma-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 7px 0 5px; border: 0; border-top: 1px solid #dce2ee; background: none; color: #0d1730; text-align: left; line-height: 1.35; }
+.mma-row > span:first-child { display: grid; }
+.mma-row b { color: #162856; font-size: 15px; font-weight: 600; }
+.mma-row small { color: #55607d; font-size: 14px; }
+.mma-sw { position: relative; flex: none; width: 48px; height: 28px; border: 2px solid #55607d; border-radius: 999px; background: #fff; }
+.mma-sw::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: #55607d; }
+.mma-row[aria-checked=true] .mma-sw { border-color: #162856; background: #162856; }
+.mma-row[aria-checked=true] .mma-sw::after { left: 24px; background: #fff; }
+.mma-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #dce2ee; }
+.mma-foot p { margin: 0; font-size: 14px; }
+.mma-reset { flex: none; min-height: 44px; padding: 3px 4px 0; border: 0; background: none; color: #162856; font-size: 15px; font-weight: 600; text-decoration: underline; }
+/* Leaves room so the button never sits on top of the last line of a page, or on the messages in the campaign builder. */
+#flow-msg.float { bottom: 82px; }
+@media (max-width: 900px) {
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .mma-btn { left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 48px; padding: 0; }
+  .mma-btn span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mma { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+}
+@media print { .mma-btn, .mma, .mma-soften, .mma-guide { display: none !important; } }
+
+/* Stop movement */
+html.mma-still, html.mma-still *, html.mma-still *::before, html.mma-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+/* Softer colors: a see-through layer over the whole page, so new parts of the site are covered without extra work. */
+.mma-soften, .mma-guide { display: none; position: fixed; pointer-events: none; }
+html.mma-soft .mma-soften { display: block; inset: 0; z-index: 2147483600; -webkit-backdrop-filter: saturate(.6) brightness(.94); backdrop-filter: saturate(.6) brightness(.94); }
+
+/* Reading guide */
+html.mma-line .mma-guide { display: block; left: 0; right: 0; top: 0; height: 170px; z-index: 55; border-top: 3px solid #245fe6; border-bottom: 3px solid #245fe6; box-shadow: 0 0 0 200vmax rgba(13,23,48,.45); }
+html.mma-line body:has(.mmt) .mma-guide { display: none; }
+
+/* More space */
+html.mma-space body { line-height: 1.75; }
+html.mma-space :is(p, li, dd, label, small, summary, h1, h2, h3, .t, .lead, .sub) { letter-spacing: .03em; word-spacing: .12em; }
+html.mma-space :is(p, li, dd, .t, .lead, .sub) { line-height: 1.8; }
+html.mma-space .mma, html.mma-space .mma * { letter-spacing: normal; word-spacing: normal; line-height: 1.4; }
+
+/* Simpler page: the same words and buttons, without highlighter strokes, shadows and extra lines. */
+html.mma-plain :is(h1, h2, h3) :is(mark, em) { background: none; }
+html.mma-plain :is(.pill, .eyebrow, .hero2 img) { display: none; }
+html.mma-plain .flow li::before { display: none; }
+html.mma-plain :is(.pc, .door, .mmh-btn, .mma-btn) { box-shadow: none; }
+html.mma-plain .mmh-btn { background: #fff; color: #162856; border: 2px solid #162856; }
+html.mma-plain .mmh-btn .mmh-ic { background: #dce7fd; }
+
+/* Larger or wider text: headlines that are held on one line may wrap, so nothing is cut off on a phone. */
+@media (max-width: 900px) { html:is(.mma-big, .mma-space) :is(h1, h2) :is(span, em) { white-space: normal !important; } }
