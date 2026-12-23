@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="images/favicon.png?v=2">
 <link rel="apple-touch-icon" href="images/favicon.png?v=2">
 <link rel="stylesheet" href="site.css?v=33">
+<link rel="stylesheet" href="personal.css?v=1">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -87,6 +88,7 @@
           <div><b>Fonts</b><span>The font files your brand uses (TTF, OTF, WOFF)</span></div>
           <div><b>Other</b><span>Color swatches, past mailers or ads you liked</span></div>
         </div>
+        <p class="filehint"><b>Tip:</b> add a photo for each kind of customer you have, such as families and couples. In step 3 you can have the picture change to suit each one.</p>
         <div class="asset-list" id="asset-list" aria-live="polite"></div>
         <div class="filehint" id="asset-msg" role="status"></div>
         <div class="biz-save" id="biz-save" hidden>
@@ -150,6 +152,23 @@
       <label>Area to mail <small>ZIP codes or miles from you</small><input type="text" name="area"></label>
       <input type="hidden" name="timing">
     </div>
+    <div class="pers" id="pers">
+      <h3 id="pers-title">How personal should your mail be?</h3>
+      <p class="pers-why">People can tell when mail was written for everyone. "Hi Maria" is a start, but their town, what they like and a picture that suits them are what make it feel meant for them. MailMind works the level you pick into every design.</p>
+      <div class="choices" role="radiogroup" aria-labelledby="pers-title">
+        <label class="choice"><input type="radio" name="personal" value="Personal" checked><b>Personal</b><span>Their name, their town and a code of their own. Works with any list.</span></label>
+        <label class="choice"><input type="radio" name="personal" value="More personal"><b>More personal</b><span>Adds a line for new or past customers, and one thing you know about each person.</span></label>
+        <label class="choice"><input type="radio" name="personal" value="One of a kind"><b>One of a kind</b><span>All of that, and the main photo changes to suit who is getting it.</span></label>
+      </div>
+      <div class="pers-more" id="pers-more" hidden>
+        <p><b class="pers-h">Who is on your list?</b><span class="filehint">Sort your customers into 2 to 4 groups. Each group gets its own line.</span></p>
+        <div class="pers-groups" id="pers-groups"></div>
+        <label>One thing you know about each person<select id="pers-detail"></select></label>
+        <p class="filehint" id="pers-list-note"></p>
+      </div>
+      <div class="pers-example" id="pers-example" aria-label="Example of the same card for two people"></div>
+      <div class="pers-advice" id="pers-advice" aria-live="polite"></div>
+    </div>
     <details class="more">
       <summary>More options <small>(optional): tone, tracking, goals, budget and your lists</small></summary>
       <div class="grid">
@@ -202,6 +221,7 @@
       <div class="tpls" id="tpls"></div>
       <p class="filehint">Want to change something in it? <button type="button" class="linkbtn" id="tpl-custom">Customize this template</button></p>
     </div>
+    <p class="pers-step4" id="pers-step4" hidden></p>
     <div id="custom-part" hidden>
     <h3 class="sub"><span class="stepnum">1</span> What kind of campaign?</h3>
     <div class="choices" id="mode-choices">
@@ -384,6 +404,7 @@
 <script src="account.js"></script>
 <script src="sample.js?v=1"></script>
 <script src="track.js"></script>
+<script src="personal.js?v=1"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
   var API_URL = "https://mailmind.natasha-975.workers.dev";
@@ -484,7 +505,7 @@
       Promise.all(photos.map(function (p) { return small(p, 1400, "image/jpeg", "photo1400"); })),
       guide ? (guide.guideUrl ? Promise.resolve(guide.guideUrl) : readUrl(guide.file).then(function (d) { guide.guideUrl = d; return d; })) : ""
     ]).then(function (r) {
-      assets.logo = r[0]; assets.photos = r[1]; assets.guide = r[2]; assets.guideName = guide ? guide.name : "";
+      assets.logo = r[0]; assets.photos = r[1]; assets.guide = r[2]; assets.guideName = guide ? guide.name : ""; MMPersonal.draw();
     }).catch(function () {
       document.getElementById("asset-msg").textContent = "One of your files could not be read. Please remove it or try another copy.";
     }).then(function () { assetsBusy--; });
@@ -551,17 +572,18 @@
   listChoice();
   document.getElementById("listfile").addEventListener("change", function (e) {
     var f = e.target.files[0], hint = document.getElementById("list-name");
-    assets.list = null; assets.listRows = 0; assets.listEmails = false; assets.listMissing = "";
+    assets.list = null; assets.listRows = 0; assets.listEmails = false; assets.listMissing = ""; MMPersonal.clearList();
     if (!f) { hint.textContent = ""; return; }
     var ext = f.name.split(".").pop().toLowerCase();
     if (["csv", "xlsx", "xls"].indexOf(ext) < 0) { hint.textContent = "Please add a CSV or Excel file."; e.target.value = ""; return; }
     if (f.size > 5 * 1024 * 1024) { hint.textContent = "That file is over 5 MB. Please add a smaller one."; e.target.value = ""; return; }
-    assets.list = f;
+    assets.list = f; MMPersonal.draw();
     hint.textContent = "Added: " + f.name;
     if (ext !== "csv") return;
     var r = new FileReader();
     r.onload = function () {
       var lines = String(r.result).split(NL).filter(function (line) { return line.trim(); }), rows = lines.length - 1;
+      if (assets.list === f) MMPersonal.readList(r.result);
       if (rows > 0 && assets.list === f) {
         assets.listRows = rows; assets.listEmails = /e-?mail/i.test(lines[0]);
         var head = lines[0].toLowerCase(), missing = [];
@@ -581,6 +603,7 @@
   document.getElementById("list-template").addEventListener("click", function () {
     var END = String.fromCharCode(13) + NL;
     var rows = ["Title,First Name,Last Name,Business Name,Address Line 1,Address Line 2,City,State,ZIP,Email", "Dr.,Maria,Lopez,Example Dental (delete this row),123 Main St,Suite 200,Boca Raton,FL,33431,maria@example.com"];
+    MMPersonal.template().forEach(function (c) { rows[0] += "," + c[0]; rows[1] += "," + c[1].split(",").join(" "); });
     download("MailMind mailing list template.csv", rows.join(END) + END, "text/csv");
   });
 
@@ -1702,6 +1725,7 @@
     return lines.join(String.fromCharCode(13) + NL) + String.fromCharCode(13) + NL;
   }
   function drawSchedule() {
+    MMPersonal.stepFour(document.getElementById("pers-step4"));
     var email = !hasPrint(), sp = speed(), box = document.getElementById("speed-box");
     document.getElementById("print-part").hidden = !count("mail") || !path;
     fillSpecs();
@@ -1750,15 +1774,17 @@
   Array.prototype.forEach.call(document.querySelectorAll("#view-tog button"), function (b) { b.addEventListener("click", function () { setView(b.getAttribute("data-view")); }); });
   Array.prototype.forEach.call(form.elements.stoprule, function (r) { r.addEventListener("change", function () { try { localStorage.setItem("mailmind-stop", stopRule()); } catch (e) {} drawSchedule(); }); });
   try { var savedStop = localStorage.getItem("mailmind-stop"); if (savedStop && STOP_TEXT[savedStop]) form.elements.stoprule.value = savedStop; } catch (e) {}
+  MMPersonal.init();
   drawBuilder(); drawSchedule(); setPath(path);
 
   // ----- The campaign being worked on, and its pieces. -----
   var S = null, LOOK_NAMES = { a: "Bold", b: "Clean", c: "Warm" };
-  function fullBrief() { var b = brief(); b.timing = speed().text; b.printspecs = specText(); b.map = scheduleLines().join("; "); return b; }
+  function fullBrief() { var b = brief(); b.timing = speed().text; b.printspecs = specText(); b.map = scheduleLines().join("; "); b.personalization = MMPersonal.brief(); return b; }
   function briefText(b, campaign) {
     var lines = ["MailMind campaign brief", "Campaign: " + campaign, ""];
     FIELDS.forEach(function (k) { lines.push(k + ": " + b[k]); });
     lines.push("print specs: " + b.printspecs, "campaign map: " + b.map, "brand assets: " + assetNote(), "mailing list file: " + (listNote() || "no"), "email list file: " + (emailNote() || "no"));
+    lines = lines.concat(MMPersonal.order());
     return lines.join(NL);
   }
   function frameSize(id) {
@@ -1818,6 +1844,7 @@
     fr.appendChild(frame);
     box.appendChild(head); box.appendChild(hint); box.appendChild(change); box.appendChild(fr);
     if (old) results.replaceChild(box, old); else results.appendChild(box);
+    MMPersonal.piece(id, box, frame, fr, [edit, ask, undo]);
     function say(text) { hint.textContent = text; hint.hidden = !text; }
     var editing = false;
     edit.addEventListener("click", function () {
@@ -2133,7 +2160,7 @@
       var fin = newSaver(S.code), folder = S.name + " - DEPLOYED " + stamp(), lines = scheduleLines();
       S.ids.forEach(function (id) { if (S.html[id]) fin.add(label(id) + ".html", S.html[id], "text/html"); });
       fin.add("Campaign map and schedule.txt", scheduleText(), "text/plain");
-      fin.add("Print order.txt", ["MailMind print order", "", "Business: " + S.name, "Campaign: " + S.campaign, "Print specs: " + specText(), "Timing: " + s.text, "Quantity: " + S.b.quantity, "Mailing list: " + (listNote() || S.b.list), "Contact: " + S.b.email + " " + S.b.phone, ""].concat(lines).join(String.fromCharCode(13) + NL), "text/plain");
+      fin.add("Print order.txt", ["MailMind print order", "", "Business: " + S.name, "Campaign: " + S.campaign, "Print specs: " + specText(), "Timing: " + s.text, "Quantity: " + S.b.quantity, "Mailing list: " + (listNote() || S.b.list), "Contact: " + S.b.email + " " + S.b.phone].concat(S.persOrder, "", lines).join(String.fromCharCode(13) + NL), "text/plain");
       if (S.track) fin.add("Mailing list with tracking codes.csv", S.track.csv, "text/csv");
       fin.finish(folder).then(function () {
         return fetch(API_URL + "?deploy=send", { method: "POST", headers: MMAuth.headers("application/json", S.code), body: JSON.stringify({ business: S.name, type: S.campaign, start: date.value, map: mapCompact(), speed: s.key, schedule: lines, pieces: S.made, quantity: S.b.quantity, specs: specText(), list: listNote() || S.b.list, folder: folder, email: S.b.email, phone: S.b.phone, id: S.record, camp: S.track ? S.track.camp : "" }) });
@@ -2204,6 +2231,7 @@
       [1, "Your business", [b.business || "(no name yet)", b.email, b.phone, b.website].filter(Boolean).join(" · ")],
       [2, "Your brand", items.length ? items.length + " brand asset" + (items.length === 1 ? "" : "s") + (has("main") ? ", with a main logo" : ", no main logo yet") : "No brand assets added. That is OK: MailMind designs with your name and colors."],
       [3, "Your offer", [b.offer, b.product ? "for " + b.product : "", b.expires ? "good for " + b.expires : ""].filter(Boolean).join(" ") || "(no offer yet)"],
+      [3, "Personalization", MMPersonal.summary(), MMPersonal.toSection],
       [4, "Your campaign", camp],
       [5, "Your timing", (form.elements.inhome.value ? "Starts " + shortDate(new Date(form.elements.inhome.value + "T12:00:00")) + ". " : "No start date yet: the team will help you pick one. ") + STOP_TEXT[stopRule()]]
     ];
@@ -2212,9 +2240,10 @@
       var row = el("div", "rv-row"), tx = el("div", "rv-text"), ed = el("button", "linkbtn", "Edit");
       tx.appendChild(el("b", "", r[1])); tx.appendChild(el("span", "", r[2]));
       ed.type = "button"; ed.setAttribute("aria-label", "Edit " + r[1]);
-      ed.addEventListener("click", function () { goStep(r[0], true); });
+      ed.addEventListener("click", function () { if (r[3]) r[3](); else goStep(r[0], true); });
       row.appendChild(el("span", "rv-num", "✓")); row.appendChild(tx); row.appendChild(ed); box.appendChild(row);
     });
+    MMPersonal.review(box);
   }
   // Smart default: start everyone on the most popular template so they can simply press Next.
   if (!path) { setPath("template"); applyTemplate(TEMPLATES[2]); document.getElementById("flow-msg").textContent = "We picked the Full campaign for you. Choose another template or customize it, or just press Next."; }
@@ -2249,11 +2278,12 @@
     var aiIds = pieceIds().filter(function (x) { return x !== "tp" && !own[x]; });
     var go = document.getElementById("go");
     go.disabled = true;
-    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code) };
+    S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code), pers: MMPersonal.freeze(), persOrder: MMPersonal.order() };
     S.base = { purlLinks: purlText(), code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], responder: responder(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
     note("ok", "Planning your campaign...");
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
-      S.plan = plan;
+      // The personalization rules go first, so every piece and every later change follows them.
+      plan = S.plan = MMPersonal.rules() + NL + NL + plan;
       S.saver.add("Creative plan.txt", plan || "No plan text.", "text/plain");
       if (!S.lead) { note("ok", "Everything except your targeting plan is your own HTML, so there are no looks to pick."); buildRest(); return null; }
       note("ok", "Designing 3 looks for your " + label(S.lead).toLowerCase() + ". This can take a couple of minutes.");
@@ -2433,7 +2463,7 @@
     });
     return { v: 1, answers: answers, mode: mode(), gap: document.getElementById("dep-gap").value, deps: deps, dropped: dropped, purlQr: plan.purlQr !== false, purlBtn: plan.purlBtn !== false,
       stoprule: stopRule(), respdir: form.elements.respdir.value, respdetail: form.elements.respdetail.value, resp: respState, fmtSel: fmtSel,
-      biz: activeBiz, finishes: checkedVals("finish"), kititems: checkedVals("kititem"), kitother: form.elements.kitother.value, otherformat: form.elements.otherformat.value, path: path || "custom", tpl: tplKey || "" };
+      biz: activeBiz, personal: MMPersonal.snapshot(), finishes: checkedVals("finish"), kititems: checkedVals("kititem"), kitother: form.elements.kitother.value, otherformat: form.elements.otherformat.value, path: path || "custom", tpl: tplKey || "" };
   }
   function setRadio(name, val) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (r) { r.checked = r.value === val; }); }
   function setChecks(name, vals) { Array.prototype.forEach.call(form.querySelectorAll("[name='" + name + "']"), function (c) { if (!c.disabled) c.checked = (vals || []).indexOf(c.value) > -1; }); }
@@ -2453,6 +2483,7 @@
     if (s.fmtSel && typeof s.fmtSel === "object") Object.keys(SPECS).forEach(function (f) { var z = s.fmtSel[f]; if (z) fmtSel[f] = { size: Number(z.size) || 0, paper: Number(z.paper) || 0 }; });
     setChecks("finish", s.finishes); setChecks("kititem", s.kititems);
     form.elements.kitother.value = s.kitother || ""; form.elements.otherformat.value = s.otherformat || "";
+    MMPersonal.restore(s.personal);
     // A new campaign gets a new start date.
     form.elements.inhome.value = "";
     tplKey = ""; try { localStorage.removeItem("mailmind-tpl"); } catch (e) {}
