@@ -31,11 +31,12 @@
       <option value="email">Email campaign</option>
     </select></label>
     <label>Business website <small>where links go if no landing page is added</small><input type="url" name="dest" placeholder="https://"></label>
-    <label>Business email <small>where the landing page form sends replies</small><input type="email" name="email"></label>
+    <label>Business email <small>optional, kept with the campaign</small><input type="email" name="email"></label>
     <label>Business phone <small>optional</small><input type="text" name="phone"></label>
     <label>Offer end date <small>optional, as it should read on the page</small><input type="text" name="exp" placeholder="January 31, 2027"></label>
     <label class="full">Mailing list <small>CSV file, in the MailMind template layout</small><input type="file" id="list" accept=".csv,text/csv" required></label>
     <label class="full">Landing page <small>optional: the "Landing page.html" file from the campaign folder, so links open it</small><input type="file" id="landing" accept=".html,text/html"></label>
+    <label class="full">Confirmation page <small>optional: the "Confirmation page.html" file, shown after someone sends the landing page form</small><input type="file" id="thanks" accept=".html,text/html"></label>
     <label>Invite code or team code<input type="text" name="code" required autocomplete="off"></label>
     <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="go">Add codes and start tracking</button></div>
   </form>
@@ -56,14 +57,15 @@
   function save(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var list = document.getElementById("list").files[0], page = document.getElementById("landing").files[0], go = document.getElementById("go");
+    var list = document.getElementById("list").files[0], page = document.getElementById("landing").files[0], after = document.getElementById("thanks").files[0], go = document.getElementById("go");
     if (!list) return;
     if (list.name.split(".").pop().toLowerCase() !== "csv") { say("err", "Please add the list as a CSV file."); return; }
     if (page && page.size > 4000000) { say("err", "That landing page file is over 4 MB."); return; }
+    if (after && after.size > 4000000) { say("err", "That confirmation page file is over 4 MB."); return; }
     go.disabled = true; out.hidden = true; say("warn", "Adding codes...");
-    Promise.all([MMTrack.read(list), page ? MMTrack.read(page) : Promise.resolve("")]).then(function (texts) {
+    Promise.all([MMTrack.read(list), page ? MMTrack.read(page) : Promise.resolve(""), after ? MMTrack.read(after) : Promise.resolve("")]).then(function (texts) {
       var v = form.elements;
-      return MMTrack.start({ invite: v.code.value.trim(), text: texts[0], type: v.type.value, name: v.name.value.trim(), dest: v.dest.value.trim(), email: v.email.value.trim(), phone: v.phone.value.trim(), exp: v.exp.value.trim(), landing: texts[1] });
+      return MMTrack.start({ invite: v.code.value.trim(), text: texts[0], type: v.type.value, name: v.name.value.trim(), dest: v.dest.value.trim(), email: v.email.value.trim(), phone: v.phone.value.trim(), exp: v.exp.value.trim(), landing: texts[1], thanks: texts[2] });
     }).then(function (t) {
       if (t.error) { say("err", t.error); return; }
       last = t; say("", "");
