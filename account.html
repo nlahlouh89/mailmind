@@ -170,10 +170,10 @@ body[data-view="v-signin"] header.nav { display: none; }
       <details id="d-team">
         <summary>MailMind team sign-in</summary>
         <div>
-          <p class="small" style="margin:0 0 12px">For the MailMind team only. Type your email and the team invite code to sign in right away. No email is sent. Your email must already be on the customer list.</p>
+          <p class="small" style="margin:0 0 12px">For the MailMind team only. Type your email and the team code to sign in right away. No email is sent. Your email must already be on the customer list.</p>
           <form class="tool" id="f-team">
             <label class="full">Your email<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
-            <label class="full">Team invite code<input type="password" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid #7c88a6;border-radius:8px;font:400 16px Hind, Arial, sans-serif;color:var(--ink);background:#fff"></label>
+            <label class="full">Team code<input type="password" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid #7c88a6;border-radius:8px;font:400 16px Hind, Arial, sans-serif;color:var(--ink);background:#fff"></label>
             <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="b-team">Sign in</button></div>
           </form>
           <div id="s-team" role="status" aria-live="polite"></div>
@@ -380,7 +380,7 @@ body[data-view="v-signin"] header.nav { display: none; }
       say("s-signin", "ok", "Check your email. If " + email + " has a MailMind account, a sign-in link is on its way. It lasts 15 minutes.");
     }).catch(function () { say("s-signin", "err", OFFLINE); }).then(function () { setTimeout(function () { b.disabled = false; }, 4000); });
   });
-  // Team sign-in: the invite code goes straight to the service and is never kept in this browser.
+  // Team sign-in: the team code goes straight to the service and is never kept in this browser.
   $("f-team").addEventListener("submit", function (e) {
     e.preventDefault();
     var form = this, email = form.elements.email.value.trim(), code = form.elements.code.value.trim(), b = $("b-team");

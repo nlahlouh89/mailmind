@@ -2,7 +2,8 @@
 // It keeps the Anthropic API key secret and turns each request from the MailMind site into one Claude request.
 // Secrets to set in Cloudflare (never put them in this file):
 //   ANTHROPIC_API_KEY  the API key from console.anthropic.com
-//   ACCESS_CODE        the invite code business owners type on the site
+//   ACCESS_CODE        the invite code business owners type on the site. It can only build campaigns.
+//   TEAM_CODE          the MailMind team's own code. It opens customer accounts, so never give it to a customer. It must differ from ACCESS_CODE.
 //   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive and sends sign-in emails
 // Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
 // STORE also keeps response tracking: one record per tracked campaign, its landing page, and one small entry per visit.
@@ -236,17 +237,25 @@ function cleanEmail(e) {
   return EMAIL_RULE.test(e) ? e : "";
 }
 function recordId(now) { return ("00000000" + now.toString(36)).slice(-9) + "-" + (Math.random().toString(36) + "0000").slice(2, 6); }
+// The team code opens customer accounts, so it stays off until it is set and is different from the invite code owners have.
+function teamReady(env) { return !!env.TEAM_CODE && env.TEAM_CODE !== env.ACCESS_CODE; }
+function isTeam(env, code) { return teamReady(env) && code === env.TEAM_CODE; }
+var TEAM_OFF = { error: "Team sign-in is not set up yet. Set TEAM_CODE in Cloudflare, different from the invite code." };
+var TEAM_WRONG = { error: "That team code is not right. The invite code for business owners does not work here." };
 // The signed-in customer behind a request, or null. A customer the team has removed is signed out everywhere at once.
 async function sessionOf(request, env) {
   var sid = request.headers.get("X-Session") || "";
   if (!env.STORE || !TOKEN_RULE.test(sid)) return null;
   var s = await env.STORE.get("s/" + (await hashed(sid)), { type: "json" });
+  // A team sign-in only lasts while the team code it was made with is still in use, so changing TEAM_CODE ends them all.
+  if (s && s.by === "team" && (!teamReady(env) || s.tc !== (await hashed(env.TEAM_CODE)))) return null;
   var u = s ? await env.STORE.get("u/" + s.email, { type: "json" }) : null;
   return u ? { email: s.email, name: u.name || "" } : null;
 }
-// Who may use the parts that cost money: the team (invite code) or a signed-in customer.
+// Who may use the parts that cost money: the team (team code), a business owner with the invite code, or a signed-in customer.
 async function allowed(request, env, code) {
-  if (env.ACCESS_CODE && code && code === env.ACCESS_CODE) return { team: true };
+  if (isTeam(env, code)) return { team: true };
+  if (env.ACCESS_CODE && code && code === env.ACCESS_CODE) return { invite: true };
   return sessionOf(request, env);
 }
 function denied(request) { return request.headers.get("X-Session") ? reply(401, SIGN_IN_AGAIN) : reply(401, { error: "That invite code is not right." }); }
@@ -378,21 +387,22 @@ export default {
         return reply(200, { sent: true });
       }
       if (auth === "team") {
-        // Team sign-in: an email already on the customer list plus the team invite code. No email is sent,
+        // Team sign-in: an email already on the customer list plus the team code. No email is sent,
         // so the team can get in even when the email automation is down.
         var wanted = cleanEmail(ab.email);
         if (!wanted) return reply(400, { error: "Please enter a valid email address." });
         // At most 8 wrong codes in 10 minutes for each email, so the code cannot be guessed by trying over and over.
         var tryKey = "tt/" + wanted, tries = Number(await env.STORE.get(tryKey)) || 0;
         if (tries >= 8) return reply(429, { error: "Too many tries. Please wait 10 minutes and try again." });
-        if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) {
+        if (!teamReady(env)) return reply(503, TEAM_OFF);
+        if (!isTeam(env, request.headers.get("X-Invite-Code"))) {
           await env.STORE.put(tryKey, String(tries + 1), { expirationTtl: 600 });
-          return reply(401, { error: "That invite code is not right." });
+          return reply(401, TEAM_WRONG);
         }
         var member = await env.STORE.get("u/" + wanted, { type: "json" });
         if (!member) return reply(404, { error: "That email is not on the customer list yet. Add it on the team page first." });
         var tsid = randomHex(24);
-        await env.STORE.put("s/" + (await hashed(tsid)), JSON.stringify({ email: wanted, created: Date.now(), by: "team" }), { expirationTtl: 2592000 });
+        await env.STORE.put("s/" + (await hashed(tsid)), JSON.stringify({ email: wanted, created: Date.now(), by: "team", tc: await hashed(env.TEAM_CODE) }), { expirationTtl: 2592000 });
         return reply(200, { session: tsid, email: wanted, name: member.name || "" });
       }
       if (auth === "finish") {
@@ -536,7 +546,8 @@ export default {
     // Accounts: the team's side. Adding and removing customers, and putting a campaign on a customer's list.
     var team = url.searchParams.get("team");
     if (team) {
-      if (!env.ACCESS_CODE || request.headers.get("X-Invite-Code") !== env.ACCESS_CODE) return reply(401, { error: "That invite code is not right." });
+      if (!teamReady(env)) return reply(503, TEAM_OFF);
+      if (!isTeam(env, request.headers.get("X-Invite-Code"))) return reply(401, TEAM_WRONG);
       if (!env.STORE) return reply(503, { error: "Accounts are not set up yet." });
       if (team === "list") {
         var folks = [], tc2 = null, tp = 0;
@@ -605,10 +616,10 @@ export default {
       if (!DATE_RULE.test(order.start || "") || !MAP_RULE.test(order.map || "")) return reply(400, { error: "Please choose a date and a campaign map first." });
       var hookTo = env.LOGIN_HOOK_URL || env.SAVE_HOOK_URL;
       if (!hookTo) return reply(503, { error: "Deploy is not set up yet." });
-      var slip = { kind: "deploy", business: line(order.business, 80) || "Campaign", type: KINDS[order.type] ? order.type : "", start: order.start, map: order.map, speed: SPEEDS[order.speed] || "", schedule: (Array.isArray(order.schedule) ? order.schedule : []).slice(0, 8).map(function (x) { return line(x, 90); }), pieces: Math.max(0, Math.min(Number(order.pieces) || 0, 99)), quantity: line(order.quantity, 40), specs: line(order.specs, 300), list: line(order.list, 160), folder: line(order.folder, 120), contact: line(order.email, 120), phone: line(order.phone, 40), account: sender.team ? "MailMind team (invite code)" : sender.email, tracking: CODE_RULE.test(order.camp || "") ? order.camp : "" };
+      var slip = { kind: "deploy", business: line(order.business, 80) || "Campaign", type: KINDS[order.type] ? order.type : "", start: order.start, map: order.map, speed: SPEEDS[order.speed] || "", schedule: (Array.isArray(order.schedule) ? order.schedule : []).slice(0, 8).map(function (x) { return line(x, 90); }), pieces: Math.max(0, Math.min(Number(order.pieces) || 0, 99)), quantity: line(order.quantity, 40), specs: line(order.specs, 300), list: line(order.list, 160), folder: line(order.folder, 120), contact: line(order.email, 120), phone: line(order.phone, 40), account: sender.team ? "MailMind team (team code)" : sender.invite ? "No account (invite code)" : sender.email, tracking: CODE_RULE.test(order.camp || "") ? order.camp : "" };
       var went = await fetch(hookTo, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: JSON.stringify(slip) }) });
       if (!went.ok) return reply(502, { error: "The order could not be sent. Please try again." });
-      if (!sender.team && env.STORE && RECORD_RULE.test(order.id || "")) {
+      if (sender.email && env.STORE && RECORD_RULE.test(order.id || "")) {
         var mineKey = "uc/" + sender.email + "/" + order.id, mineRec = await env.STORE.getWithMetadata(mineKey);
         if (mineRec && mineRec.metadata) {
           mineRec.metadata.dp = Date.now(); mineRec.metadata.s = order.start; mineRec.metadata.m = order.map;
@@ -778,7 +789,7 @@ export default {
     }
 
     // A signed-in customer can start a limited number of campaigns, logo rounds and change requests each day, so one account cannot run up the AI bill.
-    if (!who.team && env.STORE && DAY_LIMITS[body.step]) {
+    if (who.email && env.STORE && DAY_LIMITS[body.step]) {
       var qk = "q/" + who.email + "/" + new Date().toISOString().slice(0, 10);
       var used = (await env.STORE.get(qk, { type: "json" })) || {};
       if ((used[body.step] || 0) >= DAY_LIMITS[body.step]) return reply(429, { error: "You have reached today's limit of " + DAY_LIMITS[body.step] + " " + LIMIT_WORDS[body.step] + ". Please try again tomorrow." });
