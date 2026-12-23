@@ -416,7 +416,7 @@
 <script src="zip.js"></script>
 <script src="track.js"></script>
 <script src="personal.js?v=2"></script>
-<script src="easy.js?v=2"></script>
+<script src="easy.js?v=3"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
   var API_URL = "https://mailmind.natasha-975.workers.dev";
@@ -2196,7 +2196,7 @@
     box.id = "deploy";
     box.appendChild(el("h3", "", MMEasy.word("Place your order", "Deploy this campaign")));
     [email ? "Sends your final emails and pages, and your schedule, to the MailMind team to set up." : MMEasy.word("This sends your designs to the MailMind team.", "Sends your final designs, print specs and schedule to the MailMind team for printing and mailing."),
-     email ? "The team confirms your send dates before anything goes out." : MMEasy.word("Next, we email you a picture of your mail to check, and we tell you the price. We print nothing until you say yes.", "You get an email when your print proof is ready. Nothing prints until you approve it, and the price is confirmed first."),
+     email ? "The team confirms your send dates before anything goes out." : MMEasy.word("Next, we send you a picture of your mail to check, with the full price. We print nothing until you say yes.", "You get an email when your print proof is ready. It comes with the full price. Nothing prints until you approve it."),
      email ? "" : MMEasy.word("Answer that email by the date it shows, so your mail arrives on time.", "Approve the proof by the date in that email to keep your in-home date.")].forEach(function (t) { if (t) ul.appendChild(el("li", "", t)); });
     ul.className = "ideas-list"; box.appendChild(ul);
     var grid = el("div", "grid"), lab = el("label", "", email ? "Send date for your first email" : MMEasy.word("The day your mail should arrive", "In-home date for your first mailing")), date = document.createElement("input"), sp = el("div", "speed");

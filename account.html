@@ -56,6 +56,9 @@ header.nav .wrap { max-width: none; padding: 12px 32px; display: flex; flex-wrap
 #camp-detail .camp .ministats, #camp-detail .camp-top h3, #camp-detail .camp-line:not(.quiet) { display: none; }
 #camp-detail .camp:has(> .proof) { border-top: 0; padding-top: 0; }
 #camp-detail .proof { margin: 0 0 12px; }
+.proof .price { margin: 12px 0; }
+.proof .price span { display: block; }
+.proof .price b { display: block; font-size: 30px; line-height: 1.2; }
 #dash .seg { margin: 0; }
 .tiles.six { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 #dash .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; }
@@ -570,6 +573,7 @@ body[data-view="v-signin"] header.nav { display: none; }
 
   // Print proofs: view the proof, then approve it, ask for changes, or cancel.
   var REASONS = ["Fix a typo or wording", "Change a photo or the logo", "Change colors or layout", "Change the offer or dates", "Change the mailing list or quantity", "Something else"];
+  function dollars(cents) { return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" }); }
   function proofBox(c) {
     var wrap = el("div", "proof " + c.ps), now = Date.now();
     function decide(body, button) {
@@ -584,15 +588,20 @@ body[data-view="v-signin"] header.nav { display: none; }
         draw();
       }).catch(function () { button.disabled = false; say("s-home", "err", OFFLINE); });
     }
-    if (c.ps === "approved") { wrap.appendChild(el("p", "", "You approved the print proof" + (c.pd ? " on " + day(c.pd) : "") + ". It is going to print.")); return wrap; }
+    if (c.ps === "approved") { wrap.appendChild(el("p", "", "You approved the print proof" + (typeof c.pp === "number" ? " and the price of " + dollars(c.pp) : "") + (c.pd ? " on " + day(c.pd) : "") + ". It is going to print.")); return wrap; }
     if (c.ps === "changes") { wrap.appendChild(el("p", "", "You asked for changes" + (c.pq ? ": " + c.pq : "") + ". The MailMind team will send a new proof.")); return wrap; }
     if (c.ps === "cancelled") { wrap.appendChild(el("p", "", "You cancelled this campaign" + (c.pd ? " on " + day(c.pd) : "") + ". Nothing will print.")); return wrap; }
     wrap.appendChild(el("p", "lead", "Your print proof is ready to approve."));
+    var priced = typeof c.pp === "number", price = el("p", "price");
+    price.appendChild(el("span", "", "Full price")); price.appendChild(el("b", "", priced ? dollars(c.pp) : "Not added yet"));
+    if (!priced) price.appendChild(el("span", "", "Ask the MailMind team to send this proof again with the price. Then you can approve it."));
+    else if (c.pz) price.appendChild(el("span", "", "For " + c.pz));
+    wrap.appendChild(price);
     var due = c.pb ? new Date(c.pb + "T23:59:00").getTime() : 0;
     wrap.appendChild(el("p", "", due ? (due >= now ? "Please answer by " + day(due) + ". Approving on time keeps your in-home date on schedule. A later answer can move your mail dates." : "The answer-by date was " + day(due) + ". Your mail dates may move, so please answer as soon as you can.") : "Approving promptly keeps your in-home date on schedule. A late answer can move your mail dates."));
     var row = el("div", "row"), see = el("button", "btn small", "View print proof"), yes = el("button", "btn small", "Approve for print"), no = el("button", "btn ghost small", "Ask for changes or cancel"), viewer = el("div", "viewer");
     [see, yes, no].forEach(function (b) { b.type = "button"; row.appendChild(b); });
-    viewer.hidden = true;
+    viewer.hidden = true; yes.disabled = !priced;
     see.addEventListener("click", function () {
       see.disabled = true; see.textContent = "Loading the proof...";
       fetch(MMAuth.cfg.api + "?my=proof", { method: "POST", headers: MMAuth.headers("application/json"), body: JSON.stringify({ id: c.id }) }).then(function (r) {
@@ -610,7 +619,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     });
     yes.addEventListener("click", function () {
       if (yes.textContent === "Approve for print") { yes.textContent = "Press again to approve"; setTimeout(function () { if (!yes.disabled) yes.textContent = "Approve for print"; }, 6000); return; }
-      decide({ decision: "approve" }, yes);
+      decide({ decision: "approve", price: c.pp }, yes);
     });
     var form2 = el("div", "changes"), note = document.createElement("textarea"), send = el("button", "btn small", "Send change request"), stop = el("button", "btn ghost small", "Cancel this campaign");
     form2.hidden = true;
