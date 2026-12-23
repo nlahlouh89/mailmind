@@ -1,0 +1,76 @@
+/* The easy way to start: one question on each screen. Made by easy.js. */
+body.easy #f, body.easy .build-head { display: none; }
+#easy { max-width: 680px; margin: 0 auto; padding: 36px 0 20px; font-size: 18px; }
+#easy.ez-busy { max-width: none; padding-bottom: 0; }
+#easy h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1.15; text-wrap: balance; }
+#easy h1:focus { outline: none; }
+.ez-count { margin: 0 0 8px; font-size: 17px; font-weight: 600; color: var(--muted); }
+.ez-track { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-bottom: 28px; }
+.ez-track i { display: block; height: 100%; border-radius: 5px; background: var(--blue); transition: width .25s ease; }
+.ez-lead { margin: 10px 0 0; font-size: 20px; line-height: 1.5; color: var(--ink); }
+.ez-field { display: grid; gap: 6px; margin-top: 24px; font-size: 18px; }
+.ez-label { display: block; margin: 0; font-size: 19px; font-weight: 600; color: var(--navy); }
+p.ez-label { margin-top: 26px; }
+.ez-label small { font-size: 16px; font-weight: 400; color: var(--muted); }
+.ez-eg { margin: 0; font-size: 17px; font-weight: 400; line-height: 1.45; color: var(--muted); }
+p.ez-eg { margin-top: 18px; }
+.ez-eg a { color: var(--navy); font-weight: 600; }
+#easy .ez-field input, #easy .ez-field textarea { min-height: 56px; padding: 13px 16px 11px; font-size: 19px; }
+#easy .ez-field textarea { min-height: 104px; }
+#easy input[type=date], body.easy #dep-date { width: 100%; border: 1px solid #7c88a6; border-radius: 8px; background: #fff; color: var(--ink); font: 400 19px Hind, Arial, sans-serif; }
+body.easy #dep-date { min-height: 52px; padding: 11px 12px 9px; }
+/* The order screen shows the date only, without the day count. */
+body.easy #dep-schedule .day { display: none; }
+body.easy #dep-schedule li { grid-template-columns: 130px minmax(0, 1fr); }
+.ez-picks { display: grid; gap: 12px; margin-top: 22px; }
+.ez-pick { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 400; }
+.ez-pick input { width: 24px; height: 24px; margin: 1px 0 0; flex: none; accent-color: var(--navy); }
+.ez-pick b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 20px; line-height: 1.3; color: var(--navy); }
+.ez-pick b i { padding: 4px 10px 2px; border-radius: 999px; background: var(--glow); color: #9a4f05; font: 600 14px/1.3 Hind, Arial, sans-serif; }
+.ez-pick span span { display: block; margin-top: 2px; font-size: 17px; line-height: 1.4; color: var(--muted); }
+.ez-pick:has(input:checked) { border-color: var(--navy); background: var(--sky); }
+.ez-pick:has(input:checked) span span { color: var(--ink); }
+.ez-pick:has(input:focus-visible), .ez-file:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ez-picks.row { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.ez-quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.ez-quick .ez-label { width: 100%; }
+.ez-chip { min-height: 48px; padding: 4px 18px 0; border: 2px solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); font: 600 17px Hind, Arial, sans-serif; cursor: pointer; }
+.ez-chip:hover { background: var(--sky); }
+.ez-files { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.ez-file { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 5px 18px 0; border: 2px solid var(--navy); border-radius: 12px; background: #fff; color: var(--navy); font-size: 19px; font-weight: 600; cursor: pointer; }
+.ez-file:hover { background: var(--sky); }
+.ez-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ez-own { margin-top: 16px; }
+.ez-own .ez-file { margin-top: 12px; }
+.ez-added { list-style: none; margin: 18px 0 0; padding: 0; }
+.ez-added li, .ez-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ez-added span, .ez-row div { min-width: 0; overflow-wrap: anywhere; }
+#easy .linkbtn { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--navy); font: 600 17px Hind, Arial, sans-serif; text-decoration: underline; cursor: pointer; }
+.ez-check { margin-top: 18px; border-top: 1px solid var(--line); }
+.ez-row b { display: block; color: var(--navy); }
+.ez-how { margin: 26px 0 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 16px; }
+.ez-how li { counter-increment: n; display: flex; gap: 14px; align-items: flex-start; font-size: 19px; line-height: 1.45; }
+.ez-how li::before { content: counter(n); flex: none; width: 36px; height: 36px; padding-top: 3px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.ez-how span { padding-top: 4px; }
+.ez-how b { color: var(--navy); }
+.ez-agree { display: flex; gap: 14px; align-items: flex-start; margin-top: 24px; font-size: 18px; font-weight: 400; line-height: 1.45; color: var(--ink); }
+.ez-agree input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--navy); }
+.ez-terms { margin: 10px 0 0 40px; font-size: 16px; color: var(--muted); }
+.ez-terms summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: var(--navy); }
+.ez-terms p { margin: 4px 0 0; }
+.ez-msg { margin: 18px 0 0; font-weight: 600; color: #a3262a; }
+.ez-msg:empty { margin: 0; }
+.ez-nav { display: flex; gap: 12px; margin-top: 26px; }
+#easy .ez-nav .btn { min-height: 58px; padding: 5px 28px 0; font-size: 19px; }
+#easy .ez-nav .ez-next { flex: 1; }
+.ez-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ez-busy .ez-foot, .ez-busy .ez-track, .ez-busy .ez-count { display: none; }
+#ez-back-line { margin: 10px 0 0; font-size: 16px; }
+#easy button:focus-visible, .ez-terms summary:focus-visible, #ez-back-line button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 560px) {
+  #easy { padding-top: 14px; }
+  .ez-track { margin-bottom: 20px; }
+  .ez-files, .ez-picks.row { grid-template-columns: minmax(0, 1fr); }
+  #easy .ez-nav .btn { padding-left: 18px; padding-right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .ez-track i { transition: none; } }

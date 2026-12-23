@@ -13,6 +13,7 @@
 <script src="access.js?v=1"></script>
 <script src="menu.js?v=1" defer></script>
 <link rel="stylesheet" href="personal.css?v=1">
+<link rel="stylesheet" href="easy.css?v=1">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -28,10 +29,18 @@
 </div></header>
 
 <main class="wrap" id="build">
+  <section id="easy" aria-label="Start a campaign, one question at a time" hidden>
+    <p class="ez-count" id="ez-count" hidden></p>
+    <div class="ez-track" aria-hidden="true" hidden><i id="ez-bar"></i></div>
+    <div id="ez-body"></div>
+    <div id="ez-status"></div>
+    <div class="ez-foot"><button type="button" class="linkbtn" id="ez-help">I need help</button><button type="button" class="linkbtn" id="ez-all">Show me every choice</button></div>
+  </section>
   <div class="build-head">
     <p class="eyebrow">Start a campaign</p>
     <h1>Let's build yours.</h1>
     <p>Six short steps, one at a time. Your answers are saved on this device as you go.</p>
+    <p id="ez-back-line" hidden>Too many choices? <button type="button" class="linkbtn" id="ez-return">Answer one short question at a time</button></p>
   </div>
 
   <form id="f" novalidate>
@@ -407,6 +416,7 @@
 <script src="zip.js"></script>
 <script src="track.js"></script>
 <script src="personal.js?v=2"></script>
+<script src="easy.js?v=1"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
   var API_URL = "https://mailmind.natasha-975.workers.dev";
@@ -1623,7 +1633,7 @@
     if (/^rp\d[fb]$/.test(id)) return "Responder postcard " + n + " " + SPECS.postcard.sides[side === "f" ? 0 : 1];
     if (/^(em\d+|lp\d*|ty|cfem|tyem)$/.test(id)) {
       var inf = (S && S.names && S.names[id]) || namesNow()[id], many = (S && S.names && S.names.lp2) || namesNow().lp2;
-      if (inf) return id.indexOf("lp") === 0 && !many ? "pURL landing page" : inf.name;
+      if (inf) return id.indexOf("lp") === 0 && !many ? MMEasy.word("Personal web page", "pURL landing page") : inf.name;
       if (/^em/.test(id)) return "Email " + n;
     }
     if (id.indexOf("kt") === 0) return "Mail kit " + n + " " + (side === "f" ? "box lid" : "welcome card");
@@ -2036,7 +2046,7 @@
       });
     });
     chain.then(function () {
-      note("ok", "Your campaign is ready below. Edit anything you like, then press Deploy at the bottom.");
+      note("ok", MMEasy.word("Your mail is ready. Look at each piece below, then place your order at the bottom.", "Your campaign is ready below. Edit anything you like, then press Deploy at the bottom."));
     }).catch(function (err) {
       note("err", "Something went wrong: " + err.message + " Pieces already made are still below.");
     }).then(function () { go.disabled = false; wrapUp(); });
@@ -2184,18 +2194,18 @@
   function showDeploy() {
     var box = el("section", "piece"), ul = document.createElement("ul"), email = S.campaign === "email";
     box.id = "deploy";
-    box.appendChild(el("h3", "", "Deploy this campaign"));
-    [email ? "Sends your final emails and pages, and your schedule, to the MailMind team to set up." : "Sends your final designs, print specs and schedule to the MailMind team for printing and mailing.",
-     email ? "The team confirms your send dates before anything goes out." : "You get an email when your print proof is ready. Nothing prints until you approve it, and the price is confirmed first.",
-     email ? "" : "Approve the proof by the date in that email to keep your in-home date."].forEach(function (t) { if (t) ul.appendChild(el("li", "", t)); });
+    box.appendChild(el("h3", "", MMEasy.word("Place your order", "Deploy this campaign")));
+    [email ? "Sends your final emails and pages, and your schedule, to the MailMind team to set up." : MMEasy.word("This sends your designs to the MailMind team.", "Sends your final designs, print specs and schedule to the MailMind team for printing and mailing."),
+     email ? "The team confirms your send dates before anything goes out." : MMEasy.word("Next, we email you a picture of your mail to check, and we tell you the price. We print nothing until you say yes.", "You get an email when your print proof is ready. Nothing prints until you approve it, and the price is confirmed first."),
+     email ? "" : MMEasy.word("Answer that email by the date it shows, so your mail arrives on time.", "Approve the proof by the date in that email to keep your in-home date.")].forEach(function (t) { if (t) ul.appendChild(el("li", "", t)); });
     ul.className = "ideas-list"; box.appendChild(ul);
-    var grid = el("div", "grid"), lab = el("label", "", email ? "Send date for your first email" : "In-home date for your first mailing"), date = document.createElement("input"), sp = el("div", "speed");
+    var grid = el("div", "grid"), lab = el("label", "", email ? "Send date for your first email" : MMEasy.word("The day your mail should arrive", "In-home date for your first mailing")), date = document.createElement("input"), sp = el("div", "speed");
     date.type = "date"; date.id = "dep-date"; date.value = form.elements.inhome.value;
     lab.appendChild(date); grid.appendChild(lab); grid.appendChild(sp); box.appendChild(grid);
-    var sched = el("ol", "map"), specs = el("p", "hint", ""), agree = el("label", "check"), tick = document.createElement("input"), go = el("button", "btn", "Deploy campaign"), status = el("div", "");
+    var sched = el("ol", "map"), specs = el("p", "hint", ""), agree = el("label", "check"), tick = document.createElement("input"), go = el("button", "btn", MMEasy.word("Place my order", "Deploy campaign")), status = el("div", "");
     specs.id = "dep-specs"; sched.id = "dep-schedule";
     tick.type = "checkbox"; tick.id = "dep-ok";
-    agree.appendChild(tick); agree.appendChild(el("span", "", "I have reviewed every piece and it is ready" + (email ? " to send." : " for a print proof.")));
+    agree.appendChild(tick); agree.appendChild(el("span", "", "I have reviewed every piece and it is ready" + (email ? " to send." : MMEasy.word(".", " for a print proof."))));
     go.type = "button"; go.id = "dep-go"; status.setAttribute("role", "status");
     box.appendChild(sched); box.appendChild(specs); box.appendChild(agree);
     var row = el("p", ""); row.style.margin = "14px 0 0"; row.appendChild(go); box.appendChild(row); box.appendChild(status);
@@ -2211,7 +2221,7 @@
     fill();
     go.addEventListener("click", function () {
       var s = speed();
-      if (!date.value || s.key === "past") { tell("err", "Pick " + (email ? "a send date" : "an in-home date") + " first."); date.focus(); return; }
+      if (!date.value || s.key === "past") { tell("err", "Pick " + (email ? "a send date" : MMEasy.word("the day your mail should arrive", "an in-home date")) + " first."); date.focus(); return; }
       if (s.key === "soon") { tell("err", "That date is too soon for mail. Pick a later date, or talk to the MailMind team first."); return; }
       if (!tick.checked) { tell("err", "Tick the box to confirm you have reviewed every piece."); return; }
       go.disabled = true; tell("warn", "Sending your campaign to the MailMind team...");
@@ -2223,8 +2233,8 @@
       fin.finish(folder).then(function () {
         return fetch(API_URL + "?deploy=send", { method: "POST", headers: MMAuth.headers("application/json", S.code), body: JSON.stringify({ business: S.name, type: S.campaign, start: date.value, map: mapCompact(), speed: s.key, schedule: lines, pieces: S.made, quantity: S.b.quantity, specs: specText(), list: listNote() || S.b.list, folder: folder, email: S.b.email, phone: S.b.phone, id: S.record, camp: S.track ? S.track.camp : "" }) });
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The order could not be sent."); }); }).then(function () {
-        S.deployed = true; go.textContent = "Deployed";
-        tell("ok", email ? "Deployed. The MailMind team has your campaign and will confirm your send dates." : "Deployed. The MailMind team has your order. Watch your email for the print proof: approving it on time keeps your in-home date.");
+        S.deployed = true; go.textContent = MMEasy.word("Order placed", "Deployed");
+        tell("ok", email ? "Deployed. The MailMind team has your campaign and will confirm your send dates." : MMEasy.word("Your order is placed. Watch your email. We will send you a picture of your mail to check. Nothing prints until you know the price and say yes.", "Deployed. The MailMind team has your order. Watch your email for the print proof: approving it on time keeps your in-home date."));
       }).catch(function (err) { go.disabled = false; tell("err", err.message + " Please try again."); });
     });
   }
@@ -2340,7 +2350,7 @@
     go.disabled = true;
     S = { b: b, campaign: campaign, code: code, name: name, spec: spec(), ids: pieceIds(), lead: aiIds[0] || "", own: own, spots: [], specs: specsMap(), names: namesNow(), plan: "", look: "", sample: "", html: {}, prev: {}, made: 0, track: null, record: "", saver: newSaver(code), pers: MMPersonal.freeze(), persOrder: MMPersonal.order() };
     S.base = { purlLinks: purlText(), code: code, brief: b, campaign: campaign, spec: S.spec, specs: S.specs, hasLogo: !!assets.logo, photoCount: assets.photos.length, hasGuide: !!assets.guide, assetNote: assetNote() + (Object.keys(own).length ? "; the owner supplied their own finished HTML for: " + Object.keys(own).map(label).join(", ") + " (match their style where it fits)" : ""), roles: roleMap(), stopRule: STOP_TEXT[stopRule()], responder: responder(), kit: count("kit") ? kitItems().join(", ") : "", listFile: listNote(), emailFile: emailNote() };
-    note("ok", "Planning your campaign...");
+    note("ok", MMEasy.word("Reading your answers...", "Planning your campaign..."));
     call(Object.assign({ step: "plan", logo: assets.logo, guide: assets.guide }, S.base)).then(function (plan) {
       // The personalization rules go first, so every piece and every later change follows them.
       plan = S.plan = MMPersonal.rules() + NL + NL + plan;
@@ -2612,7 +2622,8 @@
     }
     drawReusePicker();
   })();
+  MMEasy.init();
 </script>
-<script src="help.js?v=31"></script>
+<script src="help.js?v=32"></script>
 </body>
 </html>
