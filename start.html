@@ -276,7 +276,7 @@
       <details class="more">
         <summary>More print options <small>(optional): finishes and special formats</small></summary>
       <fieldset class="finishes">
-        <legend>Finishing <small>optional, and each one adds cost. Pick what you like now: after your designs are made, MailMind shows you exactly where each finish could go.</small></legend>
+        <legend>Finishing <small>optional, and each one adds cost. Pick what you like now: after your designs are made, MailMind shows you exactly where each finish could go. Pick up to two special inks: clear gloss, gold, silver, white or fluorescent pink.</small></legend>
         <label><input type="checkbox" name="finish" value="Clear gloss highlights"><span><b>Clear gloss highlights</b> A shiny clear layer on chosen spots, such as a photo or logo.</span></label>
         <label><input type="checkbox" name="finish" value="Metallic gold ink"><span><b>Metallic gold ink</b> Real metallic shine on a headline, border or logo.</span></label>
         <label><input type="checkbox" name="finish" value="Metallic silver ink"><span><b>Metallic silver ink</b> A cool metallic accent.</span></label>
@@ -287,6 +287,7 @@
         <label><input type="checkbox" name="finish" value="Rounded corners"><span><b>Rounded corners</b> A softer, friendlier shape.</span></label>
         <label><input type="checkbox" name="finish" value="Tear-off coupon"><span><b>Tear-off coupon</b> A perforated strip people can bring in.</span></label>
       </fieldset>
+      <p class="note warn" id="ink-note" role="alert" hidden></p>
       <label style="margin-top:14px">Need something else? <small>a brochure, catalog, booklet, magnet or box mailer: describe it and the team will follow up</small><input type="text" name="otherformat"></label>
       </details>
       <p class="filehint">After your designs are made, MailMind looks at them and suggests finishes for exact spots, like a shiny gloss on just the food in your photo. You can say yes, no, or ask for a change. The team confirms paper and finishes before anything prints.</p>
@@ -1613,7 +1614,24 @@
     return { format: "own", size: fmtIn(f.w) + " x " + fmtIn(f.h) + " in (the owner's own artwork)", w: Math.round(f.w * 96), h: Math.round(f.h * 96), w2: Math.round(f.w * 96), h2: Math.round(f.h * 96), paper: "as the owner specifies" };
   }
   function spec() { var first = keyed().filter(function (x) { return x.type === "mail"; })[0]; return first ? specOf(first) : null; }
-  function finishes() { return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+  // The Xerox Iridesse adds up to two special inks in one pass, on top of the usual four colors. Coatings and cuts happen after printing, so they don't count.
+  var INKS = ["Clear gloss highlights", "Metallic gold ink", "Metallic silver ink", "White ink", "Fluorescent pink ink"], INKS_MOST = 2;
+  var INKS_FULL = "The press prints up to two special inks on one campaign. ";
+  function finishBox(name) {
+    name = String(name).toLowerCase();
+    return Array.prototype.filter.call(form.elements.finish, function (c) { var v = c.value.toLowerCase(); return name.indexOf(v) === 0 || v.indexOf(name) === 0; })[0];
+  }
+  function inksOn() { return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked && INKS.indexOf(c.value) > -1; }); }
+  function capInks() { inksOn().slice(INKS_MOST).forEach(function (c) { c.checked = false; }); } // An older saved campaign can hold more than two.
+  Array.prototype.forEach.call(form.elements.finish, function (c) {
+    c.addEventListener("change", function () {
+      var note = document.getElementById("ink-note"), over = c.checked && inksOn().length > INKS_MOST;
+      if (over) c.checked = false;
+      note.textContent = over ? INKS_FULL + "To add " + c.value.toLowerCase() + ", untick one of the others first." : "";
+      note.hidden = !over;
+    });
+  });
+  function finishes() { capInks(); return Array.prototype.filter.call(form.elements.finish, function (c) { return c.checked; }).map(function (c) { return c.value; }); }
   function specText() {
     if (!hasPrint()) return "Email only, nothing printed";
     var parts = [];
@@ -2150,15 +2168,27 @@
     ask.appendChild(words); ask.appendChild(goRow);
     text.appendChild(row); text.appendChild(ask); text.appendChild(msg);
     card.appendChild(view); card.appendChild(text);
+    // Takes this idea off the order. An ink or finish that only this idea added goes away with it.
+    function dropIdea() {
+      S.spots = S.spots.filter(function (x) { return x !== r; });
+      var tick = finishBox(r.finish);
+      if (tick && tick.dataset.idea && !S.spots.some(function (x) { return finishBox(x.finish) === tick; })) { tick.checked = false; delete tick.dataset.idea; }
+    }
     yes.addEventListener("click", function () {
-      var tick = Array.prototype.filter.call(form.elements.finish, function (c) { return r.finish.toLowerCase().indexOf(c.value.toLowerCase()) === 0 || c.value.toLowerCase().indexOf(r.finish.toLowerCase()) === 0; })[0];
-      if (tick) tick.checked = true;
+      var tick = finishBox(r.finish);
+      if (tick && !tick.checked && INKS.indexOf(tick.value) > -1 && inksOn().length >= INKS_MOST) {
+        msg.textContent = INKS_FULL + "You already have " + inksOn().map(function (c) { return c.value.toLowerCase(); }).join(" and ") + ". To use this one, say No thanks to another ink idea first, or untick one in the print options.";
+        msg.hidden = false; return;
+      }
+      if (tick && !tick.checked) { tick.checked = true; tick.dataset.idea = "1"; }
+      msg.hidden = true;
       S.spots = S.spots.filter(function (x) { return x !== r; }); S.spots.push(r);
       card.className = "idea yes"; yes.textContent = "Added"; yes.disabled = true; no.disabled = false;
       var sp = document.getElementById("dep-specs"); if (sp) sp.textContent = "Print specs: " + specText() + "."; if (S.reprice) S.reprice();
     });
     no.addEventListener("click", function () {
-      S.spots = S.spots.filter(function (x) { return x !== r; });
+      dropIdea();
+      msg.hidden = true;
       card.className = "idea no"; yes.textContent = "Yes, add it"; yes.disabled = false; no.disabled = true;
       var sp = document.getElementById("dep-specs"); if (sp) sp.textContent = "Print specs: " + specText() + "."; if (S.reprice) S.reprice();
     });
@@ -2170,7 +2200,8 @@
       call(finishPayload({ prev: JSON.stringify({ finish: r.finish, piece: r.piece, target: r.target, box: r.box, text: r.text, what: r.what, why: r.why }), feedback: wish })).then(function (t) {
         var next = parseIdeas(t)[0];
         if (!next) throw new Error("No idea came back.");
-        S.spots = S.spots.filter(function (x) { return x !== r; });
+        dropIdea();
+        var sp = document.getElementById("dep-specs"); if (sp) sp.textContent = "Print specs: " + specText() + "."; if (S.reprice) S.reprice();
         var fresh = ideaCard(next, list); list.replaceChild(fresh, card);
       }).catch(function (err) { go.disabled = false; msg.textContent = "That did not work: " + err.message; });
     });
