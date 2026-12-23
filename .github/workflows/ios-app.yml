@@ -1,0 +1,172 @@
+name: MailMind iPhone app
+
+# Builds the MailMind iPhone and iPad app on one of GitHub's cloud Macs.
+# - A test build runs whenever something under ios/ changes. It needs no Apple account.
+# - A build goes to TestFlight only when asked: press "Run workflow" with "Send to TestFlight" ticked,
+#   or push a commit whose message contains [testflight]. That needs the three Apple key secrets.
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-app.yml"
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Send to TestFlight"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: ios/MailMind/MailMind.xcodeproj
+  SCHEME: MailMind
+
+jobs:
+  status:
+    name: TestFlight status
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[status]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APP_BUNDLE_ID: com.natashalahlouh.mailmind
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask Apple where the build stands
+        run: |
+          python3 ios/tools/apple_key.py
+          if [[ "$COMMIT_MESSAGE" == *"[add-me]"* ]]; then
+            GROUP_NAME="Team" python3 ios/tools/apple_testers.py
+          fi
+          python3 ios/tools/apple_status.py
+          if [[ "$COMMIT_MESSAGE" == *"[who]"* ]]; then
+            python3 ios/tools/apple_who.py
+          fi
+      - name: Remove the Apple key from this machine
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
+
+  build:
+    name: Test build
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[status]')
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on this Mac
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e candidate | sort -V | tail -1)
+          echo "Using $newest"
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+
+      - name: Build the app (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)|\*\* " || true
+          if grep -q "BUILD SUCCEEDED" build.log; then
+            echo "The app builds."
+          else
+            echo "---- problems ----"
+            grep -E "error:" build.log | sort -u | head -60 || true
+            echo "---- end of build log ----"
+            tail -40 build.log
+            exit 1
+          fi
+
+  testflight:
+    name: Send to TestFlight
+    needs: build
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.testflight) ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[testflight]'))
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the Apple key is set up
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then
+            echo "::error::These repository secrets are missing:$missing. Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Use the newest Xcode on this Mac
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e candidate | sort -V | tail -1)
+          echo "Using $newest"
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+
+      - name: Put the Apple key in place and check it with Apple
+        env:
+          APP_BUNDLE_ID: com.natashalahlouh.mailmind
+        run: python3 ios/tools/apple_key.py
+
+      - name: Build the app for release
+        # The app is built here with a stand-in signature, so no certificate is needed on this cloud Mac.
+        # Apple's real signature is added in the next step, in Apple's cloud.
+        run: |
+          set -o pipefail
+          xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/MailMind.xcarchive" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            archive 2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)|\*\* " || true
+          if ! grep -q "ARCHIVE SUCCEEDED" archive.log; then
+            echo "---- problems ----"
+            grep -E "error:" archive.log | sort -u | head -60 || true
+            tail -40 archive.log
+            exit 1
+          fi
+          echo "---- what the built app is allowed to do ----"
+          codesign -d --entitlements - "$RUNNER_TEMP/MailMind.xcarchive/Products/Applications/MailMind.app" 2>&1 | grep -E "associated-domains|applinks|application-identifier|Key|String" | head -12 || true
+
+      - name: Send it to TestFlight
+        run: |
+          set -o pipefail
+          source "$RUNNER_TEMP/keys/ids.env"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/MailMind.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" 2>&1 | tee export.log | grep -E "error:|EXPORT (SUCCEEDED|FAILED)|Upload|\*\* " || true
+          if ! grep -q "EXPORT SUCCEEDED" export.log; then
+            echo "---- problems ----"
+            grep -iE "error" export.log | sort -u | head -60 || true
+            tail -40 export.log
+            exit 1
+          fi
+          echo "Build ${{ github.run_number }} was sent to App Store Connect. It shows under TestFlight after Apple finishes processing it."
+
+      - name: Remove the Apple key from this Mac
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
