@@ -124,7 +124,7 @@ var MMEasy = (function () {
     { name: "Who gets your mail", title: "Who should get your mail?", draw: function (b) {
       var now = val("list"), mine = "I will upload my own list", get = "Please get a list for me", help = "Not sure yet", own = el("div", "ez-own");
       function list(v) { Array.prototype.forEach.call(form.elements.list, function (r) { r.checked = r.value === v; }); listChoice(); form.dispatchEvent(new Event("input")); own.hidden = v !== mine; }
-      pick(b, "list", "Who should get your mail?", [[mine, "My customers", "I have their names and addresses."], [get, "New people", "MailMind finds people for you. You see the price before you buy."], [help, "I am not sure", "The MailMind team will help you choose."]], now, list);
+      pick(b, "list", "Who should get your mail?", [[mine, "My customers", "I have their names and addresses."], [get, "New people", "MailMind finds people for you. The cost is in the price you see before you say yes."], [help, "I am not sure", "The MailMind team will help you choose."]], now, list);
       own.hidden = now !== mine;
       own.appendChild(el("p", "ez-eg", "Do you have the names and addresses in a spreadsheet? Add it here. You can also skip this and send it to the team later."));
       filePick(own, assets.list ? "Change my list" : "Add my list", ".csv,.xlsx,.xls,text/csv", false, function (f) {

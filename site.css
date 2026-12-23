@@ -98,6 +98,8 @@ h3.sub { font-size: 19px; color: var(--navy); margin: 26px 0 6px; }
 .finishes label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; padding: 6px 0; cursor: pointer; }
 .finishes input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
 .finishes b { color: var(--navy); }
+.est { border-radius: 10px; padding: 14px 16px; margin: 14px 0; background: var(--soft); }
+.est span { display: block; } .est b { display: block; font-size: 30px; line-height: 1.2; color: var(--navy); }
 .speed { align-self: end; border-radius: 10px; padding: 12px 14px; font-size: 15px; background: var(--soft); color: var(--ink); }
 .speed.ok { background: #d6f2ee; color: #00695e; } .speed.warn { background: #fef0d2; color: #162856; border: 1px solid var(--yellow); } .speed.err { background: #fde4e4; color: #a3262a; }
 details.times { border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin: 14px 0 0; }

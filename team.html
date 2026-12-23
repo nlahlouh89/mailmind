@@ -71,13 +71,15 @@
 
   <section class="card">
     <h2>Send a print proof</h2>
-    <p class="hint">For a campaign the customer has deployed. They get an email, then approve it, ask for changes or cancel on their Dashboard. Their answer comes to the MailMind inbox.</p>
+    <p class="hint">For a campaign the customer has deployed. They get an email, see the proof and the full price, then approve it, ask for changes or cancel on their Dashboard. Their answer comes to the MailMind inbox.</p>
     <form class="tool" id="f-proof" autocomplete="off">
       <label>Customer email<input type="email" name="email" required></label>
       <div class="row" style="margin-top:0;align-items:flex-end"><button class="btn ghost" type="button" id="b-camps">Show their campaigns</button></div>
       <label class="full">Campaign<select name="camp" required disabled><option value="">Show their campaigns first</option></select></label>
       <label>Proof file <small>PDF, PNG or JPG, up to 8 MB</small><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label>
       <label>Answer needed by <small>shown to the customer, to keep the schedule</small><input type="date" name="by" required></label>
+      <label>Full price <small>in dollars. We fill in an estimate: check it and change it to the real price</small><input type="text" name="price" inputmode="decimal" placeholder="1250.00" pattern="\$?[0-9,]{1,9}(\.[0-9]{1,2})?" title="A price in dollars, like 1250 or 1250.50" required></label>
+      <label>What the price covers <small>optional, up to 80 letters</small><input type="text" name="covers" maxlength="80" placeholder="500 postcards, design, printing and postage"></label>
       <div class="full row" style="margin-top:0"><button class="btn" type="submit">Upload and email the proof</button></div>
     </form>
     <div id="s-proof" role="status" aria-live="polite"></div>
@@ -85,6 +87,7 @@
 
   <p class="tools">Other team tools: <a href="codes.html">Add tracking codes to a list</a> · <a href="account.html">Customer sign-in page</a></p>
 </main>
+<script src="price.js?v=1"></script>
 <script src="account.js"></script>
 <script>
 (function () {
@@ -156,17 +159,26 @@
     ask("campaigns", { email: pf.email.value.trim() }, "s-proof").then(function (j) {
       b.disabled = false;
       if (!j) return;
-      pf.camp.innerHTML = "";
+      pf.camp.innerHTML = ""; camps = {};
       j.campaigns.sort(function (x, y) { return (y.c || 0) - (x.c || 0); }).forEach(function (c) {
         var o = document.createElement("option");
-        o.value = c.id;
+        o.value = c.id; camps[c.id] = c;
         o.textContent = (c.n || "Campaign") + " · started " + new Date(c.c).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (c.dp ? " · deployed" : " · not deployed yet") + (c.ps ? " · " + STATES[c.ps] + (c.pq ? " (" + c.pq + ")" : "") : "");
         pf.camp.appendChild(o);
       });
-      pf.camp.disabled = !j.campaigns.length;
+      pf.camp.disabled = !j.campaigns.length; fillPrice();
       if (!j.campaigns.length) { pf.camp.innerHTML = "<option value=\"\">No campaigns yet</option>"; say("s-proof", "warn", "This customer has no campaigns yet."); }
     });
   });
+  // Fills in a typical price for the campaign that is picked. Someone on the team always checks it.
+  var camps = {};
+  function fillPrice() {
+    var c = camps[pf.camp.value]; if (!c) return;
+    var e = MMPrice.fromMap(c.m, c.l);
+    pf.price.value = ((typeof c.pp === "number" ? c.pp : c.pe || e.cents) / 100).toFixed(2);
+    pf.covers.value = c.m ? (e.covers + ", with printing and postage").slice(0, 80) : "";
+  }
+  pf.camp.addEventListener("change", fillPrice);
   $("f-proof").addEventListener("submit", function (e) {
     e.preventDefault();
     var file = pf.file.files[0], b = this.querySelector("button[type=submit]");
@@ -176,11 +188,11 @@
     if (file.size > 8000000) { say("s-proof", "err", "That file is over 8 MB. Please make it smaller."); return; }
     var kind = file.type || (file.name.toLowerCase().slice(-4) === ".pdf" ? "application/pdf" : "");
     b.disabled = true; say("s-proof", "warn", "Uploading the proof...");
-    fetch(MMAuth.cfg.api + "?team=proof&email=" + encodeURIComponent(pf.email.value.trim()) + "&id=" + encodeURIComponent(pf.camp.value) + "&by=" + encodeURIComponent(pf.by.value) + "&name=" + encodeURIComponent(file.name), { method: "POST", headers: { "Content-Type": kind, "X-Invite-Code": code() }, body: file }).then(function (r) {
+    fetch(MMAuth.cfg.api + "?team=proof&email=" + encodeURIComponent(pf.email.value.trim()) + "&id=" + encodeURIComponent(pf.camp.value) + "&by=" + encodeURIComponent(pf.by.value) + "&price=" + encodeURIComponent(pf.price.value.trim()) + "&covers=" + encodeURIComponent(pf.covers.value.trim()) + "&name=" + encodeURIComponent(file.name), { method: "POST", headers: { "Content-Type": kind, "X-Invite-Code": code() }, body: file }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) { say("s-proof", "err", j.error || "That did not work. Please try again."); return; }
         say("s-proof", j.emailed ? "ok" : "warn", j.emailed ? "Proof uploaded. " + pf.email.value.trim() + " was emailed to review it." : "Proof uploaded, but the email could not be sent. Ask the customer to sign in and open the campaign.");
-        pf.file.value = "";
+        pf.file.value = ""; pf.price.value = ""; pf.covers.value = "";
       });
     }).catch(function () { say("s-proof", "err", OFFLINE); }).then(function () { b.disabled = false; });
   });
