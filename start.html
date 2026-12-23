@@ -7,10 +7,7 @@
 <title>Start a campaign | MailMind AI</title>
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20">
+<link rel="stylesheet" href="site.css?v=30">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -27,7 +24,7 @@
 
 <main class="wrap" id="build">
   <div class="build-head">
-    <p class="eyebrow">START A CAMPAIGN</p>
+    <p class="eyebrow">Start a campaign</p>
     <h1>Let's build yours.</h1>
     <p>Six short steps, one at a time. Your answers are saved on this device as you go.</p>
   </div>
@@ -107,8 +104,8 @@
           <div class="maker-fields">
             <label>Initials <small>up to 3 letters</small><input type="text" id="mk-initials" maxlength="3" autocomplete="off"></label>
             <label>Shape<select id="mk-shape"><option value="circle">Circle</option><option value="shield">Shield</option><option value="square">Rounded square</option><option value="hexagon">Hexagon</option></select></label>
-            <label>Main color<input type="color" id="mk-main" value="#221f5e"></label>
-            <label>Accent color<input type="color" id="mk-accent" value="#ffde17"></label>
+            <label>Main color<input type="color" id="mk-main" value="#162856"></label>
+            <label>Accent color<input type="color" id="mk-accent" value="#f49d0c"></label>
             <label>Lettering<select id="mk-font"><option value="serif">Classic</option><option value="sans">Modern</option></select></label>
             <label class="check" style="align-self:end"><input type="checkbox" id="mk-name" checked><span>Show my business name</span></label>
             <div class="full" style="display:flex;flex-wrap:wrap;gap:10px">
@@ -620,7 +617,7 @@
     var ini = (mk.initials.value.trim() || initialsOf(name) || "AB").slice(0, 3).toUpperCase();
     var main = mk.main.value, acc = mk.accent.value;
     var font = mk.font.value === "serif" ? "Georgia, 'Times New Roman', serif" : "Arial, Helvetica, sans-serif";
-    var ink = isLight(main) ? "#1b1a33" : "#ffffff";
+    var ink = isLight(main) ? "#0d1730" : "#ffffff";
     var shapes = {
       circle: '<circle cx="120" cy="104" r="96" fill="' + main + '"/><circle cx="120" cy="104" r="84" fill="none" stroke="' + acc + '" stroke-width="4"/>',
       square: '<rect x="24" y="8" width="192" height="192" rx="34" fill="' + main + '"/><rect x="36" y="20" width="168" height="168" rx="24" fill="none" stroke="' + acc + '" stroke-width="4"/>',
@@ -632,7 +629,7 @@
     var h = showName ? 262 : 212;
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 ' + h + '" width="480" height="' + (h * 2) + '">' + shapes[mk.shape.value] +
       '<text x="120" y="104" text-anchor="middle" dominant-baseline="central" font-family="' + font + '" font-weight="700" font-size="' + size + '" fill="' + ink + '">' + esc(ini) + '</text>';
-    if (showName) svg += '<text x="120" y="244" text-anchor="middle" font-family="' + font + '" font-weight="700" font-size="' + Math.max(11, Math.min(24, Math.floor(400 / name.length))) + '" fill="' + (isLight(main) ? "#1b1a33" : main) + '">' + esc(name) + '</text>';
+    if (showName) svg += '<text x="120" y="244" text-anchor="middle" font-family="' + font + '" font-weight="700" font-size="' + Math.max(11, Math.min(24, Math.floor(400 / name.length))) + '" fill="' + (isLight(main) ? "#0d1730" : main) + '">' + esc(name) + '</text>';
     return svg + '</svg>';
   }
   function drawMaker() { mk.preview.innerHTML = makerSvg(); }
@@ -2525,6 +2522,6 @@
     drawReusePicker();
   })();
 </script>
-<script src="help.js?v=4"></script>
+<script src="help.js?v=30"></script>
 </body>
 </html>

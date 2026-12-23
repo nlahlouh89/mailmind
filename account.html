@@ -7,85 +7,181 @@
 <meta name="referrer" content="no-referrer">
 <title>My account | MailMind AI</title>
 <link rel="icon" type="image/png" href="images/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="pages.css?v=5">
+<link rel="stylesheet" href="pages.css?v=30">
+<link rel="stylesheet" href="brand.css?v=1">
 <style>
-/* My account: the sub menu, the sample-data bar and the small numbers on each campaign. */
-.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 22px 0 0; padding: 6px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; }
-.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 68px; padding: 8px 6px; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--navy); font: 700 14px Inter, Arial, sans-serif; text-align: center; cursor: pointer; }
-.tabs button .ti { font-size: 22px; line-height: 1; }
-.tabs button:hover { background: #fff; }
+/* My account: header menu, the campaign picker and details, and the split sign-in page. */
+main { padding: 0; }
+header.nav .wrap { max-width: none; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px 24px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 420px; }
+.tabs button { min-height: 44px; padding: 12px 14px 9px; border: 0; border-radius: 10px; background: transparent; color: var(--navy); font: 600 16px/1.2 Hind, Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+.tabs button:hover { background: var(--sky); }
 .tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
-.tabs button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
-.tabs .count { display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-size: 12px; }
-.panel > h2.sec:first-child { margin-top: 24px; }
-.samplebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 18px 0 0; padding: 12px 16px; border: 2px dashed var(--navy); border-radius: 12px; background: #fffbe0; color: var(--navy); }
+.tabs button:focus-visible, .mm-pick:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.tabs .count { display: inline-block; min-width: 22px; margin-left: 6px; padding: 2px 7px 0; border-radius: 999px; background: var(--sky); color: var(--navy); font-size: 13px; text-align: center; }
+.tabs button[aria-selected="true"] .count { background: #fff; }
+.narrow { max-width: 720px; margin: 0 auto; padding: 48px 32px 64px; }
+.pagewrap { max-width: 1240px; margin: 0 auto; padding: 32px 32px 72px; }
+.pagewrap > h2.sec:first-child { margin-top: 0; font-size: 30px; }
+#s-home { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.samplebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 32px; background: var(--glow); color: var(--navy); border-bottom: 1px solid #f8cf8a; }
 .samplebar p { margin: 0; flex: 1 1 320px; font-size: 15px; }
-.tag.sample { background: #fffbe0; border: 1px dashed var(--navy); }
-.tiles.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tag.sample { background: var(--glow); color: #9a4f05; }
+/* Dashboard: campaigns on the left, the picked one on the right */
+.dash2 { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); min-height: calc(100vh - 70px); }
+.dash2.solo { grid-template-columns: minmax(0, 1fr); }
+.dash2.solo .detail { width: 100%; max-width: 860px; margin: 0 auto; }
+.side { background: var(--soft); padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 12px; }
+.side h2 { font-size: 22px; }
+.side .row { margin: 4px 0 0; }
+.picks { display: grid; gap: 12px; }
+.mm-pick { font-family: Hind, Arial, sans-serif; }
+.detail { min-width: 0; padding: 32px 40px 72px; display: flex; flex-direction: column; gap: 22px; }
+#camp-detail, #dash { display: flex; flex-direction: column; gap: 22px; }
+.detail > *, #camp-detail > *, #dash > *, .d-grid > * { margin-top: 0; }
+.d-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 24px; }
+.d-head > div:first-child { flex: 1 1 320px; min-width: 0; }
+.d-head h1 { font-size: clamp(26px, 3vw, 36px); overflow-wrap: anywhere; }
+.d-acts { margin: 0; justify-content: flex-end; }
+.d-acts .btn.reuse, .d-acts .btn.again, .camp .btn.reuse, .camp .btn.again { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+.d-acts .btn.reuse:hover, .d-acts .btn.again:hover, .camp .btn.reuse:hover, .camp .btn.again:hover { background: var(--sky); }
+.d-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+.d-grid .card, #dash .card { margin: 0; }
+.mm-statstrip .mm-stat b { font-size: clamp(30px, 3vw, 44px); }
+.mm-route { min-width: 460px; padding-top: 6px; }
+#camp-detail .camp { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 18px 0 0; background: none; }
+#camp-detail .camp.focus { outline: 0; }
+#camp-detail .camp .ministats, #camp-detail .camp-top h3, #camp-detail .camp-line:not(.quiet) { display: none; }
+#camp-detail .camp:has(> .proof) { border-top: 0; padding-top: 0; }
+#camp-detail .proof { margin: 0 0 12px; }
+#dash .seg { margin: 0; }
+.tiles.six { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+#dash .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; }
 .ministats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .ministats li { background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+.camp.past .ministats li { background: #fff; }
 .ministats b { display: block; font-size: 20px; line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; }
 .ministats span { font-size: 12px; color: var(--muted); }
 .how2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
-.how2 li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; font-size: 14px; color: var(--muted); }
+.how2 li { border-radius: 12px; padding: 12px 14px; background: var(--sky); font-size: 14px; color: var(--navy); }
 .how2 b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 2px; }
-.btn.again { background: var(--navy-2); }
+#l-hist { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); align-items: start; }
+.acct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 18px; }
+.acct-grid .card { margin: 0; }
 .days.week { height: 110px; gap: 10px; }
 .days.week .col i { max-width: 46px; }
 .axis.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; text-align: center; }
-@media (min-width: 701px) { .bars.wide li { grid-template-columns: minmax(0, 280px) minmax(0, 1fr) 156px; } }
-.panel .bizbox { margin-top: 16px; }
+#dash .bars.wide li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; font-weight: 600; color: var(--navy); }
+#dash .bars.wide li .track { grid-column: 1 / -1; order: 3; }
+.panel .bizbox { margin-top: 16px; background: var(--soft); border-color: transparent; border-radius: 16px; }
 .panel .bizbox .biz-row:first-child { border-top: 0; }
-@media (max-width: 700px) {
-  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tiles.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ministats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .how2 { grid-template-columns: minmax(0, 1fr); }
+/* Sign-in: brand panel and form side by side */
+body[data-view="v-signin"] header.nav { display: none; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+.split-brand { background: var(--navy); color: #fff; padding: 44px 56px 56px; display: flex; flex-direction: column; gap: 28px; }
+.split-brand .logo { display: block; height: 46px; align-self: flex-start; }
+.pcard { align-self: center; width: 100%; max-width: 440px; margin: auto 0 18px; transform: rotate(-3deg); background: #fff; border-radius: 12px; padding: 26px 28px; display: flex; gap: 24px; box-shadow: 14px 14px 0 var(--orange); }
+.pcard i { display: block; border-radius: 3px; background: var(--line); height: 8px; margin-top: 10px; }
+.pcard .l { flex: 1.2; } .pcard .r { flex: 1; border-left: 2px dashed var(--line); padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.pcard .qr { width: 60px; height: 60px; margin-top: 16px; border: 3px solid var(--navy); border-radius: 6px; padding: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.pcard .qr b { background: var(--navy); } .pcard .qr b.o { background: none; }
+.pcard .stamp { align-self: flex-end; width: 46px; height: 54px; border: 3px solid var(--navy); border-radius: 4px; background: var(--glow) url(images/spark.svg) center / 26px no-repeat; }
+.pcard .r i { background: var(--navy); height: 3px; margin: 0; }
+.split-brand h2 { color: #fff; font-size: clamp(28px, 3vw, 40px); line-height: 1.12; }
+.split-brand ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; font-size: 18px; color: #dce7fd; }
+.split-brand li { display: flex; gap: 12px; }
+.split-brand li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--orange); }
+.split-brand .say { margin-bottom: auto; }
+.split-form { padding: 48px 32px; display: flex; align-items: center; justify-content: center; }
+.split-form > div { width: 100%; max-width: 460px; }
+.split-form h1 { font-size: 38px; }
+.split-form .lead { color: var(--muted); font-size: 18px; margin: 8px 0 0; }
+.split-form form.tool { grid-template-columns: minmax(0, 1fr); }
+.split-form #f-signin input[type=email] { min-height: 56px; border: 2px solid var(--navy); border-radius: 10px; font-size: 18px; }
+#b-send { width: 100%; min-height: 56px; background: var(--orange); color: var(--navy); font-size: 18px; }
+#b-send:hover { filter: brightness(.94); } #b-send[disabled] { background: #b6bfd1; }
+.split-form .hand { font: 700 26px/1.1 Caveat, cursive; color: var(--blue); margin: 18px 0 6px; transform: rotate(-2deg); transform-origin: left; }
+.split-form .new { margin: 18px 0 0; font-size: 16px; } .split-form .new a { color: var(--navy); font-weight: 600; }
+@media (max-width: 900px) {
+  header.nav .wrap { padding: 10px 16px; }
+  .tabs { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs button { white-space: normal; }
+  .nav a.cta { margin-left: auto; padding: 11px 14px 8px; font-size: 15px; }
+  .dash2 { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .side { padding: 20px 16px 24px; } .detail { padding: 24px 16px 56px; }
+  .pagewrap { padding: 24px 16px 56px; } #s-home, .samplebar { padding-left: 16px; padding-right: 16px; }
+  .split { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .split-brand { padding: 24px 20px 28px; gap: 18px; } .pcard { display: none; } .split-brand .say { margin: 0; } .split-brand ul { font-size: 16px; gap: 8px; margin-top: 12px; }
+  .split-form { padding: 28px 20px 48px; }
+  .ministats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how2 { grid-template-columns: minmax(0, 1fr); }
+  .d-acts { justify-content: flex-start; }
 }
 </style>
 </head>
 <body>
-<header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">My account</span></div></header>
-<main class="wrap">
-  <p class="eyebrow">MAILMIND ACCOUNT</p>
+<header class="nav"><div class="wrap">
+  <a class="mark" href="./" aria-label="MailMind AI home"></a>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="My account sections" hidden>
+    <button type="button" role="tab" id="t-dash" data-tab="dash" aria-controls="p-dash" aria-selected="true">Dashboard</button>
+    <button type="button" role="tab" id="t-hist" data-tab="hist" aria-controls="p-hist" aria-selected="false">Campaign history <span class="count" id="n-hist">0</span></button>
+    <button type="button" role="tab" id="t-biz" data-tab="biz" aria-controls="p-biz" aria-selected="false">Company profiles <span class="count" id="n-biz">0</span></button>
+    <button type="button" role="tab" id="t-acct" data-tab="acct" aria-controls="p-acct" aria-selected="false">Account and help</button>
+  </nav>
+  <a class="cta" id="b-new" href="start.html" hidden>Start a new campaign</a>
+</div></header>
+<main>
+  <section id="v-wait" class="narrow"><h1>One moment...</h1></section>
 
-  <section id="v-wait"><h1>One moment...</h1></section>
-
-  <section id="v-signin" hidden>
-    <h1>Sign in</h1>
-    <p class="headline">Enter your email and we will send you a sign-in link. No password needed.</p>
-    <form class="tool" id="f-signin">
-      <label class="full">Your email<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
-      <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="b-send">Email me a sign-in link</button></div>
-    </form>
-    <div id="s-signin" role="status" aria-live="polite"></div>
-    <details>
-      <summary>How signing in works</summary>
-      <div><ul>
-        <li>The link works once and lasts 15 minutes.</li>
-        <li>Accounts are set up by the MailMind team. If no email arrives, check your spam folder, then ask your MailMind contact to add your address.</li>
-        <li>You stay signed in on this device for 30 days.</li>
-        <li>MailMind stores your email address and business name to sign you in, and a list of your campaigns.</li>
-      </ul></div>
-    </details>
-    <details id="d-team">
-      <summary>MailMind team sign-in</summary>
-      <div>
-        <p class="small" style="margin:0 0 12px">For the MailMind team only. Type your email and the team invite code to sign in right away. No email is sent. Your email must already be on the customer list.</p>
-        <form class="tool" id="f-team">
-          <label class="full">Your email<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
-          <label class="full">Team invite code<input type="password" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid #a9a8c0;border-radius:8px;font:400 16px Inter, Arial, sans-serif;color:var(--ink);background:#fff"></label>
-          <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="b-team">Sign in</button></div>
-        </form>
-        <div id="s-team" role="status" aria-live="polite"></div>
+  <section id="v-signin" class="split" hidden>
+    <div class="split-brand">
+      <a href="./" aria-label="MailMind AI home"><img class="logo" src="images/logo-horizontal-reversed.svg" alt="MailMind AI"></a>
+      <div class="pcard" aria-hidden="true">
+        <div class="l"><i style="height:14px;width:80%;background:var(--navy);margin:0"></i><i style="width:95%"></i><i style="width:88%"></i><i style="width:60%"></i><div class="qr"><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b></div></div>
+        <div class="r"><span class="stamp"></span><i style="margin-top:20px"></i><i></i><i style="width:70%"></i></div>
       </div>
-    </details>
+      <div class="say">
+        <h2>See who answered your mail.</h2>
+        <ul>
+          <li>Live results for every campaign you send</li>
+          <li>Your past campaigns, ready to run again</li>
+          <li>Saved company profiles, so setup is quick</li>
+        </ul>
+      </div>
+    </div>
+    <div class="split-form"><div>
+      <h1>Sign in</h1>
+      <p class="lead">No password to remember. Type your email and we send you a link that signs you in.</p>
+      <form class="tool" id="f-signin">
+        <label class="full">Your email<input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@yourbusiness.com"></label>
+        <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="b-send">Email me a sign-in link</button></div>
+      </form>
+      <div id="s-signin" role="status" aria-live="polite"></div>
+      <p class="small" style="margin:14px 0 0">You stay signed in on this device for 30 days.</p>
+      <details>
+        <summary>How signing in works</summary>
+        <div><ul>
+          <li>The link works once and lasts 15 minutes.</li>
+          <li>Accounts are set up by the MailMind team. If no email arrives, check your spam folder, then ask your MailMind contact to add your address.</li>
+          <li>MailMind stores your email address and business name to sign you in, and a list of your campaigns.</li>
+        </ul></div>
+      </details>
+      <details id="d-team">
+        <summary>MailMind team sign-in</summary>
+        <div>
+          <p class="small" style="margin:0 0 12px">For the MailMind team only. Type your email and the team invite code to sign in right away. No email is sent. Your email must already be on the customer list.</p>
+          <form class="tool" id="f-team">
+            <label class="full">Your email<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+            <label class="full">Team invite code<input type="password" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid #7c88a6;border-radius:8px;font:400 16px Hind, Arial, sans-serif;color:var(--ink);background:#fff"></label>
+            <div class="full row" style="margin-top:0"><button class="btn" type="submit" id="b-team">Sign in</button></div>
+          </form>
+          <div id="s-team" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+      <p class="new">New to MailMind? <a href="start.html">Start your first campaign</a></p>
+    </div></div>
   </section>
 
-  <section id="v-finish" hidden>
+  <section id="v-finish" class="narrow" hidden>
     <h1>Finish signing in</h1>
     <p class="headline">Press the button to finish signing in on this device.</p>
     <div class="row"><button class="btn" type="button" id="b-finish">Sign me in</button></div>
@@ -93,81 +189,84 @@
   </section>
 
   <section id="v-home" hidden>
-    <h1>My account</h1>
-    <p class="sub" id="h-who"></p>
-    <div class="row"><a class="btn" href="start.html">Start a new campaign</a><button class="btn ghost" type="button" id="b-refresh">Refresh</button></div>
     <div class="samplebar" id="sample-bar" hidden>
-      <p><b>🧪 You are looking at sample data.</b> These campaigns and numbers are made up, so you can see how your account looks with results. Your own campaigns are untouched and come back when you leave the sample.</p>
+      <p><b>You are looking at sample data.</b> These campaigns and numbers are made up, so you can see how your account looks with results. Your own campaigns are untouched and come back when you leave the sample.</p>
       <button class="btn small" type="button" id="b-sample-off">Back to my campaigns</button>
     </div>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="My account sections">
-      <button type="button" role="tab" id="t-dash" data-tab="dash" aria-controls="p-dash" aria-selected="true"><span class="ti" aria-hidden="true">📊</span><span>Live Campaign Dashboard</span></button>
-      <button type="button" role="tab" id="t-hist" data-tab="hist" aria-controls="p-hist" aria-selected="false"><span class="ti" aria-hidden="true">🗂️</span><span>Campaign History <span class="count" id="n-hist">0</span></span></button>
-      <button type="button" role="tab" id="t-biz" data-tab="biz" aria-controls="p-biz" aria-selected="false"><span class="ti" aria-hidden="true">🏪</span><span>Company Profiles <span class="count" id="n-biz">0</span></span></button>
-      <button type="button" role="tab" id="t-acct" data-tab="acct" aria-controls="p-acct" aria-selected="false"><span class="ti" aria-hidden="true">⚙️</span><span>Account &amp; Help</span></button>
-    </nav>
     <div id="s-home" role="status" aria-live="polite"></div>
 
     <section class="panel" id="p-dash" role="tabpanel" aria-labelledby="t-dash">
-      <h2 class="sec">📊 Live Campaign Dashboard</h2>
-      <p class="headline" id="h-line"></p>
-      <div class="empty" id="sample-offer" hidden>
-        <b>Want to see this page with results on it?</b> Open a sample account with made-up campaigns, charts and numbers. Nothing is saved and your own campaigns are not changed.
-        <div class="row"><button class="btn small" type="button" id="b-sample-on">👀 Show a sample dashboard</button></div>
-      </div>
-      <section id="dash" hidden aria-label="How your campaigns are doing">
-        <div class="row seg" role="group" aria-label="Which campaigns to count">
-          <span class="small">Count:</span>
-          <button class="btn small" type="button" id="scope-active" aria-pressed="true">Active campaigns</button>
-          <button class="btn ghost small" type="button" id="scope-all" aria-pressed="false">All campaigns</button>
+      <div class="dash2 solo" id="dash2">
+        <aside class="side" id="side" aria-label="Your campaigns" hidden>
+          <h2>Your campaigns</h2>
+          <p class="small" style="margin:0">Pick one to see how it is doing.</p>
+          <div class="picks" id="camp-list"></div>
+          <div class="row"><button class="btn ghost small" type="button" id="b-refresh">Refresh</button></div>
+          <p class="small" id="h-who" style="margin:auto 0 0;overflow-wrap:anywhere"></p>
+        </aside>
+        <div class="detail" id="detail">
+          <h1 id="h-title" hidden>Dashboard</h1>
+          <p class="headline" id="h-line" hidden></p>
+          <div class="empty" id="sample-offer" hidden>
+            <b>Want to see this page with results on it?</b> Open a sample account with made-up campaigns, charts and numbers. Nothing is saved and your own campaigns are not changed.
+            <div class="row"><button class="btn small" type="button" id="b-sample-on">Show a sample dashboard</button></div>
+          </div>
+          <div id="camp-detail" hidden></div>
+          <section id="dash" hidden aria-label="How your campaigns are doing">
+            <div class="row seg" role="group" aria-label="Which campaigns to count">
+              <span class="small">Count:</span>
+              <button class="btn small" type="button" id="scope-active" aria-pressed="true">Active campaigns</button>
+              <button class="btn ghost small" type="button" id="scope-all" aria-pressed="false">All campaigns</button>
+            </div>
+            <ul class="tiles six" id="k-tiles">
+              <li class="tile"><b id="k-total">0</b><span>people on your lists</span></li>
+              <li class="tile"><b id="k-resp">0</b><span>responded</span></li>
+              <li class="tile"><b id="k-rate">0%</b><span>response rate</span></li>
+              <li class="tile"><b id="k-visits">0</b><span>total visits</span></li>
+              <li class="tile"><b id="k-back">0</b><span>came back for a second look</span></li>
+              <li class="tile"><b id="k-calls">0</b><span>tapped to call</span></li>
+            </ul>
+            <p class="small" id="k-note" hidden></p>
+            <div class="charts">
+            <section class="card" id="c-funnel">
+              <h2>From mailbox to response</h2>
+              <p class="hint">Each bar is a share of everyone on your lists. It shows how many people took each step.</p>
+              <ul class="bars wide" id="g-funnel"></ul>
+            </section>
+            <section class="card" id="c-camps">
+              <h2>Response rate by campaign</h2>
+              <p class="hint" id="g-camps-hint">People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page.</p>
+              <ul class="bars wide" id="g-camps"></ul>
+            </section>
+            <section class="card" id="c-days">
+              <h2>Visits by day</h2>
+              <p class="hint" id="g-days-hint"></p>
+              <div class="days" id="g-days" role="img"></div>
+              <div class="axis"><span id="g-first"></span><span>Today</span></div>
+            </section>
+            <section class="card" id="c-week">
+              <h2>Busiest days of the week</h2>
+              <p class="hint" id="g-week-hint"></p>
+              <div class="days week" id="g-week" role="img"></div>
+              <div class="axis week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+            </section>
+            <section class="card" id="c-touch">
+              <h2>What brought people in</h2>
+              <p class="hint">People who responded, by the postcard or email they used. Someone who used two is counted under both.</p>
+              <ul class="bars" id="g-touch"></ul>
+            </section>
+            </div>
+          </section>
         </div>
-        <ul class="tiles six" id="k-tiles">
-          <li class="tile"><b id="k-total">0</b><span>people on your lists</span></li>
-          <li class="tile"><b id="k-resp">0</b><span>responded</span></li>
-          <li class="tile"><b id="k-rate">0%</b><span>response rate</span></li>
-          <li class="tile"><b id="k-visits">0</b><span>total visits</span></li>
-          <li class="tile"><b id="k-back">0</b><span>came back for a second look</span></li>
-          <li class="tile"><b id="k-calls">0</b><span>tapped to call</span></li>
-        </ul>
-        <p class="small" id="k-note" hidden></p>
-        <section class="card" id="c-funnel">
-          <h2>From mailbox to response</h2>
-          <p class="hint">Each bar is a share of everyone on your lists. It shows how many people took each step.</p>
-          <ul class="bars wide" id="g-funnel"></ul>
-        </section>
-        <section class="card" id="c-camps">
-          <h2>Response rate by campaign</h2>
-          <p class="hint" id="g-camps-hint">People who used their personal link at least once, out of everyone on that campaign's list. The longest bar is your best campaign. Press a name to open its tracking page.</p>
-          <ul class="bars wide" id="g-camps"></ul>
-        </section>
-        <section class="card" id="c-days">
-          <h2>Visits by day</h2>
-          <p class="hint" id="g-days-hint"></p>
-          <div class="days" id="g-days" role="img"></div>
-          <div class="axis"><span id="g-first"></span><span>Today</span></div>
-        </section>
-        <section class="card" id="c-week">
-          <h2>Busiest days of the week</h2>
-          <p class="hint" id="g-week-hint"></p>
-          <div class="days week" id="g-week" role="img"></div>
-          <div class="axis week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-        </section>
-        <section class="card" id="c-touch">
-          <h2>What brought people in</h2>
-          <p class="hint">People who responded, by the postcard or email they used. Someone who used two is counted under both.</p>
-          <ul class="bars" id="g-touch"></ul>
-        </section>
-      </section>
-      <h2 class="sec">Active campaigns (<span id="n-active">0</span>)</h2>
-      <div id="l-active" class="camps"></div>
+      </div>
     </section>
 
-    <section class="panel" id="p-hist" role="tabpanel" aria-labelledby="t-hist" hidden>
-      <h2 class="sec">🗂️ Campaign History</h2>
+    <section class="panel" id="p-hist" role="tabpanel" aria-labelledby="t-hist" hidden><div class="pagewrap">
+      <h2 class="sec">Campaign history</h2>
       <p class="headline" id="hist-line"></p>
       <ul class="how2" id="hist-how">
-        <li><b>♻️ Use as a starting point</b>Opens the builder at step 1 with that campaign's answers filled in. Change only what you want, then generate.</li>
-        <li><b>🔁 Run it again</b>Keeps everything the same and takes you straight to picking new dates.</li>
+        <li><b>Use as a starting point</b>Opens the builder at step 1 with that campaign's answers filled in. Change only what you want, then generate.</li>
+        <li><b>Run it again</b>Keeps everything the same and takes you straight to picking new dates.</li>
       </ul>
       <div class="row seg" role="group" aria-label="Which campaigns to show">
         <span class="small">Show:</span>
@@ -176,10 +275,10 @@
         <button class="btn ghost small" type="button" id="hf-done" aria-pressed="false">Finished</button>
       </div>
       <div id="l-hist" class="camps"></div>
-    </section>
+    </div></section>
 
-    <section class="panel" id="p-biz" role="tabpanel" aria-labelledby="t-biz" hidden>
-      <h2 class="sec">🏪 Company Profiles</h2>
+    <section class="panel" id="p-biz" role="tabpanel" aria-labelledby="t-biz" hidden><div class="pagewrap">
+      <h2 class="sec">Company profiles</h2>
       <p class="headline">Save each business once. Its info and brand files fill in when you start a campaign.</p>
       <div class="bizbox" id="d-biz">
         <div id="l-biz"></div>
@@ -190,10 +289,11 @@
         <li>Not ready for a campaign yet? Set up your business now and it will be ready.</li>
         <li>You can keep up to 5.</li>
       </ul>
-    </section>
+    </div></section>
 
-    <section class="panel" id="p-acct" role="tabpanel" aria-labelledby="t-acct" hidden>
-      <h2 class="sec">⚙️ Account &amp; Help</h2>
+    <section class="panel" id="p-acct" role="tabpanel" aria-labelledby="t-acct" hidden><div class="pagewrap">
+      <h2 class="sec">Account and help</h2>
+      <div class="acct-grid">
       <section class="card">
         <h2>Your sign-in</h2>
         <p class="hint" id="a-who"></p>
@@ -203,13 +303,14 @@
       <section class="card">
         <h2>Sample data</h2>
         <p class="hint">See your account with made-up campaigns, charts and numbers. Nothing is saved, and your own campaigns are not changed.</p>
-        <div class="row"><button class="btn small" type="button" id="b-sample-toggle">👀 Show sample data</button></div>
+        <div class="row"><button class="btn small" type="button" id="b-sample-toggle">Show sample data</button></div>
       </section>
       <section class="card">
         <h2>Get help</h2>
         <ul class="small"><li><b>Take the tour</b> for a step-by-step walk through the site and this account.</li><li><b>Ask the MailMind AI Help Agent</b> with the Help button at the bottom of any page.</li></ul>
         <div class="row"><a class="btn ghost small" href="index.html?tour=1">Take the tour</a></div>
       </section>
+      </div>
       <details>
         <summary>How these pages work</summary>
         <div><ul>
@@ -223,7 +324,7 @@
           <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
         </ul></div>
       </details>
-    </section>
+    </div></section>
   </section>
 </main>
 <script src="account.js"></script>
@@ -233,7 +334,7 @@
   var TYPES = { single: "One mailing", series: "3-mailing series", full: "Full campaign", email: "Email campaign" };
   var views = ["v-wait", "v-signin", "v-finish", "v-home"];
   function $(id) { return document.getElementById(id); }
-  function view(id) { views.forEach(function (v) { $(v).hidden = v !== id; }); }
+  function view(id) { views.forEach(function (v) { $(v).hidden = v !== id; }); document.body.setAttribute("data-view", id); $("tabs").hidden = id !== "v-home"; $("b-new").hidden = id !== "v-home"; }
   function say(where, kind, text) { var box = $(where); box.innerHTML = ""; if (!text) return; var d = document.createElement("div"); d.className = "note " + kind; d.textContent = text; box.appendChild(d); }
   function day(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -413,18 +514,18 @@
       row.appendChild(open);
     }
     if (c.u) {
-      var again = el("a", "btn small reuse", "♻️ Use as a starting point");
+      var again = el("a", "btn small reuse", "Use as a starting point");
       again.href = "start.html?from=" + encodeURIComponent(c.id);
       again.title = "Start a new campaign with this one's answers, deployments and choices filled in. Change only what you want.";
       row.appendChild(again);
-      var rerun = el("a", "btn small again", "\ud83d\udd01 Run it again");
+      var rerun = el("a", "btn small again", "Run it again");
       rerun.href = "start.html?from=" + encodeURIComponent(c.id) + "&again=1";
       rerun.title = "Run the same campaign again. Everything stays the same and you pick new dates.";
       row.appendChild(rerun);
     }
     if (brief) {
       var see = el("button", "btn ghost small", "See it on the dashboard"); see.type = "button";
-      see.addEventListener("click", function () { tab("dash"); var spot = document.getElementById("camp-" + c.id); if (spot) spot.scrollIntoView({ block: "center" }); });
+      see.addEventListener("click", function () { sel = c.id; draw(); tab("dash"); window.scrollTo(0, 0); });
       row.appendChild(see);
       box.appendChild(row);
       if (!c.u) box.appendChild(el("p", "small", NO_REUSE));
@@ -623,6 +724,129 @@
     $("c-touch").hidden = !used.length;
   }
 
+  // The dashboard: pick a campaign on the left, see it on the right.
+  var sel = "";
+  function pieces(c, now) {
+    if (!c.m) return [];
+    return c.m.split(",").map(function (pair) {
+      var bits = pair.split(":"), n = Number(bits[1]) || 0, email = bits[0].indexOf("em") === 0, t = 0;
+      if (c.s) { var d = new Date(c.s + "T12:00:00"); d.setDate(d.getDate() + n); t = d.getTime(); }
+      return { num: bits[0].charAt(2), email: email, name: (email ? "Email " : "Mailing ") + bits[0].charAt(2), day: n, t: t, out: t ? dayStart(t) <= now : true };
+    });
+  }
+  // A print proof that still needs the customer's answer.
+  function waiting(c) { return !!c.ps && ["approved", "changes", "cancelled"].indexOf(c.ps) < 0; }
+  function statusLine(c, now, active) {
+    if (waiting(c)) return "Print proof is ready for your OK";
+    if (!active) return "Finished" + (c.x ? " " + shortDay(c.x) : "");
+    var next = pieces(c, now).filter(function (p) { return p.t && !p.out; })[0];
+    if (next) return "Running. " + next.name + (next.email ? " goes out " : " lands ") + shortDay(next.t);
+    return "Running" + (c.x ? ". Offer ends " + shortDay(c.x) : "");
+  }
+  function pickList(active, past, now) {
+    var box = $("camp-list"), list = active.concat(past);
+    box.innerHTML = "";
+    var best = Math.max.apply(null, list.map(function (c) { var s = c.k && stats[c.k]; return s ? pct(s.got, s.total) : 0; }).concat([0]));
+    function row(id, name, rate, share, status) {
+      var b = el("button", "mm-pick"), top = el("span", "mm-pick__top");
+      b.type = "button"; b.setAttribute("aria-pressed", String(sel === id)); b.setAttribute("data-id", id);
+      top.appendChild(el("span", "mm-pick__name", name));
+      if (rate) top.appendChild(el("span", "mm-pick__rate", rate));
+      b.appendChild(top);
+      if (share !== null) { var tr = el("span", "mm-pick__track"), f = el("span", "mm-pick__fill"); f.style.width = Math.max(0, Math.min(100, share * 100)) + "%"; tr.setAttribute("aria-hidden", "true"); tr.appendChild(f); b.appendChild(tr); }
+      b.appendChild(el("span", "mm-pick__status", status));
+      b.addEventListener("click", function () { sel = id; draw(); if (window.matchMedia("(max-width: 900px)").matches) $("detail").scrollIntoView(); });
+      box.appendChild(b);
+    }
+    list.forEach(function (c) {
+      var s = c.k && stats[c.k], rate = s ? pct(s.got, s.total) : 0;
+      row(c.id, c.n || "Campaign", s ? rate + "%" : "", s ? (best ? rate / best : 0) : null, statusLine(c, now, isActive(c, now)) + (c.sample ? " (sample)" : ""));
+    });
+    if (list.length > 1) row("all", "All campaigns together", "", null, "Totals and charts across your campaigns");
+  }
+  function sect(title, hint) { var s = el("section", "card"); s.appendChild(el("h2", "", title)); s.appendChild(el("p", "hint", hint || "")); return s; }
+  function barRow(list, label, value, share, peak) {
+    var li = el("li", peak ? "is-peak" : ""), lab = el("div", "mm-bars__label"), tr = el("div", "mm-bars__track"), f = el("span", "mm-bars__fill");
+    lab.appendChild(el("span", "", label)); lab.appendChild(el("span", "", value));
+    f.style.width = Math.max(0, Math.min(100, share * 100)) + "%"; if (!share) f.style.minWidth = "0";
+    tr.appendChild(f); li.appendChild(lab); li.appendChild(tr); list.appendChild(li);
+  }
+  function detail(c, now, active) {
+    var box = $("camp-detail");
+    box.innerHTML = ""; box.hidden = !c;
+    if (!c) return;
+    var s = c.k ? stats[c.k] : null, head = el("div", "d-head"), left = el("div", ""), bits = [];
+    left.appendChild(el("h1", "", c.n || "Campaign"));
+    if (TYPES[c.t]) bits.push(TYPES[c.t]);
+    bits.push((active ? "Running since " : "Started ") + shortDay(c.c));
+    if (c.x) bits.push((c.x + GRACE >= now ? "Offer ends " : "Offer ended ") + shortDay(c.x));
+    left.appendChild(el("p", "sub", bits.join(". ") + "."));
+    head.appendChild(left); box.appendChild(head);
+    var full = card(c, now, active, "dash"), acts = full.querySelector(":scope > .row"), proof = full.querySelector(":scope > .proof");
+    if (acts) { acts.className = "row d-acts"; head.appendChild(acts); }
+    if (focus === c.id) full.className += " focus";
+    // A print proof waiting for an answer comes first, right under the name.
+    if (proof) box.appendChild(full);
+    if (s) {
+      var strip = el("div", "mm-statstrip");
+      [[pct(s.got, s.total) + "%", "response rate", " mm-stat--lead"], [(s.more ? "At least " : "") + s.got.toLocaleString("en-US"), "of " + s.total.toLocaleString("en-US") + " responded", ""], [s.visits.toLocaleString("en-US"), "visits", ""], [(s.repeat || 0).toLocaleString("en-US"), "came back again", ""], [s.calls.toLocaleString("en-US"), "tapped to call", ""]].forEach(function (x) {
+        var d = el("div", "mm-stat" + x[2]); d.appendChild(el("b", "", x[0])); d.appendChild(el("span", "", x[1])); strip.appendChild(d);
+      });
+      box.appendChild(strip);
+    }
+    // The mail route: each piece in order, with what each mailing brought in.
+    var ps = pieces(c, now);
+    if (ps.length) {
+      var got = function (p) { return !p.email && s ? (s.touch["p" + p.num] || 0) : null; };
+      var top = Math.max.apply(null, ps.map(function (p) { return p.out ? got(p) || 0 : 0; }).concat([1]));
+      var sec = sect("The mail route", "Each piece in the order it goes out" + (s ? ", and how many people each mailing brought in." : "."));
+      var route = el("div", "mm-route"), scroll = el("div", "scroll");
+      ps.forEach(function (p) {
+        var n = got(p), stop = el("div", "mm-route__stop" + (p.out ? "" : " is-next") + (p.out && n && n === top ? " is-peak" : "")), bar = el("div", "mm-route__bar"), line = el("div", "mm-route__line");
+        stop.appendChild(el("div", "mm-route__n", !p.out ? "Not out yet" : n === null ? "\u00a0" : String(n)));
+        bar.style.height = (!p.out ? 30 : n === null ? 4 : Math.max(4, Math.round(n / top * 110))) + "px";
+        if (p.out && n === null) bar.style.visibility = "hidden";
+        bar.setAttribute("aria-hidden", "true"); line.setAttribute("aria-hidden", "true"); line.appendChild(el("span", "mm-route__dot"));
+        stop.appendChild(bar); stop.appendChild(line);
+        stop.appendChild(el("div", "mm-route__name", p.name));
+        stop.appendChild(el("div", "mm-route__when", p.t ? (p.out ? (p.email ? "Sent " : "Landed ") : (p.email ? "Goes out " : "Lands ")) + shortDay(p.t) : "Day " + p.day));
+        route.appendChild(stop);
+      });
+      scroll.appendChild(route); sec.appendChild(scroll);
+      if (s) {
+        var extra = [];
+        if (s.touch.em) extra.push(count(s.touch.em, "person", "people") + " came from an email");
+        if (s.touch.direct) extra.push(count(s.touch.direct, "person", "people") + " typed or shared the link");
+        if (extra.length) sec.appendChild(el("p", "small", extra.join(". ") + "."));
+      }
+      box.appendChild(sec);
+    }
+    if (s && s.total) {
+      var grid = el("div", "d-grid");
+      if (s.visits) {
+        var end = active ? dayStart(now) : dayStart(Math.max.apply(null, s.times)), days = [], per = {}, d = new Date(end);
+        s.times.forEach(function (t) { var k = dayStart(t); per[k] = (per[k] || 0) + 1; });
+        for (var i = 0; i < 30; i++) { days.unshift(d.getTime()); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); }
+        var peak = Math.max.apply(null, days.map(function (t) { return per[t] || 0; })), peakDay = days.filter(function (t) { return (per[t] || 0) === peak; })[0];
+        var v = sect("Visits by day", (active ? "Last 30 days. " : "The 30 days up to its last visit. ") + (peak ? "Busiest day: " + shortDay(peakDay) + " with " + count(peak, "visit", "visits") + "." : "No visits in these 30 days."));
+        var cols = el("div", "mm-cols"), axis = el("div", "mm-axis");
+        cols.setAttribute("role", "img"); cols.setAttribute("aria-label", "Visits per day. Busiest day had " + peak + ".");
+        days.forEach(function (t) { var n = per[t] || 0, col = document.createElement("i"); col.style.height = peak && n ? Math.max(3, n / peak * 100) + "%" : "0"; col.title = shortDay(t) + ": " + count(n, "visit", "visits"); if (peak && t === peakDay) col.className = "is-peak"; cols.appendChild(col); });
+        axis.appendChild(el("span", "", shortDay(days[0]))); axis.appendChild(el("span", "", active ? "Today" : shortDay(end)));
+        v.appendChild(cols); v.appendChild(axis); grid.appendChild(v);
+      }
+      var fsec = sect("From mailbox to response", "Out of everyone on this campaign's list."), fl = el("ul", "mm-bars");
+      [["On the list", s.total], ["Responded", s.got], ["Came back again", s.repeat || 0], ["Tapped to call", s.calls]].forEach(function (f) { barRow(fl, f[0], f[1].toLocaleString("en-US") + " (" + pct(f[1], s.total) + "%)", f[1] / s.total, false); });
+      fsec.appendChild(fl); grid.appendChild(fsec);
+      if (!ps.length) {
+        var used = TOUCHES.filter(function (t) { return s.touch[t[0]]; }), most = Math.max.apply(null, used.map(function (t) { return s.touch[t[0]]; }).concat([1]));
+        if (used.length) { var tsec = sect("What brought people in", "People who responded, by the postcard or email they used."), tl = el("ul", "mm-bars"); used.forEach(function (t) { barRow(tl, t[1], String(s.touch[t[0]]), s.touch[t[0]] / most, s.touch[t[0]] === most); }); tsec.appendChild(tl); grid.appendChild(tsec); }
+      }
+      box.appendChild(grid);
+    }
+    if (!proof) box.appendChild(full);
+  }
+
   function draw() {
     var now = Date.now(), list = data.campaigns.slice().sort(function (a, b) { return b.c - a.c; });
     var active = list.filter(function (c) { return isActive(c, now); }), past = list.filter(function (c) { return !isActive(c, now); });
@@ -630,26 +854,28 @@
     var who = "Signed in as " + real.email + (real.name ? " (" + real.name + ")" : "");
     $("h-who").textContent = who; $("a-who").textContent = who + ".";
     $("sample-bar").hidden = !sample;
-    $("b-sample-toggle").textContent = sample ? "Back to my campaigns" : "\ud83d\udc40 Show sample data";
+    $("b-sample-toggle").textContent = sample ? "Back to my campaigns" : "Show sample data";
     $("b-sample-toggle").hidden = !window.MMSample;
+    // A link from a print proof email opens on that campaign.
+    if (focus && !shown && list.some(function (c) { return c.id === focus; })) { sel = focus; shown = true; tab("dash", true); }
+    if (!(sel === "all" && list.length > 1) && !list.some(function (c) { return c.id === sel; })) sel = (list.filter(waiting)[0] || active[0] || list[0] || {}).id || "";
     dashboard(active, past);
-    var a = $("l-active"), h = $("l-hist");
-    a.innerHTML = ""; h.innerHTML = "";
-    if (!active.length) a.appendChild(el("div", "empty", list.length ? "No active campaigns right now. Finished ones are in Campaign History." : "Your campaigns will show here after you build one."));
-    active.forEach(function (c) { a.appendChild(card(c, now, true, "dash")); });
+    var showAll = sel === "all", cur = list.filter(function (c) { return c.id === sel; })[0];
+    $("dash").hidden = !showAll || !list.length;
+    $("h-title").hidden = !showAll; $("h-title").textContent = "All campaigns together";
+    $("h-line").hidden = !(showAll || !list.length);
+    $("side").hidden = !list.length; $("dash2").className = "dash2" + (list.length ? "" : " solo");
+    pickList(active, past, now);
+    detail(showAll ? null : cur, now, cur ? isActive(cur, now) : false);
+    var h = $("l-hist");
+    h.innerHTML = "";
     // Campaign History: every campaign, newest first.
     var shownList = hist === "run" ? active : hist === "done" ? past : list;
     [["all", "hf-all"], ["run", "hf-run"], ["done", "hf-done"]].forEach(function (x) { $(x[1]).className = "btn small" + (hist === x[0] ? "" : " ghost"); $(x[1]).setAttribute("aria-pressed", String(hist === x[0])); });
     $("hist-line").textContent = list.length ? "You have run " + count(list.length, "campaign", "campaigns") + ": " + active.length + " running now and " + past.length + " finished. Reuse any of them to save time." : "No campaigns yet. After you build one, it is kept here with its results.";
     if (!shownList.length) h.appendChild(el("div", "empty", !list.length ? "Your campaigns will show here after you build one." : hist === "run" ? "No campaigns are running right now." : "No finished campaigns yet."));
     shownList.forEach(function (c) { h.appendChild(card(c, now, isActive(c, now), "hist")); });
-    $("n-active").textContent = active.length;
     $("n-hist").textContent = list.length;
-    // A link from a print proof email opens on that campaign.
-    if (focus) {
-      var spot = document.getElementById("camp-" + focus);
-      if (spot) { if (!shown) tab(spot.parentNode === h ? "hist" : "dash", true); spot.className += " focus"; if (!shown) { shown = true; spot.scrollIntoView(); } }
-    }
   }
   $("hf-all").addEventListener("click", function () { hist = "all"; if (data) draw(); });
   $("hf-run").addEventListener("click", function () { hist = "run"; if (data) draw(); });
@@ -668,7 +894,7 @@
     sample = !!on && !!window.MMSample;
     try { if (sample) localStorage.setItem("mailmind-sample", "1"); else localStorage.removeItem("mailmind-sample"); } catch (e) {}
     if (!real) return;
-    scope = ""; hist = "all";
+    scope = ""; hist = "all"; sel = "";
     var wait = useData();
     draw(); tab("dash"); window.scrollTo(0, 0);
     wait.then(draw);
@@ -731,6 +957,6 @@
   if (!arrive()) load();
 })();
 </script>
-<script src="help.js?v=4"></script>
+<script src="help.js?v=30"></script>
 </body>
 </html>

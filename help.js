@@ -274,13 +274,13 @@
     { page: "start", part: "Build a campaign", sel: null, title: "After you press Generate", text: "MailMind makes three design looks. Pick one and the rest of the campaign is made to match. You can then edit any piece, see finishing ideas, and press Deploy to send it to the MailMind team. You approve a print proof before anything prints." },
     { page: "start", part: "Build a campaign", sel: "#mm-help-btn", title: "Help is always here", text: "Stuck on any step? Ask the MailMind AI Help Agent. It can answer questions about the site and your campaign." },
     // 3. Your account
-    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #tabs, #v-signin:not([hidden]) #f-signin", title: "Your account", text: "Sign in with your email to open My account. Every campaign is saved here and you skip the invite code. The menu has four parts: Live Campaign Dashboard, Campaign History, Company Profiles, and Account & Help." },
-    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #k-tiles:not([hidden]), #v-home:not([hidden]) #sample-offer:not([hidden])", title: "Live Campaign Dashboard", text: "Live numbers and charts for your campaigns: how many people are on your lists, how many responded, the response rate, visits by day and what brought people in. No results yet? Press Show a sample dashboard to see it with made-up numbers.", off: true },
-    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #l-active", title: "Active campaigns", text: "Every campaign that is running, with its schedule, any print proof waiting for your OK, and a link to its results.", off: true },
-    { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #l-hist", title: "Campaign History", text: "Every campaign you have run, newest first, with its results. Finished campaigns stay here so you can look back at what worked.", off: true },
+    { page: "account", part: "Your account", tab: "dash", sel: "#tabs:not([hidden]), #v-signin:not([hidden]) #f-signin", title: "Your account", text: "Sign in with your email to open My account. Every campaign is saved here and you skip the invite code. The menu at the top has four parts: Dashboard, Campaign history, Company profiles, and Account and help." },
+    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #camp-detail:not([hidden]) .mm-statstrip, #v-home:not([hidden]) #dash:not([hidden]) #k-tiles, #v-home:not([hidden]) #sample-offer:not([hidden])", title: "Dashboard", text: "Live numbers for the campaign you picked: response rate, how many people responded, visits, who came back and who tapped to call. Below are its mail route and charts. No results yet? Press Show a sample dashboard to see how it looks.", off: true },
+    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #camp-list", title: "Your campaigns", text: "Every campaign, running ones first. Pick one to see its numbers, its schedule, any print proof waiting for your OK, and a link to its results.", off: true },
+    { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #l-hist", title: "Campaign history", text: "Every campaign you have run, newest first, with its results. Finished campaigns stay here so you can look back at what worked.", off: true },
     { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #hist-how", title: "Reuse a past campaign", text: "Use as a starting point opens the builder with the same answers filled in, so you change only what you want. Run it again keeps everything and takes you straight to picking new dates.", off: true },
-    { page: "account", part: "Your account", tab: "biz", sel: "#v-home:not([hidden]) #d-biz", title: "Company Profiles", text: "Save each business once, with its info and brand files. Start a campaign from a profile and steps 1 and 2 are filled in for you. You can keep up to 5.", off: true },
-    { page: "account", part: "Your account", sel: null, title: "That's the tour", text: "You can take it again any time from Take a tour in the menu, or from Account & Help. Ready? Start a campaign from the button at the top of any page." }
+    { page: "account", part: "Your account", tab: "biz", sel: "#v-home:not([hidden]) #d-biz", title: "Company profiles", text: "Save each business once, with its info and brand files. Start a campaign from a profile and steps 1 and 2 are filled in for you. You can keep up to 5.", off: true },
+    { page: "account", part: "Your account", sel: null, title: "That's the tour", text: "You can take it again any time from Take a tour in the menu, or from Account and help. Ready? Start a campaign from the button at the top of any page." }
   ];
   var FILES = { index: "index.html", "what-we-do": "what-we-do.html", "why-it-matters": "why-it-matters.html", "how-it-works": "how-it-works.html", start: "start.html", account: "account.html" };
   var tourBox = null, tourAt = 0;
@@ -292,17 +292,17 @@
     if (document.getElementById("mmt-style")) return;
     var st = document.createElement("style"); st.id = "mmt-style";
     st.textContent = ".mmt{position:fixed;inset:0;z-index:2147483000;pointer-events:none}" +
-      ".mmt-ring{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #ffde17,0 0 0 9999px rgba(20,20,45,.55);transition:all .25s ease;pointer-events:none}" +
-      ".mmt-ring.none{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(20,20,45,.55)}" +
-      ".mmt-card{position:fixed;pointer-events:auto;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,0,0,.3);display:grid;gap:6px;font-family:Inter,Arial,sans-serif;max-height:calc(100vh - 24px);overflow:auto}" +
-      ".mmt-count{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5b5a72}" +
-      ".mmt-title{color:#221f5e;font-size:18px}.mmt-text{margin:0;font-size:15px;line-height:1.5;color:#1c1b2e}" +
-      ".mmt-bar{height:6px;border-radius:3px;background:#e6e5f3;overflow:hidden;margin:2px 0 4px}.mmt-bar i{display:block;height:100%;background:#221f5e;border-radius:3px}" +
+      ".mmt-ring{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #f49d0c,0 0 0 9999px rgba(13,23,48,.55);transition:all .25s ease;pointer-events:none}" +
+      ".mmt-ring.none{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(13,23,48,.55)}" +
+      ".mmt-card{position:fixed;pointer-events:auto;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,0,0,.3);display:grid;gap:6px;font-family:Hind,Arial,sans-serif;max-height:calc(100vh - 24px);overflow:auto}" +
+      ".mmt-count{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#55607d}" +
+      ".mmt-title{color:#162856;font-size:18px}.mmt-text{margin:0;font-size:15px;line-height:1.5;color:#1c1b2e}" +
+      ".mmt-bar{height:6px;border-radius:3px;background:#dce2ee;overflow:hidden;margin:2px 0 4px}.mmt-bar i{display:block;height:100%;background:#162856;border-radius:3px}" +
       ".mmt-btns{display:flex;align-items:center;gap:8px;margin-top:8px}.mmt-btns span{flex:1}" +
-      ".mmt-btns button{font:600 14px Inter,Arial,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;border:2px solid #221f5e;min-height:40px}" +
-      ".mmt-next{background:#221f5e;color:#fff}.mmt-back{background:#fff;color:#221f5e}.mmt-back:disabled{opacity:.4;cursor:default}" +
-      ".mmt-btns .mmt-skip{border:0;background:none;color:#5b5a72;font-size:13px;text-decoration:underline;padding:0;min-height:0}" +
-      ".mmt-btns button:focus-visible{outline:3px solid #ffde17;outline-offset:2px}" +
+      ".mmt-btns button{font:600 14px Hind,Arial,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;border:2px solid #162856;min-height:40px}" +
+      ".mmt-next{background:#162856;color:#fff}.mmt-back{background:#fff;color:#162856}.mmt-back:disabled{opacity:.4;cursor:default}" +
+      ".mmt-btns .mmt-skip{border:0;background:none;color:#55607d;font-size:13px;text-decoration:underline;padding:0;min-height:0}" +
+      ".mmt-btns button:focus-visible{outline:3px solid #f49d0c;outline-offset:2px}" +
       "@media (prefers-reduced-motion: reduce){.mmt-ring{transition:none}}";
     document.head.appendChild(st);
   }
