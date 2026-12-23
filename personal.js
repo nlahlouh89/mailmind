@@ -243,13 +243,13 @@ var MMPersonal = (function () {
   function rules() {
     var n = level(), L = ["PERSONALIZATION, level " + n + " of 3 (" + LEVELS[n - 1].key + "). Every mail piece and email must do all of this, worked naturally into the words:"];
     parts().forEach(function (p) { if (p !== "photo") L.push("- " + wish(p)); });
-    if (n > 1) L.push("Group Message is printed as is. By group: " + st.groups.map(function (g) { return clean(g.n, 30) + " = " + clean(g.m, 90); }).join("; ") + ". Write everything else so it fits every group.");
+    if (n > 1) L.push("Group Message is printed as is. By group: " + st.groups.map(function (g) { return clean(g.n, 30) + " = " + clean(g.m, 90); }).join("; ") + ". Everything else you write is printed the same for every group, on both sides, so it must be true for all of them: someone who has never been in and someone who comes often. Do not write a headline such as Meet your neighborhood salon or Welcome back; leave that to Group Message.");
     if (n > 2 && photoAt(0) > -1) L.push("- " + wish("photo"));
     L.push("Landing pages and confirmation pages can only fill in «First Name» and «Unique Promo Code», so use no other personal field there.");
     return L.join(NL);
   }
   function wish(p) {
-    if (p === "detail") return "Use one thing the business knows about them, «" + field(p) + "» (" + DETAILS[st.detail][0].toLowerCase() + "), in a short sentence of its own.";
+    if (p === "detail") return "Use one thing the business knows about them, «" + field(p) + "» (" + DETAILS[st.detail][0].toLowerCase() + "), in a short, natural sentence of its own, not as a label and a value like Your favorite: haircut.";
     if (p === "photo") return "Use {{PHOTO_" + (photoAt(0) + 1) + "}} as the one main photo. It is swapped for another photo for each customer group, so write no words that describe what is in it.";
     return PARTS[p].add;
   }
