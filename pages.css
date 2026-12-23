@@ -195,3 +195,6 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.01em; }
 .mmh-fillacts { display: flex; gap: 6px; flex-wrap: wrap; }
 .mmh-fillacts button { border: 1px solid #00695e; background: #fff; color: #00695e; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .mmh-filled { animation: mmhFill 2.6s ease-out; border-radius: 8px; }
+
+/* No single word left alone on the last line of a heading */
+h1, h2, h3 { text-wrap: balance; }
