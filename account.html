@@ -328,7 +328,8 @@ body[data-view="v-signin"] header.nav { display: none; }
   </section>
 </main>
 <script src="account.js"></script>
-<script src="sample.js?v=1"></script>
+<script src="leads.js"></script>
+<script src="sample.js?v=2"></script>
 <script>
 (function () {
   var TYPES = { single: "One mailing", series: "3-mailing series", full: "Full campaign", email: "Email campaign" };
@@ -461,6 +462,21 @@ body[data-view="v-signin"] header.nav { display: none; }
     return Promise.all([worker(), worker(), worker(), worker()]);
   }
 
+  // pc1 is Mailing 1, kt1 is Kit 1 and em1 is Email 1.
+  function touchName(k) { return ({ em: "Email ", kt: "Kit " }[k.slice(0, 2)] || "Mailing ") + k.slice(2); }
+  // The replies people sent through a campaign's landing page form. They are read once, when the campaign is opened.
+  var replies = {};
+  function leadSection(c) {
+    var sec = sect("Who filled out your form", ""), hint = sec.querySelector(".hint"), box = el("div", "");
+    sec.hidden = true; sec.id = "lead-card"; sec.appendChild(box);
+    if (!replies[c.k]) replies[c.k] = c.sample ? Promise.resolve(MMSample.leads(c.id)) : MMLeads.load(MMAuth.cfg.api, c.k, c.r);
+    replies[c.k].then(function (got) {
+      if (!got.leads.length) return;
+      hint.textContent = MMLeads.summary(got); MMLeads.draw(box, got.leads); sec.hidden = false;
+    }).catch(function () { delete replies[c.k]; hint.textContent = "Form replies could not be loaded right now. Reload this page to try again."; sec.hidden = false; });
+    return sec;
+  }
+
   function ministats(s) {
     var ul = el("ul", "ministats");
     [[s.got.toLocaleString("en-US"), "responded"], [pct(s.got, s.total) + "%", "response rate"], [s.visits.toLocaleString("en-US"), "visits"], [s.calls.toLocaleString("en-US"), "tapped to call"]].forEach(function (x) { var li = document.createElement("li"); li.appendChild(el("b", "", x[0])); li.appendChild(el("span", "", x[1])); ul.appendChild(li); });
@@ -501,7 +517,7 @@ body[data-view="v-signin"] header.nav { display: none; }
       mapBox.className = "mini";
       mapBox.appendChild(el("summary", "", "Campaign map and schedule"));
       c.m.split(",").forEach(function (pair) {
-        var bits = pair.split(":"), n = Number(bits[1]) || 0, name = (bits[0].indexOf("em") === 0 ? "Email " : "Mailing ") + bits[0].charAt(2), when = "Day " + n;
+        var bits = pair.split(":"), n = Number(bits[1]) || 0, name = touchName(bits[0]), when = "Day " + n;
         if (c.s) { var d = new Date(c.s + "T12:00:00"); d.setDate(d.getDate() + n); when = day(d.getTime()); }
         steps.appendChild(el("li", "", when + ": " + name + (bits[0].indexOf("em") === 0 ? " goes out by email" : " lands in mailboxes")));
       });
@@ -731,7 +747,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     return c.m.split(",").map(function (pair) {
       var bits = pair.split(":"), n = Number(bits[1]) || 0, email = bits[0].indexOf("em") === 0, t = 0;
       if (c.s) { var d = new Date(c.s + "T12:00:00"); d.setDate(d.getDate() + n); t = d.getTime(); }
-      return { num: bits[0].charAt(2), email: email, name: (email ? "Email " : "Mailing ") + bits[0].charAt(2), day: n, t: t, out: t ? dayStart(t) <= now : true };
+      return { linked: /^pc[123]$/.test(bits[0]), num: bits[0].slice(2), email: email, name: touchName(bits[0]), day: n, t: t, out: t ? dayStart(t) <= now : true };
     });
   }
   // A print proof that still needs the customer's answer.
@@ -794,10 +810,11 @@ body[data-view="v-signin"] header.nav { display: none; }
       });
       box.appendChild(strip);
     }
+    if (c.k) box.appendChild(leadSection(c));
     // The mail route: each piece in order, with what each mailing brought in.
     var ps = pieces(c, now);
     if (ps.length) {
-      var got = function (p) { return !p.email && s ? (s.touch["p" + p.num] || 0) : null; };
+      var got = function (p) { return p.linked && s ? (s.touch["p" + p.num] || 0) : null; };
       var top = Math.max.apply(null, ps.map(function (p) { return p.out ? got(p) || 0 : 0; }).concat([1]));
       var sec = sect("The mail route", "Each piece in the order it goes out" + (s ? ", and how many people each mailing brought in." : "."));
       var route = el("div", "mm-route"), scroll = el("div", "scroll");
@@ -883,11 +900,11 @@ body[data-view="v-signin"] header.nav { display: none; }
   // Picks what to show: the customer's own campaigns, or the labeled sample.
   function useData() {
     if (sample && window.MMSample) {
-      var made = MMSample.build(Date.now());
+      var made = MMSample.build(Date.now()); replies = {};
       data = { email: real.email, name: real.name, campaigns: made.campaigns }; stats = made.stats; loading = false;
       return Promise.resolve();
     }
-    data = real; stats = {}; loading = true;
+    data = real; stats = {}; replies = {}; loading = true;
     return loadStats().then(function () { loading = false; });
   }
   function setSample(on) {

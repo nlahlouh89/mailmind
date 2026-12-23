@@ -33,6 +33,13 @@
       <ul class="bars" id="touch-bars"></ul>
     </section>
 
+    <section class="card" id="lead-card" hidden>
+      <h2>Who filled out your form</h2>
+      <p class="hint" id="lead-hint"></p>
+      <div id="lead-list"></div>
+      <div class="row"><button type="button" class="btn ghost" id="lead-export">Download these replies</button></div>
+    </section>
+
     <section class="card" id="day-card">
       <h2>Visits by day</h2>
       <p class="hint" id="day-hint"></p>
@@ -47,7 +54,7 @@
           <label class="btn ghost" style="cursor:pointer">Add my coded list to see names<input type="file" id="names" accept=".csv,text/csv" hidden></label>
           <button type="button" class="btn ghost" id="export">Download this table</button>
         </div>
-        <p class="small" id="names-hint">Names are not stored with these results. Add your "Mailing list with tracking codes" file and it is matched on this device only.</p>
+        <p class="small" id="names-hint">Names from your list are not stored with these results. Add your "Mailing list with tracking codes" file and it is matched on this device only.</p>
         <div class="scroll"><table><thead><tr><th>MailMind ID</th><th>Promo code</th><th id="th-name" hidden>Name</th><th>First visit</th><th>Last visit</th><th class="num">Visits</th><th>Came from</th></tr></thead><tbody id="who-rows"></tbody></table></div>
       </div>
     </details>
@@ -67,6 +74,7 @@
   </div>
 </main>
 <script src="track.js"></script>
+<script src="leads.js"></script>
 <script>
 (function () {
   var state = document.getElementById("state"), report = document.getElementById("report");
@@ -160,6 +168,27 @@
     state.hidden = true; report.hidden = false;
   }
 
+  // The replies people sent through the landing page form.
+  var replies = [];
+  function loadLeads(camp, key) {
+    MMLeads.load(MMTrack.cfg.api, camp, key).then(function (got) {
+      replies = got.leads;
+      el("lead-card").hidden = !replies.length;
+      if (!replies.length) return;
+      el("lead-hint").textContent = MMLeads.summary(got);
+      MMLeads.draw(el("lead-list"), replies);
+    }).catch(function () {
+      el("lead-card").hidden = false; replies = []; el("lead-list").innerHTML = "";
+      el("lead-hint").textContent = "Form replies could not be loaded right now. Press Refresh to try again.";
+    }).then(function () { el("lead-export").hidden = !replies.length; });
+  }
+  el("lead-export").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([MMTrack.toCsv(MMLeads.table(replies))], { type: "text/csv" }));
+    a.download = data.name + " - form replies.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
   function load() {
     var parts = location.hash.replace("#", "").split(".");
     if (parts.length !== 2 || !parts[0] || !parts[1]) { report.hidden = true; say("warn", "Open this page from the results link in your MailMind campaign folder."); return; }
@@ -170,7 +199,7 @@
       // Taps on the landing page's phone number are counted apart from visits.
       j.camp = parts[0]; j.callers = {};
       j.events = (j.events || []).filter(function (e) { if (e[1] !== "call") return true; j.callers[e[0]] = 1; return false; });
-      data = j; render();
+      data = j; render(); loadLeads(parts[0], parts[1]);
     }).catch(function (e) {
       if (!data) report.hidden = true;
       say("err", e && e.message && e.message.indexOf("results link") > -1 ? e.message : "Results could not be loaded right now. Please try again in a minute.");

@@ -7,6 +7,7 @@
 //   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive and sends sign-in emails
 // Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
 // STORE also keeps response tracking: one record per tracked campaign, its landing page, and one small entry per visit.
+// STORE also keeps what people send through a landing page form (ld/) and the confirmation page they see next (ty/).
 // STORE also keeps customer accounts: the approved emails, sign-in links and sessions (stored only as hashes), and each customer's campaign list.
 var ALLOWED_ORIGIN = "https://nlahlouh89.github.io";
 var MODEL = "claude-sonnet-5-5";
@@ -41,7 +42,7 @@ var PIECES = {
   em1: EMAIL + " Email 1 follows postcard 1 and introduces the offer.",
   em2: EMAIL + " Email 2 follows postcard 2 and leads with the reasons to choose this business.",
   em3: EMAIL + " Email 3 is the last call before the offer ends.",
-  lp: PAGE + " This is the personal landing page (pURL): every recipient gets their own web address, such as the website followed by «pURL Name», and it opens from their QR code and from every email button. It greets «First Name» by name, shows the offer and «Unique Promo Code», lists the reasons to choose the business, and has a short contact form (name, phone, email, message) whose action is [FORM ADDRESS]. Show an expiration date only when the brief gives an exact date. When the brief has a phone number, show it as a large tap-to-call link whose href starts with tel: so calls can be counted.",
+  lp: PAGE + " This is the personal landing page (pURL): every recipient gets their own web address, such as the website followed by «pURL Name», and it opens from their QR code and from every email button. It greets «First Name» by name, shows the offer and «Unique Promo Code», lists the reasons to choose the business, and has a short contact form (name, phone, email, message) whose method is post and whose action is [FORM ADDRESS]; give the fields the name attributes name, phone, email and message. Show an expiration date only when the brief gives an exact date. When the brief has a phone number, show it as a large tap-to-call link whose href starts with tel: so calls can be counted.",
   ty: PAGE + " This is the confirmation page shown right after the form is sent. Thank «First Name», confirm the request was received, repeat «Unique Promo Code», and say what happens next in 3 simple steps, with the phone number.",
   cfem: EMAIL + " This is the confirmation email sent right after someone responds: when the campaign has a pURL, that is when they fill out its form; when the brief says there is no pURL, it is when they call, visit or use their code, so do not mention a form or «Request Details». Thank «First Name», confirm what they asked for with «Request Details» when there is a form, repeat «Unique Promo Code» and how to redeem it, say what happens next and when, and give the phone number and address.",
   tyem: EMAIL + " This is the thank-you email sent after the customer visits or buys. Thank «First Name» warmly, invite them back with a simple next step, and ask, without pressure, if they would share their experience or tell a friend. Do not invent reviews or quotes."
@@ -173,6 +174,7 @@ function fileName(n) {
 function typeFor(n) {
   n = n.toLowerCase();
   if (n.slice(-5) === ".html") return "text/html; charset=utf-8";
+  if (n.slice(-4) === ".zip") return "application/zip";
   if (n.slice(-4) === ".png") return "image/png";
   if (n.slice(-4) === ".jpg") return "image/jpeg";
   if (n.slice(-4) === ".csv") return "text/csv; charset=utf-8";
@@ -185,17 +187,51 @@ function typeFor(n) {
 var CODE_RULE = /^[A-HJKMNP-Z2-9]{6}$/;
 var KEY_RULE = /^[A-HJKMNP-Z2-9]{20}$/;
 var SOURCES = { p1: 1, p2: 1, p3: 1, em: 1 };
-var PAGE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src https: data:; form-action mailto:; base-uri 'none'" };
+var PAGE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src https: data:; form-action 'self'; base-uri 'none'" };
 var STATS_HEADERS = { "Content-Type": "application/json", "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Cache-Control": "no-store" };
 function esc(s) { return String(s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
 function plainPage(status, inner) {
   return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MailMind</title></head><body style="font-family:Arial,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;color:#221f5e">' + inner + "</body></html>", { status: status, headers: PAGE_HEADERS });
 }
+// Points every form on a landing page at the service, whatever address or method the design gave it, so a reply is always kept.
+// A field without a name would be dropped by the browser, so it gets one from its id, label or type. The hidden field catches bots.
+function readyForms(html, form) {
+  return html.replace(/<form\b([^>]*)>/gi, function (m, rest) {
+    return "<form" + rest.replace(/\s(action|method|enctype|target)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)/gi, "") + ' action="' + form + '" method="post"><input type="text" name="mm_leave_empty" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">';
+  }).replace(/<(input|textarea|select|button)\b([^>]*)>/gi, function (m, tag, rest) {
+    rest = rest.replace(/\sform(action|method|enctype|target)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)/gi, "");
+    if (tag.toLowerCase() === "button" || /\sname\s*=/i.test(rest) || /\stype\s*=\s*["']?(submit|button|reset|image|hidden)/i.test(rest)) return "<" + tag + rest + ">";
+    var hint = /\sid\s*=\s*["']([^"']+)/i.exec(rest) || /\saria-label\s*=\s*["']([^"']+)/i.exec(rest) || /\splaceholder\s*=\s*["']([^"']+)/i.exec(rest) || /\stype\s*=\s*["']?(\w+)/i.exec(rest);
+    return "<" + tag + ' name="' + (hint ? hint[1].slice(0, 40).replace(/[<>&"]/g, "") : tag.toLowerCase() === "textarea" ? "message" : "answer") + '"' + rest + ">";
+  });
+}
+// Reads the answers out of a sent form: at most 12 fields, as plain text.
+var LEAD_FIELDS = 12, LEADS_EACH = 5, LEAD_BYTES = 20000;
+function leadFields(data) {
+  var out = {}, n = 0;
+  data.forEach(function (v, k) {
+    k = line(k, 40); v = typeof v === "string" ? v.trim().slice(0, 1000) : "";
+    if (!k || !v || k === "mm_leave_empty" || k === "__proto__") return;
+    if (out[k]) out[k] = (out[k] + ", " + v).slice(0, 1000);
+    else if (n < LEAD_FIELDS) { out[k] = v; n++; }
+  });
+  return out;
+}
+// Every form reply of a campaign, newest first: [person code, source, time] and the key each one is stored under.
+async function leadKeys(env, camp) {
+  var found = [], cur = null, n = 0;
+  do {
+    var part = await env.STORE.list(cur ? { prefix: "ld/" + camp + "/", cursor: cur } : { prefix: "ld/" + camp + "/" });
+    part.keys.forEach(function (k) { if (k.metadata) found.push({ key: k.name, m: k.metadata }); });
+    cur = part.list_complete ? null : part.cursor;
+    n++;
+  } while (cur && n < 5);
+  return found.sort(function (a, b) { return b.m.t - a.m.t; });
+}
 // Puts one person's details into the campaign's landing page. Anything still in guillemets afterwards is removed.
-function fillPage(html, camp, code, person, tapBase) {
+function fillPage(html, camp, code, person, tapBase, form) {
   var first = esc(person[1] || "there");
-  var form = camp.email ? "mailto:" + esc(camp.email) + "?subject=" + encodeURIComponent(camp.name + " offer " + code) : "#";
-  var out = html.split("«First Name»").join(first).split("«Full Name»").join(first).split("«Unique Promo Code»").join(code).split("[FORM ADDRESS]").join(form);
+  var out = readyForms(html, form).split("«First Name»").join(first).split("«Full Name»").join(first).split("«Unique Promo Code»").join(code).split("[FORM ADDRESS]").join(form);
   out = out.split("«Offer Expiration Date»").join(camp.exp ? esc(camp.exp) : "soon");
   // Phone links go through a counting step first, so a tap to call shows up in the results.
   if (tapBase) out = out.replace(/href=(["'])tel:([^"'<>]{3,40})\1/gi, function (m, q, num) { return "href=" + q + tapBase + "?n=" + encodeURIComponent(num) + q; });
@@ -213,7 +249,18 @@ var EMAIL_RULE = /^[^@\s"<>,;\/\\]+@[^@\s"<>,;\/\\]+\.[^@\s"<>,;\/\\]+$/;
 var KINDS = { single: 1, series: 1, full: 1, email: 1 };
 // A campaign's schedule: the in-home date of the first mailing, and each touch with its day, such as pc1:0,em1:3,pc2:10.
 var DATE_RULE = /^20\d\d-[01]\d-[0-3]\d$/;
-var MAP_RULE = /^(pc|em)[123]:\d{1,3}(,(pc|em)[123]:\d{1,3}){0,5}$/;
+// Mail pieces (pc), kits (kt) and emails (em) run up to 12 of each. Pages (lp, ty) and automatic emails (cfem, tyem) can be on it too.
+var MAP_PART = /^((pc|kt|em)([1-9]|1[0-2])|lp([2-9]|1[0-2])?|ty|cfem|tyem):\d{1,3}$/;
+function mapOk(map) {
+  var parts = String(map || "").split(",");
+  return parts.length <= 60 && parts.every(function (x) { return MAP_PART.test(x); });
+}
+// The account page shows what goes out by mail and email, so only those are kept with the campaign. The entry has to stay small.
+function mapKept(map) {
+  var out = "";
+  String(map).split(",").forEach(function (x) { if (/^(pc|kt|em)/.test(x) && out.length + x.length < 340) out += (out ? "," : "") + x; });
+  return out;
+}
 // Print proofs: the team uploads one for a deployed campaign, and the customer approves it, asks for changes or cancels.
 var PROOF_TYPES = { "application/pdf": 1, "image/png": 1, "image/jpeg": 1 };
 var DECISIONS = { approve: "approved", changes: "changes", cancel: "cancelled" };
@@ -290,7 +337,7 @@ async function addRecord(env, email, r, byTeam) {
   meta.x = endOf(meta.e, meta.c);
   if (byTeam) meta.b = 1;
   if (DATE_RULE.test(r.start || "")) meta.s = r.start;
-  if (MAP_RULE.test(r.map || "")) meta.m = r.map;
+  if (mapOk(r.map) && mapKept(r.map)) meta.m = mapKept(r.map);
   if (r.hasSetup === true && !byTeam) meta.u = 1;
   var id = recordId(now);
   await env.STORE.put("uc/" + email + "/" + id, "1", { metadata: meta });
@@ -321,7 +368,7 @@ export default {
         await env.STORE.put("ev/" + seg[0] + "/" + ("00000000" + now.toString(36)).slice(-9) + "-" + Math.random().toString(36).slice(2, 6), "1", { metadata: { c: seg[1], s: SOURCES[seg[2]] ? seg[2] : "direct", t: now } });
       }
       var landing = camp.hosted ? await env.STORE.get("lp/" + seg[0]) : null;
-      if (landing) return new Response(fillPage(landing, camp, seg[1], person, url.origin + "/tap/" + seg[0] + "/" + seg[1]), { headers: PAGE_HEADERS });
+      if (landing) return new Response(fillPage(landing, camp, seg[1], person, url.origin + "/tap/" + seg[0] + "/" + seg[1], url.origin + "/lead/" + seg[0] + "/" + seg[1] + "/" + (SOURCES[seg[2]] ? seg[2] : "direct")), { headers: PAGE_HEADERS });
       if (camp.dest) return Response.redirect(camp.dest + (camp.dest.indexOf("?") < 0 ? "?" : "&") + "promo=" + seg[1], 302);
       return plainPage(200, "<h1>" + esc(camp.name) + "</h1><p>Your promo code is <b>" + seg[1] + "</b>.</p>" + (camp.phone ? "<p>Call " + esc(camp.phone) + " and mention this code.</p>" : ""));
     }
@@ -340,6 +387,45 @@ export default {
       }
       var shown = esc(tcamp.phone || dial);
       return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0;url=tel:' + dial + '"><title>Call ' + esc(tcamp.name) + '</title></head><body style="font-family:Arial,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;color:#221f5e;text-align:center"><h1>Call ' + esc(tcamp.name) + '</h1><p><a href="tel:' + dial + '" style="display:inline-block;background:#221f5e;color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:16px 28px;border-radius:10px">Tap to call ' + shown + "</a></p></body></html>", { headers: PAGE_HEADERS });
+    }
+    // Response tracking: someone sent the landing page's form. It is kept for the business, then they see the confirmation page.
+    if (request.method === "POST" && url.pathname.indexOf("/lead/") === 0 && env.STORE) {
+      var ls = url.pathname.slice(6).split("/");
+      var lcamp = CODE_RULE.test(ls[0] || "") ? await env.STORE.get("c/" + ls[0], { type: "json" }) : null;
+      var lperson = lcamp && CODE_RULE.test(ls[1] || "") ? lcamp.rows[ls[1]] : null;
+      if (!lperson) return plainPage(404, "<h1>This link is not active.</h1><p>Please check the code on your mailer and try again.</p>");
+      var callUs = lcamp.phone ? " You can also call " + esc(lcamp.phone) + "." : "", sent;
+      if (Number(request.headers.get("Content-Length") || 0) > LEAD_BYTES) return plainPage(413, "<h1>That message is too long.</h1><p>Please go back and shorten it." + callUs + "</p>");
+      try { sent = await request.formData(); } catch (e) { return plainPage(400, "<h1>That did not go through.</h1><p>Please go back and try again." + callUs + "</p>"); }
+      var finished = url.origin + "/done/" + ls[0] + "/" + ls[1];
+      if (sent.get("mm_leave_empty")) return Response.redirect(finished, 303);
+      var answers = leadFields(sent);
+      if (!Object.keys(answers).length) return plainPage(400, "<h1>The form was empty.</h1><p>Please go back and fill it in." + callUs + "</p>");
+      // A few replies are kept for each person, so one link cannot be used to fill the inbox.
+      var before = await env.STORE.list({ prefix: "ld/" + ls[0] + "/" + ls[1] + "/" });
+      if (before.keys.length >= LEADS_EACH) return plainPage(429, "<h1>We already have your details.</h1><p>" + esc(lcamp.name) + " has your earlier messages." + callUs + "</p>");
+      var lnow = Date.now(), lsrc = SOURCES[ls[2]] ? ls[2] : "direct";
+      await env.STORE.put("ld/" + ls[0] + "/" + ls[1] + "/" + recordId(lnow), JSON.stringify(answers), { metadata: { c: ls[1], s: lsrc, t: lnow } });
+      return Response.redirect(finished, 303);
+    }
+    // The confirmation page after the form: the campaign's own design when there is one, otherwise a plain thank-you.
+    if (request.method === "GET" && url.pathname.indexOf("/done/") === 0 && env.STORE) {
+      var ds = url.pathname.slice(6).split("/");
+      var dcamp = CODE_RULE.test(ds[0] || "") ? await env.STORE.get("c/" + ds[0], { type: "json" }) : null;
+      var dperson = dcamp && CODE_RULE.test(ds[1] || "") ? dcamp.rows[ds[1]] : null;
+      if (!dperson) return plainPage(404, "<h1>This link is not active.</h1>");
+      var thanks = await env.STORE.get("ty/" + ds[0]);
+      if (thanks) return new Response(fillPage(thanks, dcamp, ds[1], dperson, url.origin + "/tap/" + ds[0] + "/" + ds[1], url.origin + "/lead/" + ds[0] + "/" + ds[1] + "/direct"), { headers: PAGE_HEADERS });
+      return plainPage(200, "<h1>Thank you" + (dperson[1] ? ", " + esc(dperson[1]) : "") + ".</h1><p>" + esc(dcamp.name) + " has your details and will be in touch.</p><p>Your promo code is <b>" + ds[1] + "</b>.</p>" + (dcamp.phone ? "<p>Questions? Call " + esc(dcamp.phone) + ".</p>" : ""));
+    }
+    // What people wrote in the form. The private key in the results link is required.
+    if (request.method === "GET" && url.pathname.indexOf("/leads/") === 0 && env.STORE) {
+      var gc = url.pathname.slice(7), gk = url.searchParams.get("k") || "";
+      var grec = CODE_RULE.test(gc) && KEY_RULE.test(gk) ? await env.STORE.get("c/" + gc, { type: "json" }) : null;
+      if (!grec || grec.key !== gk) return new Response(JSON.stringify({ error: "That results link is not right." }), { status: 404, headers: STATS_HEADERS });
+      var all = await leadKeys(env, gc), newest = all.slice(0, 200);
+      var texts = await Promise.all(newest.map(function (k) { return env.STORE.get(k.key, { type: "json" }); }));
+      return new Response(JSON.stringify({ total: all.length, leads: newest.map(function (k, i) { return { code: k.m.c, name: (grec.rows[k.m.c] || [])[1] || "", source: k.m.s, t: k.m.t, answers: texts[i] || {} }; }) }), { headers: STATS_HEADERS });
     }
     // Response tracking: the numbers behind a campaign's results page. The private key in the results link is required.
     if (request.method === "GET" && url.pathname.indexOf("/stats/") === 0 && env.STORE) {
@@ -613,17 +699,18 @@ export default {
       if (!sender) return denied(request);
       var order;
       try { order = await request.json(); } catch (e) { return reply(400, { error: "The request was not readable." }); }
-      if (!DATE_RULE.test(order.start || "") || !MAP_RULE.test(order.map || "")) return reply(400, { error: "Please choose a date and a campaign map first." });
+      if (!DATE_RULE.test(order.start || "") || !mapOk(order.map)) return reply(400, { error: "Please choose a date and a campaign map first." });
       var hookTo = env.LOGIN_HOOK_URL || env.SAVE_HOOK_URL;
       if (!hookTo) return reply(503, { error: "Deploy is not set up yet." });
-      var slip = { kind: "deploy", business: line(order.business, 80) || "Campaign", type: KINDS[order.type] ? order.type : "", start: order.start, map: order.map, speed: SPEEDS[order.speed] || "", schedule: (Array.isArray(order.schedule) ? order.schedule : []).slice(0, 8).map(function (x) { return line(x, 90); }), pieces: Math.max(0, Math.min(Number(order.pieces) || 0, 99)), quantity: line(order.quantity, 40), specs: line(order.specs, 300), list: line(order.list, 160), folder: line(order.folder, 120), contact: line(order.email, 120), phone: line(order.phone, 40), account: sender.team ? "MailMind team (team code)" : sender.invite ? "No account (invite code)" : sender.email, tracking: CODE_RULE.test(order.camp || "") ? order.camp : "" };
+      var slip = { kind: "deploy", business: line(order.business, 80) || "Campaign", type: KINDS[order.type] ? order.type : "", start: order.start, map: order.map, speed: SPEEDS[order.speed] || "", schedule: (Array.isArray(order.schedule) ? order.schedule : []).slice(0, 70).map(function (x) { return line(x, 90); }), pieces: Math.max(0, Math.min(Number(order.pieces) || 0, 99)), quantity: line(order.quantity, 40), specs: line(order.specs, 300), list: line(order.list, 160), folder: line(order.folder, 120), contact: line(order.email, 120), phone: line(order.phone, 40), account: sender.team ? "MailMind team (team code)" : sender.invite ? "No account (invite code)" : sender.email, tracking: CODE_RULE.test(order.camp || "") ? order.camp : "" };
       var went = await fetch(hookTo, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: JSON.stringify(slip) }) });
       if (!went.ok) return reply(502, { error: "The order could not be sent. Please try again." });
       if (sender.email && env.STORE && RECORD_RULE.test(order.id || "")) {
         var mineKey = "uc/" + sender.email + "/" + order.id, mineRec = await env.STORE.getWithMetadata(mineKey);
         if (mineRec && mineRec.metadata) {
-          mineRec.metadata.dp = Date.now(); mineRec.metadata.s = order.start; mineRec.metadata.m = order.map;
-          await env.STORE.put(mineKey, "1", { metadata: mineRec.metadata });
+          mineRec.metadata.dp = Date.now(); mineRec.metadata.s = order.start; mineRec.metadata.m = mapKept(order.map);
+          // The team already has the order, so trouble updating the account must not make the customer send it twice.
+          try { await env.STORE.put(mineKey, "1", { metadata: mineRec.metadata }); } catch (e) {}
         }
       }
       return reply(200, { sent: true });
@@ -657,6 +744,7 @@ export default {
         var owner = CODE_RULE.test(tc) ? await env.STORE.get("c/" + tc, { type: "json" }) : null;
         if (!owner || owner.key !== url.searchParams.get("key")) return reply(400, { error: "Unknown request." });
         if (Number(request.headers.get("Content-Length") || 0) > 4000000) return reply(413, { error: "That page is too large to host." });
+        if (url.searchParams.get("page") === "ty") { await env.STORE.put("ty/" + tc, request.body); return reply(200, { hosted: true }); }
         await env.STORE.put("lp/" + tc, request.body);
         if (!owner.hosted) { owner.hosted = true; await env.STORE.put("c/" + tc, JSON.stringify(owner)); }
         return reply(200, { hosted: true });
@@ -674,7 +762,8 @@ export default {
       if (save === "put") {
         var name = fileName(url.searchParams.get("name"));
         if (!name) return reply(400, { error: "Unknown request." });
-        if (Number(request.headers.get("Content-Length") || 0) > 6000000) return reply(413, { error: "That file is too large to save." });
+        // The site sends one zip for the whole campaign. STORE holds up to 25 MB in one entry.
+        if (Number(request.headers.get("Content-Length") || 0) > 24000000) return reply(413, { error: "That file is too large to save." });
         await env.STORE.put("f/" + id + "/" + name, request.body, { expirationTtl: 86400 });
         return reply(200, { saved: true, name: name });
       }

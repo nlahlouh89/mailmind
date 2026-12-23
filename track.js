@@ -129,7 +129,9 @@ var MMTrack = (function () {
       if (!o.landing) return done;
       return post(api, "?track=page&camp=" + p.camp + "&key=" + p.key, o.invite, o.landing, "text/html").then(function (pg) {
         done.hosted = !!(pg.ok && pg.body.hosted);
-        return done;
+        // The confirmation page people see after they send the landing page's form.
+        if (!done.hosted || !o.thanks) return done;
+        return post(api, "?track=page&page=ty&camp=" + p.camp + "&key=" + p.key, o.invite, o.thanks, "text/html").then(function () { return done; });
       }).catch(function () { return done; });
     });
   }
