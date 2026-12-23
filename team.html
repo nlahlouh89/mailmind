@@ -78,8 +78,8 @@
       <label class="full">Campaign<select name="camp" required disabled><option value="">Show their campaigns first</option></select></label>
       <label>Proof file <small>PDF, PNG or JPG, up to 8 MB</small><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label>
       <label>Answer needed by <small>shown to the customer, to keep the schedule</small><input type="date" name="by" required></label>
-      <label>Full price <small>in dollars, everything included. The customer sees it before they approve</small><input name="price" inputmode="decimal" placeholder="1250.00" pattern="\$?[0-9,]{1,9}(\.[0-9]{1,2})?" title="A price in dollars, like 1250 or 1250.50" required></label>
-      <label>What the price covers <small>optional, up to 80 letters</small><input name="covers" maxlength="80" placeholder="500 postcards, design, printing and postage"></label>
+      <label>Full price <small>in dollars, everything included. The customer sees it before they approve</small><input type="text" name="price" inputmode="decimal" placeholder="1250.00" pattern="\$?[0-9,]{1,9}(\.[0-9]{1,2})?" title="A price in dollars, like 1250 or 1250.50" required></label>
+      <label>What the price covers <small>optional, up to 80 letters</small><input type="text" name="covers" maxlength="80" placeholder="500 postcards, design, printing and postage"></label>
       <div class="full row" style="margin-top:0"><button class="btn" type="submit">Upload and email the proof</button></div>
     </form>
     <div id="s-proof" role="status" aria-live="polite"></div>
