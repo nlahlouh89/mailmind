@@ -382,7 +382,7 @@
 <footer><div class="wrap">MailMind AI pilot. Designs are drafts made with AI. Review everything before it prints or sends.</div></footer>
 
 <script src="account.js"></script>
-<script src="sample.js?v=1"></script>
+<script src="sample.js?v=2"></script>
 <script src="track.js"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
@@ -751,14 +751,14 @@
   }
   // Response tracking: gives every row of an uploaded CSV list its own code and personal links, and registers them with the
   // generator service so scans can be counted. The list itself stays in the browser and in the saved campaign folder.
-  function addTracking(code, name, b, campaign, landing) {
+  function addTracking(code, name, b, campaign, landing, thanks) {
     var file = null;
     function isCsv(f) { return f && f.name.split(".").pop().toLowerCase() === "csv"; }
     if (assets.list && b.list.indexOf("upload") > -1 && isCsv(assets.list)) file = assets.list;
     else if (campaign === "email" && assets.emailFile && b.emaillist.indexOf("own email") > -1 && isCsv(assets.emailFile)) file = assets.emailFile;
     if (!file || !(code || signedIn()) || !API_URL || !window.MMTrack) return Promise.resolve(null);
     return MMTrack.read(file).then(function (text) {
-      return MMTrack.start({ api: API_URL, invite: code, text: text, type: campaign, name: name, dest: b.website, email: b.email, phone: b.phone, exp: b.expires, landing: landing });
+      return MMTrack.start({ api: API_URL, invite: code, text: text, type: campaign, name: name, dest: b.website, email: b.email, phone: b.phone, exp: b.expires, landing: landing, thanks: thanks });
     }).then(function (t) { showTracking(t); return t; });
   }
   function showTracking(t) {
@@ -768,7 +768,7 @@
     if (t.error) { box.textContent = "Tracking codes were not added to your list. " + t.error; results.insertBefore(box, results.firstChild); return; }
     var line = document.createElement("p");
     line.style.margin = "0 0 10px";
-    line.innerHTML = "<b>Response tracking is on for " + t.count + (t.count === 1 ? " person" : " people") + ".</b> Each one now has a MailMind ID, a promo code and a personal link." + (t.hosted ? " The links open your landing page." : "");
+    line.innerHTML = "<b>Response tracking is on for " + t.count + (t.count === 1 ? " person" : " people") + ".</b> Each one now has a MailMind ID, a promo code and a personal link." + (t.hosted ? " The links open your landing page, and anyone who fills out its form is listed with your results." : "");
     var open = document.createElement("a");
     open.className = "btn small"; open.href = t.results; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Open the results page";
     var get = document.createElement("button");
@@ -1881,11 +1881,11 @@
       keep(id, next);
     });
   }
-  // After any edit: redraw the piece, and if it is the landing page that tracking links open, store the new version.
+  // After any edit: redraw the piece, and if it is the landing page that tracking links open or its confirmation page, store the new version.
   function changed(id) {
     S.edited = true;
     show(id);
-    if (id === "lp" && S.track && S.track.hosted) fetch(API_URL + "?track=page&camp=" + S.track.camp + "&key=" + S.track.key, { method: "POST", headers: MMAuth.headers("text/html", S.code), body: S.html.lp }).catch(function () {});
+    if ((id === "lp" || id === "ty") && S.track && S.track.hosted) fetch(API_URL + "?track=page" + (id === "ty" ? "&page=ty" : "") + "&camp=" + S.track.camp + "&key=" + S.track.key, { method: "POST", headers: MMAuth.headers("text/html", S.code), body: S.html[id] }).catch(function () {});
   }
 
   // Step 1 of a build: three looks for the first piece. The owner picks one and the rest follows it.
@@ -1971,7 +1971,7 @@
     if (assets.list && b.list.indexOf("upload") > -1) saver.add("Uploaded mailing list." + assets.list.name.split(".").pop().toLowerCase(), assets.list, assets.list.type || "application/octet-stream");
     if (assets.emailFile && b.emaillist.indexOf("own email") > -1) saver.add("Uploaded email list." + assets.emailFile.name.split(".").pop().toLowerCase(), assets.emailFile, assets.emailFile.type || "application/octet-stream");
     var folder = S.name + " - " + stamp() + (b.list.indexOf("get a list") > -1 || b.emaillist.indexOf("get email") > -1 ? " - list requested" : "");
-    (S.made ? addTracking(S.code, S.name, b, S.campaign, S.html.lp || "") : Promise.resolve(null)).then(function (t) {
+    (S.made ? addTracking(S.code, S.name, b, S.campaign, S.html.lp || "", S.html.ty || "") : Promise.resolve(null)).then(function (t) {
       if (t && !t.error) { S.track = t; saver.add("Mailing list with tracking codes.csv", t.csv, "text/csv"); saver.add("Results link.txt", t.note, "text/plain"); }
     }).catch(function () {}).then(function () {
       saver.finish(folder);

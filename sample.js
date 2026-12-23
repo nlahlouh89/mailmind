@@ -45,6 +45,14 @@ window.MMSample = (function () {
     });
     return { campaigns: campaigns, stats: stats };
   }
+  // Made-up form replies for the sample campaign that is running now.
+  function leads(id) {
+    var now = Date.now(), list = id !== "sample-2" ? [] : [
+      { code: "K7RM2P", name: "Dana", source: "p1", t: now - 5 * 3600000, answers: { name: "Dana Sample", phone: "(555) 010-0142", email: "dana@example.com", message: "Could you make a two-tier lemon cake for a birthday on the 14th?" } },
+      { code: "W3HTQ9", name: "Chris", source: "p1", t: now - 2 * DAY, answers: { name: "Chris Sample", phone: "(555) 010-0177", message: "Do you have gluten-free options?" } }
+    ];
+    return { total: list.length, leads: list };
+  }
   // What "Use as a starting point" and "Run it again" load for a sample campaign: a filled-in builder.
   var DEPS = {
     full: [["intro", 0, ["postcard", "email", "purl", "confirm", "cfem"]], ["remind", 14, ["postcard", "remindem"]], ["last", 14, ["postcard", "lastem", "tyem"]]],
@@ -62,5 +70,5 @@ window.MMSample = (function () {
       deps: DEPS[c.t].map(function (d) { return { gap: d[1], role: d[0], roleSet: true, items: d[2].slice() }; }),
       dropped: [], purlQr: true, purlBtn: true, stoprule: "reminders", respdir: "modify", respdetail: "", fmtSel: {}, biz: "", finishes: [], kititems: [], kitother: "", otherformat: "", path: "custom", tpl: "" } };
   }
-  return { build: build, setup: setup, isSample: function (id) { return /^sample-[1-9]$/.test(String(id || "")); } };
+  return { build: build, leads: leads, setup: setup, isSample: function (id) { return /^sample-[1-9]$/.test(String(id || "")); } };
 })();
