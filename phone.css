@@ -1,0 +1,25 @@
+/* The top bar and page layout on phones, for every page. The Menu button itself is made by menu.js. */
+.mnav { display: contents; }
+.mnav-btn, .mnav-link, .signin-help { display: none; }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 76px; }
+  header.nav { background: #fff; backdrop-filter: none; }
+  header.nav .wrap { flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 6px 16px; min-height: 58px; }
+  header.nav .where { display: none; }
+  /* Until menu.js has run, the links wait out of sight instead of flashing as extra rows. */
+  header.nav .menu, header.nav .tabs, header.nav a.cta { display: none; }
+  .mnav-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 12px; border: 2px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font: 600 16px/1 Hind, Arial, sans-serif; cursor: pointer; }
+  .mnav-btn span { padding-top: 3px; }
+  .mnav-btn:focus-visible, .mnav a:focus-visible, .mnav button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .mnav { display: none; }
+  .mnav.open { position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 4px; max-height: calc(100vh - 58px); max-height: calc(100dvh - 58px); overflow-y: auto; padding: 10px 16px 18px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 16px 30px rgba(13,23,48,.16); }
+  header.nav .mnav .menu, header.nav .mnav .tabs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; order: 0; width: 100%; margin: 0; overflow: visible; }
+  header.nav .mnav .menu a, header.nav .mnav .tabs button, .mnav-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 12px 0; border: 0; border-radius: 10px; background: none; color: var(--navy); font: 600 17px/1.2 Hind, Arial, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+  header.nav .mnav .menu a[aria-current=page], header.nav .mnav .tabs button[aria-selected=true] { background: var(--navy); color: #fff; }
+  header.nav .mnav a.cta { display: flex; align-items: center; justify-content: center; min-height: 50px; margin: 8px 0 0; padding: 4px 16px 0; font-size: 17px; }
+  .mnav-help { justify-content: center; margin-top: 4px; }
+  .mnav-help svg { margin-top: -4px; }
+  .mmh-btn { display: none; }
+  .signin-help { display: block; }
+  .signin-help .linkbtn { padding: 0; border: 0; background: none; color: var(--navy); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+}

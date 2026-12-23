@@ -804,3 +804,75 @@ ol.deps.fmap { gap: 0; }
 
 /* No single word left alone on the last line of a heading */
 h1, h2, h3 { text-wrap: balance; }
+
+/* ---- Step 4: five ready-made plans, with everything else behind Customize ---- */
+.tpls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tpl-card { position: relative; grid-template-rows: auto 1fr auto; gap: 12px; padding: 18px 16px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; }
+.tpl-card:focus-visible, .cust-btn:focus-visible, details.cs > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.tpl-ic { width: 52px; height: 52px; border-radius: 14px; background: var(--sky); color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.tpl-card.on { box-shadow: none; }
+.tpl-card.on .tpl-ic { background: #fff; }
+.tpl-tx { display: grid; gap: 6px; align-content: start; justify-items: start; }
+.tpl-card b { font-size: 18px; line-height: 1.2; }
+.tpl-tag { padding: 4px 10px 2px; border-radius: 999px; background: #fef0d2; color: #9a4f05; font-size: 13px; font-weight: 600; }
+.tpl-pick { min-height: 20px; color: var(--navy); font-size: 14px; font-weight: 600; }
+.plan-now { margin: 14px 0 0; padding: 12px 16px 10px; border-radius: 12px; background: var(--sky); color: var(--navy); font-size: 15px; }
+.cust-btn { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 16px 0 0; padding: 12px 18px; border: 2px solid var(--line); border-radius: 14px; background: #fff; color: var(--navy); font: 400 15px/1.35 Hind, Arial, sans-serif; text-align: left; cursor: pointer; }
+.cust-btn:hover { border-color: var(--navy); }
+.cust-btn svg { flex: none; } .cust-btn > span { flex: 1; display: grid; }
+.cust-btn b { font-size: 17px; font-weight: 600; } .cust-btn small { color: var(--muted); font-size: 15px; }
+.cust-btn .chev { transition: transform .2s; } .cust-btn[aria-expanded=true] .chev { transform: rotate(180deg); }
+#custom-part { margin-top: 12px; }
+details.cs { border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; margin: 10px 0 0; background: #fff; }
+details.cs[open] { padding-bottom: 18px; }
+details.cs > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding-top: 3px; list-style: none; cursor: pointer; color: var(--navy); font-size: 17px; font-weight: 600; }
+details.cs > summary::-webkit-details-marker { display: none; }
+details.cs > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -6px 4px 0 0; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+details.cs[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+details.cs .purl-part { margin: 0; }
+#flow-msg { margin: 14px 0 0; color: var(--navy); font-size: 15px; }
+#flow-msg:empty { display: none; }
+#flow-msg.float { position: sticky; bottom: 14px; z-index: 6; padding: 12px 16px 10px; border-radius: 12px; background: var(--navy); color: #fff; box-shadow: 0 8px 24px rgba(13,23,48,.25); }
+#flow-msg.float .linkbtn { color: #8fb4ff; }
+#build-part { overflow-anchor: none; }
+.only-tap { display: none; }
+@media (max-width: 1100px) { .tpls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+  /* Step 4 in one column, with Add buttons in place of the drag menu. */
+  .only-drag, .bmenu { display: none; } .only-tap { display: block; }
+  .tpls { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tpl-card { grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto; gap: 14px; padding: 14px; }
+  .tpl-ic { width: 48px; height: 48px; } .tpl-pick { position: absolute; top: 17px; right: 14px; min-height: 0; } .tpl-tx { gap: 3px; }
+  .builder { grid-template-columns: minmax(0, 1fr); }
+  .dep-adds { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .dep-adds select { width: 100%; min-height: 48px; padding: 4px 12px 0; border: 2px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font-size: 16px; font-weight: 600; text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; }
+  .dep-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dep-head select { width: 100%; min-height: 44px; font-size: 16px; }
+  .dep .gap { white-space: normal; } .dep .gap input, .dep-every input { min-height: 44px; font-size: 16px; }
+  .dep-chip { max-width: 100%; min-height: 44px; cursor: default; } .dep-chip > span { min-width: 0; }
+  .chip-x { min-width: 40px; min-height: 40px; }
+  .view-tog button { min-height: 44px; }
+  /* The day-by-day timeline runs down the page, so the stops cannot overlap. */
+  .flowline { height: auto; margin: 4px 0 14px; }
+  .fl-track { position: static; height: auto; display: grid; gap: 10px; background: none; }
+  .fl-dot, .fl-dot.low { position: static; transform: none; grid-template-columns: 40px minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 12px; white-space: normal; font-size: 15px; }
+  .fl-lab, .fl-dot.low .fl-lab { margin: 0; font-size: 16px; }
+}
+@media (max-width: 760px) {
+  main.wrap { padding-left: 16px; padding-right: 16px; }
+  main#build { padding-top: 24px; }
+  section.step { padding: 20px 16px; }
+  .wnav .wback { flex: 0 0 auto; } .wnav .wnext { padding-left: 12px; padding-right: 12px; }
+  .step input[type=date] { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #7c88a6; border-radius: 8px; background: #fff; font: 400 16px Hind, Arial, sans-serif; }
+  /* The step bar scrolls away with the page and shows numbers only: each step's own heading says its name. */
+  .wiz { position: static; padding: 10px 4px; }
+  .wiz-steps .wt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wiz-steps button { min-height: 44px; align-content: center; }
+  .wiz-steps li + li::before { top: 20px; }
+  details.cs { padding: 0 12px; }
+  .purl-part { grid-template-columns: minmax(0, 1fr); padding: 14px 12px; } .purl-follows { grid-template-columns: minmax(0, 1fr); }
+  .purl-v { grid-template-columns: minmax(0, 1fr); } .purl-v select { width: 100%; min-height: 44px; font-size: 16px; }
+  .fm-box { min-width: 0; } .fm-rule select { width: 100%; min-height: 44px; font-size: 16px; }
+  .fmap .fm-dec { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fmap .fm-dec .fm-box { position: relative; z-index: 1; }
+}
