@@ -3,7 +3,7 @@
 // Loads before the page's main script; init runs at the end of it and uses its form, items, plan and helpers.
 var MMEasy = (function () {
   var QS = location.search, KEY = "mailmind-easy", st = { on: false, at: 0, when: "", date: "" };
-  var box, body, bar, count, on = false, touring = false, started = false, bizBusy = false;
+  var box, body, bar, count, on = false, started = false, bizBusy = false;
   function $(id) { return document.getElementById(id); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function val(n) { return String(form.elements[n].value || "").trim(); }
@@ -297,12 +297,10 @@ var MMEasy = (function () {
   }
   return {
     init: init,
-    on: function () { return on && !touring; },
+    on: function () { return on; },
     // Plain words here, the usual words in the six-step builder.
     word: function (easy, usual) { return on ? easy : usual; },
     // What the Help Agent is told about where the person is.
-    where: function () { return on ? "Easy questions (the builder shown one question at a time): " + (st.at === 0 ? "welcome screen" : st.at === LAST ? "last step, check answers and press Make my mail" : "question " + st.at + " of " + Q.length + ", " + cur().title) : ""; },
-    // The site tour points at the six steps, so it shows them while it runs.
-    tour: function (yes) { if (!on || started || touring === yes) return; touring = yes; document.body.classList.toggle("easy", !yes); box.hidden = yes; }
+    where: function () { return on ? "Easy questions (the builder shown one question at a time): " + (st.at === 0 ? "welcome screen" : st.at === LAST ? "last step, check answers and press Make my mail" : "question " + st.at + " of " + Q.length + ", " + cur().title) : ""; }
   };
 })();
