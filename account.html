@@ -309,7 +309,7 @@ body[data-view="v-signin"] header.nav { display: none; }
       </section>
       <section class="card">
         <h2>Get help</h2>
-        <ul class="small"><li><b>Take the tour</b> for a step-by-step walk through the site and this account.</li><li><b>Ask the MailMind AI Help Agent</b> with the Help button at the bottom of any page.</li></ul>
+        <ul class="small"><li><b>Take the tour</b> for a short walk through the site.</li><li><b>Ask the MailMind AI Help Agent</b> with the Help button at the bottom of any page.</li></ul>
         <div class="row"><a class="btn ghost small" href="index.html?tour=1">Take the tour</a></div>
       </section>
       </div>
@@ -422,8 +422,6 @@ body[data-view="v-signin"] header.nav { display: none; }
     });
   });
   try { tab(sessionStorage.getItem("mm-acct-tab") || "dash", true); } catch (e) { tab("dash", true); }
-  // The site tour opens the section it is talking about.
-  window.MMAccountTab = function (name) { tab(name, true); };
 
   // Dashboard.
   // An offer counts as running through the end of its last day (20 hours past the stored midday).
@@ -976,6 +974,6 @@ body[data-view="v-signin"] header.nav { display: none; }
   if (!arrive()) load();
 })();
 </script>
-<script src="help.js?v=31"></script>
+<script src="help.js?v=32"></script>
 </body>
 </html>

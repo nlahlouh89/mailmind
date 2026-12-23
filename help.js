@@ -119,7 +119,7 @@
     undo.addEventListener("click", function () { done.forEach(restore); note.classList.add("undone"); note.querySelector("b").textContent = "↩ Undone"; acts.remove(); });
     acts.appendChild(undo);
     var here = Number((document.querySelector(".wstep:not([hidden])") || {}).getAttribute ? document.querySelector(".wstep:not([hidden])").getAttribute("data-step") : 0);
-    Object.keys(steps).map(Number).filter(function (n) { return n && n !== here; }).forEach(function (n) {
+    Object.keys(steps).map(Number).filter(function (n) { return n && n !== here && !(window.MMEasy && MMEasy.on()); }).forEach(function (n) {
       var go = el("button", "", "Show step " + n); go.type = "button";
       go.addEventListener("click", function () { var b = document.querySelector("#wiz [data-go='" + n + "']"); if (b) b.click(); });
       acts.appendChild(go);
@@ -156,6 +156,7 @@
     });
   }
   function stepNow() {
+    if (window.MMEasy && MMEasy.on()) return MMEasy.where();
     var on = document.querySelector(".wstep:not([hidden]) h2");
     return on ? on.textContent.replace(/\s+/g, " ").trim() : "";
   }
@@ -253,39 +254,20 @@
   document.body.appendChild(panel); document.body.appendChild(btn);
 
   // ----- Site tour -----
-  // One ordered walk through the whole site: the pages, then building a campaign step by step, then the account.
+  // One short walk through the pages of the site. It ends at the button that starts a campaign.
   // It moves from page to page by itself and remembers its place in this tab.
-  var TOURED = "mailmind-toured", AT = "mm_tour_at";
-  var SIGNED_OUT = "You see this part after you sign in. ";
+  var AT = "mm_tour_at";
   var STEPS = [
     // 1. The pages
-    { page: "index", part: "The pages", sel: null, title: "Welcome to MailMind", text: "This tour goes in order: first the pages, then building a campaign step by step, then what your account can do. Press Next to move on, Back to go back, or Skip tour to stop." },
+    { page: "index", part: "The pages", sel: null, title: "Welcome to MailMind", text: "This tour goes in order: first the pages, then where to start your campaign. Press Next to move on, Back to go back, or Skip tour to stop." },
     { page: "index", part: "The pages", sel: "header.nav .menu, .mnav-btn", title: "The menu", text: "Every page is one click away up here. On a phone, tap Menu to see them. The tour will take you through them in this order." },
     { page: "index", part: "The pages", sel: "figure.info h3", title: "Home: the short version", text: "The home page shows how a campaign moves, in five steps, and which steps are yours. Below it are doors to each page." },
     { page: "what-we-do", part: "The pages", sel: ".page-head h1", title: "What we do", text: "This page shows what you get: a targeting plan, the words, the designs, follow-up emails, a web page and tracking." },
     { page: "what-we-do", part: "The pages", sel: "figure.info h3", title: "What's in a campaign", text: "Scroll this page to see what a full campaign includes, a labelled sample mail piece, and the mail formats, papers and finishes you can pick." },
     { page: "why-it-matters", part: "The pages", sel: ".versus", title: "Why it matters", text: "The old way and the MailMind way, side by side. Further down: one flyer against a planned campaign, and what tracking lets you see." },
     { page: "how-it-works", part: "The pages", sel: ".page-head h1", title: "How it works", text: "The whole journey from your first answer to mail in mailboxes, how long each part takes, and how a response gets counted." },
-    // 2. Building a campaign
-    { page: "start", part: "Build a campaign", sel: "#wiz", title: "Six steps, one at a time", text: "This is where you build a campaign. The bar shows all six steps. A green check means a step is done, and you can click a finished step to go back to it. Your answers are saved on this device as you go." },
-    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="1"]', title: "Step 1: Your business", text: "Your name, address, phone, website and email. These go on every piece so people can reach you. If you are signed in and saved a business, pick it and this step fills itself in." },
-    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="2"]', title: "Step 2: Your brand", text: "One upload box for everything: logos, photos, brand guide and fonts. Drop them all in together. Nothing here is required. No logo yet? You can make a starter logo on this step." },
-    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="3"]', title: "Step 3: Your offer", text: "What you are promoting and the deal, such as 20% off a first visit. Short answers are fine. This is what the mail piece asks people to do, so one clear offer works best." },
-    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="4"]', title: "Step 4: Your campaign", text: "Pick one of five ready-made plans. The most popular one is already picked, so you can just press Next. To change the mailings, emails, dates, size, paper or finishes, open Customize." },
-    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="5"]', title: "Step 5: Your timing", text: "The in-home date is the day your first piece should land in mailboxes. It is not the day it ships. Everything is planned backward from that date, and a sooner date can add a rush charge, which the page shows you." },
-    { page: "start", part: "Build a campaign", sel: '#wiz [data-go="6"]', title: "Step 6: Review and generate", text: "Check your answers, tick the permission box and press Generate. Signed in? You do not need an invite code. Nothing prints at this point. You get designs to look at first." },
-    { page: "start", part: "Build a campaign", sel: ".wstep:not([hidden]) .reqnote", title: "Required fields", text: "A red * means a field is required. Everything else is optional, so skip anything you do not know yet." },
-    { page: "start", part: "Build a campaign", sel: ".wstep:not([hidden]) .wnext, .wstep:not([hidden]) #go", title: "Next and Back", text: "Next checks the required fields and moves you on. Back never loses your answers." },
-    { page: "start", part: "Build a campaign", sel: null, title: "After you press Generate", text: "MailMind makes three design looks. Pick one and the rest of the campaign is made to match. You can then edit any piece, see finishing ideas, and press Deploy to send it to the MailMind team. You approve a print proof before anything prints." },
-    { page: "start", part: "Build a campaign", sel: "#mm-help-btn, .mnav-btn", title: "Help is always here", text: "Stuck on any step? Ask the MailMind AI Help Agent. On a phone, it is in the menu. It can answer questions about the site and your campaign." },
-    // 3. Your account
-    { page: "account", part: "Your account", tab: "dash", sel: "#tabs:not([hidden]), #v-signin:not([hidden]) #f-signin", title: "Your account", text: "Sign in with your email to open My account. Every campaign is saved here and you skip the invite code. The menu at the top has four parts: Dashboard, Campaign history, Company profiles, and Account and help." },
-    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #camp-detail:not([hidden]) .mm-statstrip, #v-home:not([hidden]) #dash:not([hidden]) #k-tiles, #v-home:not([hidden]) #sample-offer:not([hidden])", title: "Dashboard", text: "Live numbers for the campaign you picked: response rate, how many people responded, visits, who came back and who tapped to call. Below are its mail route and charts. No results yet? Press Show a sample dashboard to see how it looks.", off: true },
-    { page: "account", part: "Your account", tab: "dash", sel: "#v-home:not([hidden]) #camp-list", title: "Your campaigns", text: "Every campaign, running ones first. Pick one to see its numbers, its schedule, any print proof waiting for your OK, and a link to its results.", off: true },
-    { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #l-hist", title: "Campaign history", text: "Every campaign you have run, newest first, with its results. Finished campaigns stay here so you can look back at what worked.", off: true },
-    { page: "account", part: "Your account", tab: "hist", sel: "#v-home:not([hidden]) #hist-how", title: "Reuse a past campaign", text: "Use as a starting point opens the builder with the same answers filled in, so you change only what you want. Run it again keeps everything and takes you straight to picking new dates.", off: true },
-    { page: "account", part: "Your account", tab: "biz", sel: "#v-home:not([hidden]) #d-biz", title: "Company profiles", text: "Save each business once, with its info and brand files. Start a campaign from a profile and steps 1 and 2 are filled in for you. You can keep up to 5.", off: true },
-    { page: "account", part: "Your account", sel: null, title: "That's the tour", text: "You can take it again any time from Take a tour in the menu, or from Account and help. Ready? Start a campaign from the button at the top of any page." }
+    // 2. Where to start. On a phone the top button is inside the menu, so this points at the one on the page.
+    { page: "how-it-works", part: "Your turn", sel: "header.nav a.cta, .next a.btn", title: "Start your campaign", text: "Here is where you start your campaign. Feel free to ask the MailMind AI Help Agent if you need help filling out the fields." }
   ];
   var FILES = { index: "index.html", "what-we-do": "what-we-do.html", "why-it-matters": "why-it-matters.html", "how-it-works": "how-it-works.html", start: "start.html", account: "account.html" };
   var tourBox = null, tourAt = 0;
@@ -312,9 +294,9 @@
     document.head.appendChild(st);
   }
   function endTour() {
-    try { localStorage.setItem(TOURED, "1"); } catch (e) {}
     remember(null);
     if (tourBox) { tourBox.remove(); tourBox = null; }
+
     window.removeEventListener("resize", placeTour); window.removeEventListener("scroll", placeTour);
   }
   function placeTour() {
@@ -346,14 +328,12 @@
     // The next stop is on another page: remember the place and go there.
     if (s.page !== PAGE) { remember(i); location.href = FILES[s.page]; return; }
     tourAt = i; remember(i);
-    // On the account page, open the section this step talks about.
-    if (s.tab && window.MMAccountTab) { try { window.MMAccountTab(s.tab); } catch (e) {} }
     var t = pick(s.sel);
     if (t) t.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
     tourBox.querySelector(".mmt-count").textContent = s.part + " \u00b7 " + (i + 1) + " of " + total;
     tourBox.querySelector(".mmt-bar i").style.width = Math.round((i + 1) / total * 100) + "%";
     tourBox.querySelector(".mmt-title").textContent = s.title;
-    tourBox.querySelector(".mmt-text").textContent = (!t && s.off ? SIGNED_OUT : "") + s.text;
+    tourBox.querySelector(".mmt-text").textContent = s.text;
     tourBox.querySelector(".mmt-back").disabled = i === 0;
     tourBox.querySelector(".mmt-next").textContent = i === total - 1 ? "Done" : "Next";
     placeTour(); setTimeout(placeTour, 60); setTimeout(placeTour, 400);
@@ -381,15 +361,11 @@
   Array.prototype.forEach.call(document.querySelectorAll("a.tour-link"), function (a) {
     a.addEventListener("click", function (e) { e.preventDefault(); startTour(0); });
   });
-  // Pick the tour back up after it moved to this page, start it when asked for with ?tour=1,
-  // or open the campaign part once for a signed-in customer's first visit to the builder.
+  // Pick the tour back up after it moved to this page, or start it when asked for with ?tour=1.
   (function () {
-    var at = remembered(), asked = /[?&]tour=1/.test(location.search), seen = false, signed = false, firstBuild = 0;
-    try { seen = localStorage.getItem(TOURED) === "1"; signed = !!(window.MMAuth && MMAuth.get()); } catch (e) {}
-    while (firstBuild < STEPS.length && STEPS[firstBuild].page !== "start") firstBuild++;
+    var at = remembered(), asked = /[?&]tour=1/.test(location.search);
     if (asked) { setTimeout(function () { startTour(0); }, 400); return; }
     if (at >= 0 && at < STEPS.length && STEPS[at].page === PAGE) { setTimeout(function () { startTour(at); }, 700); return; }
     if (at >= 0) remember(null);
-    if (PAGE === "start" && signed && !seen) setTimeout(function () { startTour(firstBuild); }, 700);
   })();
 })();
