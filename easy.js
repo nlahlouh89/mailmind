@@ -301,6 +301,7 @@ var MMEasy = (function () {
     // Plain words here, the usual words in the six-step builder.
     word: function (easy, usual) { return on ? easy : usual; },
     // What the Help Agent is told about where the person is.
-    where: function () { return on ? "Easy questions (the builder shown one question at a time): " + (st.at === 0 ? "welcome screen" : st.at === LAST ? "last step, check answers and press Make my mail" : "question " + st.at + " of " + Q.length + ", " + cur().title) : ""; }
+    // Kept short: the Worker cuts it off after 100 characters.
+    where: function () { return on ? "Short questions, " + (started ? "after Make my mail (designs and order)" : st.at === 0 ? "welcome screen" : st.at === LAST ? "last screen: Is everything right?" : "question " + st.at + " of " + Q.length + ": " + cur().name) : ""; }
   };
 })();
