@@ -78,7 +78,7 @@
       <label class="full">Campaign<select name="camp" required disabled><option value="">Show their campaigns first</option></select></label>
       <label>Proof file <small>PDF, PNG or JPG, up to 8 MB</small><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label>
       <label>Answer needed by <small>shown to the customer, to keep the schedule</small><input type="date" name="by" required></label>
-      <label>Full price <small>in dollars, everything included. The customer sees it before they approve</small><input type="text" name="price" inputmode="decimal" placeholder="1250.00" pattern="\$?[0-9,]{1,9}(\.[0-9]{1,2})?" title="A price in dollars, like 1250 or 1250.50" required></label>
+      <label>Full price <small>in dollars. We fill in an estimate: check it and change it to the real price</small><input type="text" name="price" inputmode="decimal" placeholder="1250.00" pattern="\$?[0-9,]{1,9}(\.[0-9]{1,2})?" title="A price in dollars, like 1250 or 1250.50" required></label>
       <label>What the price covers <small>optional, up to 80 letters</small><input type="text" name="covers" maxlength="80" placeholder="500 postcards, design, printing and postage"></label>
       <div class="full row" style="margin-top:0"><button class="btn" type="submit">Upload and email the proof</button></div>
     </form>
@@ -87,6 +87,7 @@
 
   <p class="tools">Other team tools: <a href="codes.html">Add tracking codes to a list</a> · <a href="account.html">Customer sign-in page</a></p>
 </main>
+<script src="price.js?v=1"></script>
 <script src="account.js"></script>
 <script>
 (function () {
@@ -158,17 +159,26 @@
     ask("campaigns", { email: pf.email.value.trim() }, "s-proof").then(function (j) {
       b.disabled = false;
       if (!j) return;
-      pf.camp.innerHTML = "";
+      pf.camp.innerHTML = ""; camps = {};
       j.campaigns.sort(function (x, y) { return (y.c || 0) - (x.c || 0); }).forEach(function (c) {
         var o = document.createElement("option");
-        o.value = c.id;
+        o.value = c.id; camps[c.id] = c;
         o.textContent = (c.n || "Campaign") + " · started " + new Date(c.c).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (c.dp ? " · deployed" : " · not deployed yet") + (c.ps ? " · " + STATES[c.ps] + (c.pq ? " (" + c.pq + ")" : "") : "");
         pf.camp.appendChild(o);
       });
-      pf.camp.disabled = !j.campaigns.length;
+      pf.camp.disabled = !j.campaigns.length; fillPrice();
       if (!j.campaigns.length) { pf.camp.innerHTML = "<option value=\"\">No campaigns yet</option>"; say("s-proof", "warn", "This customer has no campaigns yet."); }
     });
   });
+  // Fills in a typical price for the campaign that is picked. Someone on the team always checks it.
+  var camps = {};
+  function fillPrice() {
+    var c = camps[pf.camp.value]; if (!c) return;
+    var e = MMPrice.fromMap(c.m, c.l);
+    pf.price.value = ((typeof c.pp === "number" ? c.pp : c.pe || e.cents) / 100).toFixed(2);
+    pf.covers.value = c.m ? (e.covers + ", with printing and postage").slice(0, 80) : "";
+  }
+  pf.camp.addEventListener("change", fillPrice);
   $("f-proof").addEventListener("submit", function (e) {
     e.preventDefault();
     var file = pf.file.files[0], b = this.querySelector("button[type=submit]");
