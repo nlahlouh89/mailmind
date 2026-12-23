@@ -20,6 +20,11 @@
     return out.join("");
   }
 
+  // Line icons in the brand style: 2 px stroke, round ends, no fill.
+  function icon(d) { return '<svg class="mmh-svg" style="vertical-align:-2px" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var MIC = icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>');
+  var SPEAKER = icon('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>');
+
   // ----- Help agent -----
   var chat = [];
   try { chat = JSON.parse(sessionStorage.getItem(KEY) || "[]") || []; } catch (e) { chat = []; }
@@ -32,11 +37,11 @@
   var panel = el("section", "mmh-panel"); panel.id = "mm-help"; panel.hidden = true;
   panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "MailMind AI Help Agent");
   panel.innerHTML =
-    '<div class="mmh-head"><span class="mmh-ic" aria-hidden="true">✦</span><div><b>MailMind AI Help Agent</b><span>Questions about MailMind or your campaign</span></div><button type="button" class="mmh-talk" aria-pressed="false" title="Have a spoken conversation">🎙️ Talk</button><button type="button" class="mmh-x" aria-label="Close the help agent">✕</button></div>' +
+    '<div class="mmh-head"><span class="mmh-ic" aria-hidden="true">✦</span><div><b>MailMind AI Help Agent</b><span>Questions about MailMind or your campaign</span></div><button type="button" class="mmh-talk" aria-pressed="false" title="Have a spoken conversation">' + MIC + ' Talk</button><button type="button" class="mmh-x" aria-label="Close the help agent">✕</button></div>' +
     '<div class="mmh-log" role="log" aria-live="polite"></div>' +
     '<div class="mmh-voice" hidden><span class="mmh-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="mmh-vstate" aria-live="polite">Listening...</span><button type="button" class="mmh-vstop">End talk</button></div>' +
     '<div class="mmh-chips"></div>' +
-    '<form class="mmh-form"><label class="mmh-sr" for="mmh-in">Ask a question</label><textarea id="mmh-in" rows="1" placeholder="Ask anything about MailMind..."></textarea><button type="button" class="mmh-mic" aria-label="Ask by voice" title="Ask by voice">🎤</button><button type="submit" class="mmh-send" aria-label="Send">➤</button></form>' +
+    '<form class="mmh-form"><label class="mmh-sr" for="mmh-in">Ask a question</label><textarea id="mmh-in" rows="1" placeholder="Ask anything about MailMind..."></textarea><button type="button" class="mmh-mic" aria-label="Ask by voice" title="Ask by voice">' + MIC + '</button><button type="submit" class="mmh-send" aria-label="Send">➤</button></form>' +
     '<p class="mmh-foot">AI answers can be wrong. Your MailMind contact confirms prices and dates.</p>';
   var log = panel.querySelector(".mmh-log"), input = panel.querySelector("textarea"), formEl = panel.querySelector("form"), chips = panel.querySelector(".mmh-chips");
   var SUGGEST = PAGE === "start" ? ["Fill in the form with me", "What is a deployment?", "Template or customize?", "What happens after I generate?", "Which fields are required?"] : ["What does MailMind do?", "How do I start a campaign?", "How long does printing take?", "Do I need an invite code?"];
@@ -132,7 +137,7 @@
     var b = el("div", "mmh-msg " + (role === "user" ? "me" : "ai"));
     if (role === "user") b.textContent = text; else b.innerHTML = fmt(text);
     if (role !== "user" && TTS && text.length > 40) {
-      var play = el("button", "mmh-play", "🔊"); play.type = "button"; play.title = "Read this answer aloud"; play.setAttribute("aria-label", "Read this answer aloud");
+      var play = el("button", "mmh-play"); play.innerHTML = SPEAKER; play.type = "button"; play.title = "Read this answer aloud"; play.setAttribute("aria-label", "Read this answer aloud");
       play.addEventListener("click", function () { if (speaking) stopSpeaking(); else speak(text, false); });
       b.appendChild(play);
     }
@@ -212,7 +217,7 @@
     };
     rec.onerror = function (e) {
       listening = false; micBtn.classList.remove("on");
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") { talking = false; talkBtn.setAttribute("aria-pressed", "false"); talkBtn.classList.remove("on"); voiceBar.hidden = true; bubble("assistant", "I can't hear you yet: your browser blocked the microphone. Allow microphone access for this site (the icon in the address bar), then tap 🎙️ Talk again."); }
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { talking = false; talkBtn.setAttribute("aria-pressed", "false"); talkBtn.classList.remove("on"); voiceBar.hidden = true; bubble("assistant", "I can't hear you yet: your browser blocked the microphone. Allow microphone access for this site (the icon in the address bar), then tap Talk again."); }
     };
     rec.onend = function () {
       listening = false; micBtn.classList.remove("on");
@@ -225,7 +230,7 @@
   function stopListening() { if (rec && listening) { try { rec.stop(); } catch (e) {} } }
   function setTalk(on) {
     talking = on; talkBtn.setAttribute("aria-pressed", on ? "true" : "false"); talkBtn.classList.toggle("on", on);
-    talkBtn.textContent = on ? "🎙️ Talking" : "🎙️ Talk";
+    talkBtn.innerHTML = MIC + (on ? " Talking" : " Talk");
     if (on) { setVoice("Listening... speak now"); listen(); }
     else { stopListening(); stopSpeaking(); voiceBar.hidden = true; }
   }

@@ -812,7 +812,7 @@
     box.appendChild(line); box.appendChild(open); box.appendChild(get);
     results.insertBefore(box, results.firstChild);
   }
-  // Puts the finished campaign on the signed-in customer's My campaigns page.
+  // Puts the finished campaign on the signed-in customer's Dashboard.
   function addToAccount() {
     var t = S.track;
     return MMAuth.post("?my=add", { setup: setupSnapshot(), name: S.name, type: S.campaign, exp: S.b.expires, pieces: S.made, camp: t ? t.camp : "", key: t ? t.key : "", start: form.elements.inhome.value, map: mapCompact() }).then(function (res) {
@@ -2611,6 +2611,6 @@
     drawReusePicker();
   })();
 </script>
-<script src="help.js?v=30"></script>
+<script src="help.js?v=31"></script>
 </body>
 </html>
