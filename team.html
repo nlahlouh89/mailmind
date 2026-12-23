@@ -25,7 +25,7 @@
   </details>
 
   <form class="tool" id="f-code" autocomplete="off">
-    <label>Team invite code <small>needed for everything on this page</small><input type="text" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Team code <small>needed for everything on this page. This is not the invite code customers use.</small><input type="text" name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   </form>
 
   <section class="card">
@@ -50,7 +50,7 @@
 
   <section class="card">
     <h2>Add a campaign to a customer's list</h2>
-    <p class="hint">For campaigns the team built with the invite code. Paste the results link to give the customer their tracking page.</p>
+    <p class="hint">For campaigns the team built without signing in as the customer. Paste the results link to give the customer their tracking page.</p>
     <form class="tool" id="f-assign" autocomplete="off">
       <label>Customer email<input type="email" name="email" required></label>
       <label>Business name <small>shown as the campaign title</small><input type="text" name="name" required></label>
@@ -90,9 +90,9 @@
   function say(where, kind, text) { var box = $(where); box.innerHTML = ""; if (!text) return; var d = document.createElement("div"); d.className = "note " + kind; d.textContent = text; box.appendChild(d); }
   function code() { return $("f-code").elements.code.value.trim(); }
   var OFFLINE = "The MailMind service could not be reached. Please try again.";
-  // Team requests always use the invite code, never a customer session.
+  // Team requests always use the team code, never a customer session.
   function ask(what, body, where) {
-    if (!code()) { say(where, "err", "Enter the team invite code at the top first."); $("f-code").elements.code.focus(); return Promise.resolve(null); }
+    if (!code()) { say(where, "err", "Enter the team code at the top first."); $("f-code").elements.code.focus(); return Promise.resolve(null); }
     return fetch(MMAuth.cfg.api + "?team=" + what, { method: "POST", headers: { "Content-Type": "application/json", "X-Invite-Code": code() }, body: JSON.stringify(body || {}) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) { say(where, "err", j.error || "That did not work. Please try again."); return null; }
@@ -168,7 +168,7 @@
   $("f-proof").addEventListener("submit", function (e) {
     e.preventDefault();
     var file = pf.file.files[0], b = this.querySelector("button[type=submit]");
-    if (!code()) { say("s-proof", "err", "Enter the team invite code at the top first."); return; }
+    if (!code()) { say("s-proof", "err", "Enter the team code at the top first."); return; }
     if (!pf.camp.value) { say("s-proof", "err", "Pick the campaign this proof is for."); return; }
     if (!file) return;
     if (file.size > 8000000) { say("s-proof", "err", "That file is over 8 MB. Please make it smaller."); return; }

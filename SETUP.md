@@ -12,9 +12,10 @@ Rough cost: about 40 cents for a full campaign on Sonnet, more with redos.
 ## 2. Cloudflare Worker (free plan is enough for a pilot)
 1. Create a free account at https://dash.cloudflare.com.
 2. Create a Worker and paste in the code from worker/worker.js.
-3. In the Worker settings, add two secrets:
+3. In the Worker settings, add three secrets:
    - ANTHROPIC_API_KEY: the key from step 1
    - ACCESS_CODE: an invite code you make up and give to business owners
+   - TEAM_CODE: a different, long code only the MailMind team knows. It opens every customer's account, so never give it to a customer. Changing it signs the team out everywhere.
 4. Copy the Worker address. It looks like https://mailmind.YOURNAME.workers.dev
 
 ## 3. Connect the site
