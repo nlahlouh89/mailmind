@@ -114,7 +114,7 @@
     undo.addEventListener("click", function () { done.forEach(restore); note.classList.add("undone"); note.querySelector("b").textContent = "↩ Undone"; acts.remove(); });
     acts.appendChild(undo);
     var here = Number((document.querySelector(".wstep:not([hidden])") || {}).getAttribute ? document.querySelector(".wstep:not([hidden])").getAttribute("data-step") : 0);
-    Object.keys(steps).map(Number).filter(function (n) { return n && n !== here; }).forEach(function (n) {
+    Object.keys(steps).map(Number).filter(function (n) { return n && n !== here && !(window.MMEasy && MMEasy.on()); }).forEach(function (n) {
       var go = el("button", "", "Show step " + n); go.type = "button";
       go.addEventListener("click", function () { var b = document.querySelector("#wiz [data-go='" + n + "']"); if (b) b.click(); });
       acts.appendChild(go);
@@ -151,6 +151,7 @@
     });
   }
   function stepNow() {
+    if (window.MMEasy && MMEasy.on()) return MMEasy.where();
     var on = document.querySelector(".wstep:not([hidden]) h2");
     return on ? on.textContent.replace(/\s+/g, " ").trim() : "";
   }
@@ -310,6 +311,7 @@
     try { localStorage.setItem(TOURED, "1"); } catch (e) {}
     remember(null);
     if (tourBox) { tourBox.remove(); tourBox = null; }
+    if (window.MMEasy) MMEasy.tour(false);
     window.removeEventListener("resize", placeTour); window.removeEventListener("scroll", placeTour);
   }
   function placeTour() {
@@ -357,6 +359,7 @@
   function startTour(from) {
     var i = typeof from === "number" ? from : 0;
     if (STEPS[i].page !== PAGE) { remember(i); location.href = FILES[STEPS[i].page]; return; }
+    if (window.MMEasy) MMEasy.tour(true);
     if (!tourBox) {
       open(false);
       tourStyles();
@@ -385,6 +388,6 @@
     if (asked) { setTimeout(function () { startTour(0); }, 400); return; }
     if (at >= 0 && at < STEPS.length && STEPS[at].page === PAGE) { setTimeout(function () { startTour(at); }, 700); return; }
     if (at >= 0) remember(null);
-    if (PAGE === "start" && signed && !seen) setTimeout(function () { startTour(firstBuild); }, 700);
+    if (PAGE === "start" && signed && !seen && !(window.MMEasy && MMEasy.on())) setTimeout(function () { startTour(firstBuild); }, 700);
   })();
 })();
