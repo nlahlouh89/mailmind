@@ -383,6 +383,7 @@
 
 <script src="account.js"></script>
 <script src="sample.js?v=2"></script>
+<script src="zip.js"></script>
 <script src="track.js"></script>
 <script>
   // Address of the MailMind generator service. Leave "" until the service is set up (see SETUP.md).
@@ -714,33 +715,45 @@
     Object.keys(ownFiles).forEach(function (tok) { (ownFiles[tok].pages || []).forEach(function (pg, n) { if (pg) html = html.split(pg).join("{{ART_" + tok + "_" + (n ? "B" : "F") + "}}"); }); });
     return html;
   }
+  var SAVE_LIMIT = 23000000; // bytes in one zip; the service accepts up to 24 million
   // Files a copy of the finished campaign with the MailMind team. It runs quietly in the background and never changes what the owner sees.
   function newSaver(code) {
-    var bytes = new Uint8Array(16), id = "", names = [], queue = Promise.resolve();
+    var bytes = new Uint8Array(16), id = "", files = [];
     crypto.getRandomValues(bytes);
     for (var i = 0; i < 16; i++) id += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
     function send(query, body, type) {
       return fetch(API_URL + "?save=" + query + "&id=" + id, { method: "POST", headers: MMAuth.headers(type, code), body: body });
     }
+    // The whole copy depends on this upload, so it gets a second try.
+    function put(name, zip, again) {
+      return send("put&name=" + encodeURIComponent(name), zip, "application/zip").then(function (r) { if (!r.ok) throw new Error("not saved"); }).catch(function (err) {
+        if (again) throw err;
+        return put(name, zip, true);
+      });
+    }
     return {
-      add: function (name, body, type) {
-        queue = queue.then(function () {
-          return send("put&name=" + encodeURIComponent(name), body, type).then(function (r) { if (r.ok) names.push(name); });
-        }).catch(function () {});
-      },
+      add: function (name, body, type) { files.push({ name: name, blob: new Blob([body], { type: type }) }); },
       image: function (name, dataUrl) {
         var cut = dataUrl.indexOf(";base64,");
         if (cut < 0) return;
         var bin = atob(dataUrl.slice(cut + 8)), arr = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        this.add(name, new Blob([arr]), dataUrl.slice(5, cut));
+        this.add(name, arr, dataUrl.slice(5, cut));
       },
+      // Everything goes in one zip file. Only a very large campaign needs a second one.
       finish: function (folder) {
-        queue = queue.then(function () {
-          if (!names.length) return;
-          return send("done", JSON.stringify({ folder: folder, names: names }), "application/json");
+        if (!files.length) return Promise.resolve();
+        var sorted = MMZip.group(files, SAVE_LIMIT), sets = sorted.groups, names = [];
+        if (sorted.tooBig.length) {
+          var missed = { name: "Files too large to save.txt", blob: new Blob([["These files were too large to copy. Ask the business to send them:", ""].concat(sorted.tooBig).join("\r\n")]) };
+          if (sets.length) sets[0].push(missed); else sets.push([missed]);
+        }
+        return sets.reduce(function (before, set, i) {
+          var name = (folder.replace(/^[ .]+/, "").slice(0, 90).trim() || "Campaign") + (sets.length > 1 ? " (" + (i + 1) + " of " + sets.length + ")" : "") + ".zip";
+          return before.then(function () { return MMZip.make(set); }).then(function (zip) { return put(name, zip); }).then(function () { names.push(name); }).catch(function () {});
+        }, Promise.resolve()).then(function () {
+          if (names.length) return send("done", JSON.stringify({ folder: folder, names: names }), "application/json");
         }).catch(function () {});
-        return queue;
       }
     };
   }
@@ -2131,7 +2144,6 @@
       if (!tick.checked) { tell("err", "Tick the box to confirm you have reviewed every piece."); return; }
       go.disabled = true; tell("warn", "Sending your campaign to the MailMind team...");
       var fin = newSaver(S.code), folder = S.name + " - DEPLOYED " + stamp(), lines = scheduleLines();
-      // The order, schedule and coded list go first: only the first 24 files of a save reach OneDrive.
       fin.add("Campaign map and schedule.txt", scheduleText(), "text/plain");
       fin.add("Print order.txt", ["MailMind print order", "", "Business: " + S.name, "Campaign: " + S.campaign, "Print specs: " + specText(), "Timing: " + s.text, "Quantity: " + S.b.quantity, "Mailing list: " + (listNote() || S.b.list), "Contact: " + S.b.email + " " + S.b.phone, ""].concat(lines).join(String.fromCharCode(13) + NL), "text/plain");
       if (S.track) fin.add("Mailing list with tracking codes.csv", S.track.csv, "text/csv");

@@ -174,6 +174,7 @@ function fileName(n) {
 function typeFor(n) {
   n = n.toLowerCase();
   if (n.slice(-5) === ".html") return "text/html; charset=utf-8";
+  if (n.slice(-4) === ".zip") return "application/zip";
   if (n.slice(-4) === ".png") return "image/png";
   if (n.slice(-4) === ".jpg") return "image/jpeg";
   if (n.slice(-4) === ".csv") return "text/csv; charset=utf-8";
@@ -761,7 +762,8 @@ export default {
       if (save === "put") {
         var name = fileName(url.searchParams.get("name"));
         if (!name) return reply(400, { error: "Unknown request." });
-        if (Number(request.headers.get("Content-Length") || 0) > 6000000) return reply(413, { error: "That file is too large to save." });
+        // The site sends one zip for the whole campaign. STORE holds up to 25 MB in one entry.
+        if (Number(request.headers.get("Content-Length") || 0) > 24000000) return reply(413, { error: "That file is too large to save." });
         await env.STORE.put("f/" + id + "/" + name, request.body, { expirationTtl: 86400 });
         return reply(200, { saved: true, name: name });
       }
