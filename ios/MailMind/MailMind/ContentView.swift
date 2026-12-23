@@ -11,7 +11,7 @@ struct ContentView: View {
                 if model.isLoading {
                     ProgressView(value: model.progress)
                         .progressViewStyle(.linear)
-                        .tint(Color("BrandYellow"))
+                        .tint(Color("BrandOrange"))
                         .accessibilityLabel("Loading")
                 }
                 if let problem = model.problem {
@@ -90,7 +90,7 @@ struct BarLabel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundColor(selected ? Color("BrandYellow") : Color.white)
+        .foregroundColor(selected ? Color("BrandOrange") : Color.white)
         .frame(maxWidth: .infinity, minHeight: 46)
         .contentShape(Rectangle())
     }
