@@ -12,4 +12,4 @@ GitHub builds the app on a cloud Mac (see `.github/workflows/ios-app.yml`):
 
 Builds sent to TestFlight are numbered by GitHub run number.
 
-
+The icon and launch screen use the logo files in `images/` on the main branch (new logo since build 13).
