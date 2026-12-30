@@ -324,7 +324,7 @@ body[data-view="v-signin"] header.nav { display: none; }
           <li><b>Active</b> means the offer is still running. A campaign becomes Finished when its offer end date passes, or when you press "Mark as finished".</li>
           <li><b>Tracking page</b> shows who scanned a QR code or clicked an email link. It is there when a CSV mailing list was uploaded with the campaign.</li>
           <li>The dashboard numbers add up every counted campaign that has a tracking page. Use "Active campaigns" or "All campaigns" to choose which ones count.</li>
-          <li><b>Print proofs:</b> after you deploy a campaign, the team emails you when its print proof is ready. Nothing prints until you approve it, and answering by the date shown keeps your in-home date.</li>
+          <li><b>Print proofs:</b> after you deploy a campaign, the team emails you when its print proof is ready. Nothing prints until you approve it, and answering by the date shown keeps your arrival date.</li>
           <li><b>Responded</b> means a person used their personal link at least once. <b>Visits</b> counts every time a link was used.</li>
           <li>Email security tools sometimes open links by themselves, which can add a few extra email visits.</li>
           <li><b>Reusing a campaign</b> brings back your answers, schedule and print choices. Mailing lists and uploaded files are never saved, so you add those again, and MailMind makes fresh designs from the same answers.</li>
@@ -598,7 +598,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     else if (c.pz) price.appendChild(el("span", "", "For " + c.pz));
     wrap.appendChild(price);
     var due = c.pb ? new Date(c.pb + "T23:59:00").getTime() : 0;
-    wrap.appendChild(el("p", "", due ? (due >= now ? "Please answer by " + day(due) + ". Approving on time keeps your in-home date on schedule. A later answer can move your mail dates." : "The answer-by date was " + day(due) + ". Your mail dates may move, so please answer as soon as you can.") : "Approving promptly keeps your in-home date on schedule. A late answer can move your mail dates."));
+    wrap.appendChild(el("p", "", due ? (due >= now ? "Please answer by " + day(due) + ". Approving on time keeps your arrival date on schedule. A later answer can move your mail dates." : "The answer-by date was " + day(due) + ". Your mail dates may move, so please answer as soon as you can.") : "Approving promptly keeps your arrival date on schedule. A late answer can move your mail dates."));
     var row = el("div", "row"), see = el("button", "btn small", "View print proof"), yes = el("button", "btn small", "Approve for print"), no = el("button", "btn ghost small", "Ask for changes or cancel"), viewer = el("div", "viewer");
     [see, yes, no].forEach(function (b) { b.type = "button"; row.appendChild(b); });
     viewer.hidden = true; yes.disabled = !priced;
@@ -985,6 +985,6 @@ body[data-view="v-signin"] header.nav { display: none; }
   if (!arrive()) load();
 })();
 </script>
-<script src="help.js?v=32"></script>
+<script src="help.js?v=33"></script>
 </body>
 </html>
