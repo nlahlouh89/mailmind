@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Record a sale | MailMind AI</title>
+<link rel="icon" type="image/png" href="images/favicon.png?v=2">
+<link rel="stylesheet" href="pages.css?v=31">
+<link rel="stylesheet" href="phone.css?v=1">
+<link rel="stylesheet" href="access.css?v=1">
+<script src="access.js?v=1"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="mark" href="./" aria-label="MailMind AI home"></a><span class="where">Record a sale</span></div></header>
+<main class="wrap" style="max-width:760px">
+  <div id="state" class="note warn" role="status">One moment...</div>
+  <div id="page" hidden>
+    <h1>Record a sale</h1>
+    <p class="headline">Did the customer bring a promo code from their mail? Type it here with what they spent.</p>
+    <p class="small" id="camps"></p>
+    <section class="card" id="box"></section>
+    <section class="card" id="done" hidden><h2>Recorded on this screen</h2><p class="hint">Made a mistake? Remove it here before you leave this page. After that, the owner can remove it.</p><ul id="list" style="list-style:none;margin:0;padding:0"></ul></section>
+    <p class="small">Keep this page bookmarked. If you get a link for another campaign, open it once on this device and codes from both will work here.</p>
+  </div>
+</main>
+<script src="sales.js?v=1"></script>
+<script>
+(function () {
+  // The staff link holds the campaign and a key that can only record codes. This device remembers each link it has opened.
+  var KEEP = "mm_redeem", RULE = /^([A-HJKMNP-Z2-9]{6})\.([a-f0-9]{32})$/, places = [];
+  function $(id) { return document.getElementById(id); }
+  function say(kind, text) { $("state").className = "note " + kind; $("state").textContent = text; $("state").hidden = !text; }
+  function kept() { try { var v = JSON.parse(localStorage.getItem(KEEP) || "[]"); return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string" && RULE.test(x); }) : []; } catch (e) { return []; } }
+  function keep(list) { try { localStorage.setItem(KEEP, JSON.stringify(list)); } catch (e) {} }
+  function start() {
+    var now = location.hash.slice(1), all = kept();
+    if (RULE.test(now)) all = [now].concat(all.filter(function (x) { return x !== now; })).slice(0, 12);
+    $("page").hidden = true;
+    if (!all.length) { say("warn", "Open this page from the staff link the business owner sent you."); return; }
+    say("warn", "One moment...");
+    Promise.all(all.map(function (x) {
+      var m = RULE.exec(x), place = { camp: m[1], key: m[2] };
+      return MMSales.post(place, {}).then(function (res) { place.name = res.body.name; place.gone = res.status === 404; place.ok = res.ok; return place; }).catch(function () { return place; });
+    })).then(function (found) {
+      places = found.filter(function (p) { return p.ok; });
+      // A link that no longer works is forgotten. One that could not be reached is kept for next time.
+      keep(found.filter(function (p) { return !p.gone; }).map(function (p) { return p.camp + "." + p.key; }));
+      if (!places.length) { say("err", found.every(function (p) { return p.gone; }) ? "This link is not right. Please ask the business owner for a new one." : "The MailMind service could not be reached. Please reload this page."); return; }
+      say("", "");
+      $("camps").textContent = (places.length === 1 ? "Campaign: " : "Campaigns: ") + places.map(function (p) { return p.name; }).join(", ");
+      $("box").innerHTML = "";
+      $("box").appendChild(MMSales.form({ places: function () { return places; }, saved: function (place, sale) {
+        var li = MMSales.line(place, sale, function () { li.remove(); $("done").hidden = !$("list").children.length; });
+        $("list").insertBefore(li, $("list").firstChild); $("done").hidden = false;
+      } }));
+      $("page").hidden = false;
+    });
+  }
+  window.addEventListener("hashchange", start);
+  start();
+})();
+</script>
+</body>
+</html>

@@ -20,9 +20,11 @@
     <summary>How accounts work</summary>
     <div><ul>
       <li>Customers sign in on the My account page with a link sent to their email. There are no passwords.</li>
-      <li>A signed-in customer can build campaigns without the invite code, up to 10 a day.</li>
+      <li>Each customer has their own invite code. They type it to build a campaign without signing in. It does not open their account.</li>
+      <li>Signed in or with their own code, a customer can build up to 10 campaigns a day.</li>
+      <li>If a code gets shared, press New code. Within about a minute the new one works and the old one stops.</li>
       <li>Campaigns they build show on their Dashboard. Campaigns you build for them can be added below.</li>
-      <li>Removing a customer signs them out everywhere. Their campaign list is kept in case you add them back.</li>
+      <li>Removing a customer signs them out everywhere and turns off their code. Their campaign list is kept in case you add them back.</li>
     </ul></div>
   </details>
 
@@ -32,7 +34,7 @@
 
   <section class="card">
     <h2>Add a customer</h2>
-    <p class="hint">Adding the same email again updates the name.</p>
+    <p class="hint">Adding the same email again updates the name and keeps their code.</p>
     <form class="tool" id="f-add" autocomplete="off">
       <label>Customer email<input type="email" name="email" required></label>
       <label>Business or person name<input type="text" name="name" required></label>
@@ -44,10 +46,10 @@
 
   <section class="card">
     <h2>Customers</h2>
-    <p class="hint">Everyone who can sign in right now.</p>
+    <p class="hint">Everyone who can sign in right now, with their own invite code. Give each customer only their own code.</p>
     <div class="row" style="margin-top:0"><button class="btn ghost" type="button" id="b-list">Show customers</button></div>
     <div id="s-list" role="status" aria-live="polite"></div>
-    <div class="scroll" id="t-wrap" hidden><table><thead><tr><th>Email</th><th>Name</th><th>Added</th><th></th></tr></thead><tbody id="t-rows"></tbody></table></div>
+    <div class="scroll" id="t-wrap" hidden><table><thead><tr><th>Email</th><th>Name</th><th>Added</th><th>Invite code</th><th></th></tr></thead><tbody id="t-rows"></tbody></table></div>
   </section>
 
   <section class="card">
@@ -127,11 +129,38 @@
       if (!j) return;
       var line = (j.existed ? "Updated " : "Added ") + v.email.value.trim() + ".";
       if (v.invite.checked) line += j.emailed ? " A sign-in link was emailed to them." : " The sign-in email could not be sent. They can ask for a link on the sign-in page.";
+      if (j.code) line += " Their invite code is " + j.code + ". It is not in the email, so send it to them yourself.";
       say("s-add", j.emailed || !v.invite.checked ? "ok" : "warn", line);
       v.email.value = ""; v.name.value = "";
       if (!$("t-wrap").hidden) list();
     });
   });
+
+  // A customer's own code, with a button to copy it and one to replace it.
+  function codeCell(c) {
+    var td = document.createElement("td"), text = document.createElement("b"), copy = document.createElement("button"), fresh = document.createElement("button");
+    td.style.whiteSpace = "nowrap";
+    text.style.marginRight = "8px";
+    copy.type = fresh.type = "button"; copy.className = fresh.className = "btn ghost small"; copy.style.marginRight = "8px";
+    function show() { text.textContent = c.code || "None yet"; copy.hidden = !c.code; copy.textContent = "Copy"; fresh.textContent = c.code ? "New code" : "Make a code"; }
+    copy.addEventListener("click", function () {
+      Promise.resolve().then(function () { return navigator.clipboard.writeText(c.code); }).then(function () { copy.textContent = "Copied"; }, function () { say("s-list", "warn", "Copying did not work. Select the code and copy it."); });
+      setTimeout(show, 3000);
+    });
+    // Two presses to replace a code, because the customer's old one stops working.
+    fresh.addEventListener("click", function () {
+      if (c.code && fresh.textContent === "New code") { fresh.textContent = "Press again to replace"; setTimeout(function () { if (!fresh.disabled) show(); }, 5000); return; }
+      fresh.disabled = true;
+      ask("code", { email: c.email }, "s-list").then(function (j) {
+        fresh.disabled = false;
+        if (j) { var had = c.code; c.code = j.code; say("s-list", "ok", (had ? "New code for " : "Code made for ") + c.email + (had ? ". Within about a minute it works and the old one stops." : ". It works within about a minute.")); }
+        show();
+      });
+    });
+    show();
+    td.appendChild(text); td.appendChild(copy); td.appendChild(fresh);
+    return td;
+  }
 
   function list() {
     $("b-list").disabled = true;
@@ -143,6 +172,7 @@
       j.customers.sort(function (a, b) { return a.email < b.email ? -1 : 1; }).forEach(function (c) {
         var tr = document.createElement("tr");
         [c.email, c.name, c.added ? new Date(c.added).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+        tr.appendChild(codeCell(c));
         var td = document.createElement("td"), rm = document.createElement("button");
         rm.type = "button"; rm.className = "btn ghost small"; rm.textContent = "Remove";
         // Two presses, so nobody is removed by a slip.

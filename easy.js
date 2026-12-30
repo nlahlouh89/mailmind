@@ -126,7 +126,7 @@ var MMEasy = (function () {
       function list(v) { Array.prototype.forEach.call(form.elements.list, function (r) { r.checked = r.value === v; }); listChoice(); form.dispatchEvent(new Event("input")); own.hidden = v !== mine; }
       pick(b, "list", "Who should get your mail?", [[mine, "My customers", "I have their names and addresses."], [get, "New people", "MailMind finds people for you. The cost is in the price you see before you say yes."], [help, "I am not sure", "The MailMind team will help you choose."]], now, list);
       own.hidden = now !== mine;
-      own.appendChild(el("p", "ez-eg", "Do you have the names and addresses in a spreadsheet? Add it here. You can also skip this and send it to the team later."));
+      own.appendChild(el("p", "ez-eg", "Do you have the names and addresses in a spreadsheet? Add it here. You can also skip this and send it to the team later. With an account, MailMind keeps your list with this campaign until you order or delete it."));
       filePick(own, assets.list ? "Change my list" : "Add my list", ".csv,.xlsx,.xls,text/csv", false, function (f) {
         var dt = new DataTransfer(); dt.items.add(f[0]); $("listfile").files = dt.files; $("listfile").dispatchEvent(new Event("change")); setTimeout(function () { if (cur().name === "Who gets your mail") draw(); }, 400);
       });
@@ -295,8 +295,19 @@ var MMEasy = (function () {
       if (h.textContent !== t) { h.textContent = t; body.querySelector(".ez-lead").textContent = sub; }
     }).observe(results, { childList: true });
   }
+  // Saved campaigns: where the person is in the short questions, and going back there.
+  function load(s) {
+    s = s || {};
+    st.at = Math.max(0, Math.min(LAST, Number(s.at) || 0)); st.when = String(s.when || ""); st.date = /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : ""; st.back = false;
+    on = st.on = !!s.on; save(); place(on);
+    if (on && st.when) when(st.when);
+    draw();
+  }
   return {
     init: init,
+    state: function () { return { on: on, at: st.at, when: st.when, date: st.date }; },
+    load: load,
+    redraw: function () { if (!body.contains(document.activeElement)) draw(); },
     on: function () { return on; },
     // Plain words here, the usual words in the six-step builder.
     word: function (easy, usual) { return on ? easy : usual; },

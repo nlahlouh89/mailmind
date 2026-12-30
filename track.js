@@ -10,7 +10,7 @@ var MMTrack = (function () {
     full: [["QR Link Postcard 1", "p1"], ["QR Link Postcard 2", "p2"], ["QR Link Postcard 3", "p3"], ["Email Link", "em"]],
     email: [["Email Link", "em"]]
   };
-  var TOUCH_NAMES = { p1: "Postcard 1", p2: "Postcard 2", p3: "Postcard 3", em: "Email", direct: "Typed or shared link" };
+  var TOUCH_NAMES = { p1: "Postcard 1", p2: "Postcard 2", p3: "Postcard 3", em: "Email", direct: "Typed or shared link", code: "Called or walked in" };
 
   function code(n) {
     var out = "";

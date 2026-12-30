@@ -878,3 +878,12 @@ details.cs .purl-part { margin: 0; }
   .fmap .fm-dec { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fmap .fm-dec .fm-box { position: relative; z-index: 1; }
 }
+
+/* Line icons that sit in front of words. */
+.ico { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; }
+.ti .ico, .mg-ic .ico { width: 18px; height: 18px; vertical-align: middle; }
+.biz-q .ico, .reuse-ic .ico, .own-callout .ico { width: 24px; height: 24px; }
+.view-tog .ico { width: 18px; height: 18px; vertical-align: -4px; }
+.purl-f b .ico { width: 18px; height: 18px; vertical-align: -4px; }
+.fl-lab .ico { width: 16px; height: 16px; margin: 0 1px; vertical-align: -3px; }
+.choice b .ico { margin-right: 4px; }
