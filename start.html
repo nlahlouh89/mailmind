@@ -2622,7 +2622,7 @@
     var ul = el("ul");
     (again ? [land === 5 ? "Everything is set up the same way as last time. Pick your new start date on this step." : "Everything is set up the same way as last time. This step needs one thing from you first, then pick your new start date in step 5.",
       "Check the offer and how long it runs in step 3. To change anything else, tap its step above.",
-      "MailMind makes fresh designs from the same answers when you generate. Mailing lists are never saved, so you upload your list again.", brand]
+      "MailMind makes fresh designs from the same answers when you generate. Your mailing list does not come back with a past campaign, so you upload it again.", brand]
       : ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", brand]).concat(own).forEach(function (t) { ul.appendChild(el("li", "", t)); });
     bn.appendChild(ul);
     // The note sits at the top of the step you land on.

@@ -85,6 +85,17 @@
     <div id="s-proof" role="status" aria-live="polite"></div>
   </section>
 
+  <section class="card">
+    <h2>Delete a customer's data</h2>
+    <p class="hint">For when someone asks to have their information deleted. This cannot be undone. Results of a campaign that is also on another customer's list are kept, and campaigns built without signing in are not found here. To only stop someone signing in, use Remove in the customer list instead.</p>
+    <form class="tool" id="f-erase" autocomplete="off">
+      <label>Customer email<input type="email" name="email" required></label>
+      <div class="row" style="margin-top:0;align-items:flex-end"><button class="btn ghost" type="submit">See what would be deleted</button></div>
+      <div class="full row" id="erase-go" style="margin-top:0" hidden><button class="btn" type="button" id="b-erase">Delete it for good</button></div>
+    </form>
+    <div id="s-erase" role="status" aria-live="polite"></div>
+  </section>
+
   <p class="tools">Other team tools: <a href="codes.html">Add tracking codes to a list</a> · <a href="account.html">Customer sign-in page</a></p>
 </main>
 <script src="price.js?v=1"></script>
@@ -148,6 +159,38 @@
     });
   }
   $("b-list").addEventListener("click", list);
+
+  // Deleting a customer's data: first look, then delete. Changing the email starts over, so the wrong person is never deleted.
+  var ef = $("f-erase").elements, looked = "";
+  function many(n, one, more) { return n + " " + (n === 1 ? one : more); }
+  function forget() { looked = ""; $("erase-go").hidden = true; }
+  ef.email.addEventListener("input", function () { forget(); say("s-erase", "", ""); });
+  $("f-erase").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var who = ef.email.value.trim(), b = this.querySelector("button[type=submit]");
+    forget(); b.disabled = true; say("s-erase", "warn", "Looking...");
+    ask("erase", { email: who }, "s-erase").then(function (j) {
+      b.disabled = false;
+      if (!j || ef.email.value.trim() !== who) return;
+      if (!j.total) { say("s-erase", "warn", "Nothing is stored for " + who + ". Check the spelling."); return; }
+      say("s-erase", "warn", "This will delete the account of " + who + ", " + many(j.businesses, "business profile", "business profiles") + " and " + many(j.campaigns.length, "campaign", "campaigns") + (j.campaigns.length ? " (" + j.campaigns.join(", ") + ")" : "") + ", with their files, proofs, results and form replies." + (j.links ? " Personal links and QR codes already mailed for " + many(j.links, "campaign", "campaigns") + " will stop working." : ""));
+      looked = who; $("erase-go").hidden = false;
+    });
+  });
+  $("b-erase").addEventListener("click", function () {
+    var who = looked, b = this;
+    if (!who) return;
+    b.disabled = true; say("s-erase", "warn", "Deleting...");
+    // Remove comes first, so they are signed out before anything is deleted.
+    ask("remove", { email: who }, "s-erase").then(function (r) { return r && ask("erase", { email: who, confirm: true }, "s-erase"); }).then(function (j) {
+      b.disabled = false;
+      if (!j) return;
+      if (j.more) { say("s-erase", "warn", many(j.deleted, "record was", "records were") + " deleted, but some are left. Cloudflare limits how many can go in a day, so press Delete it for good again tomorrow to finish."); return; }
+      forget();
+      say("s-erase", "ok", "Deleted the data in the account of " + who + ". Now delete their campaign folders in OneDrive by hand" + (j.campaigns.length ? ": " + j.campaigns.join(", ") : "") + ". Also check the MailMind inbox for their emails.");
+      if (!$("t-wrap").hidden) list();
+    });
+  });
 
   // Print proofs.
   var pf = $("f-proof").elements, STATES = { ready: "proof waiting for an answer", approved: "proof approved", changes: "changes asked for", cancelled: "cancelled by the customer" };
