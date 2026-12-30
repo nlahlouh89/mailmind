@@ -7,15 +7,15 @@ window.MMSample = (function () {
   // What each sample campaign is: when it ran, who got it, and how people answered each touch.
   var PLAN = [
     { id: "sample-1", n: "Grand Reopening Week", t: "full", ago: 27, ends: 9, l: 2400, p: 8, m: "pc1:0,em1:3,pc2:14,em2:17,pc3:28",
-      touches: [["p1", 0, 61], ["em", 3, 24], ["p2", 14, 38], ["em", 17, 9], ["direct", 2, 7]], calls: 19, offer: "Free pastry with any coffee" },
+      touches: [["p1", 0, 61], ["em", 3, 24], ["p2", 14, 38], ["em", 17, 9], ["direct", 2, 7]], calls: 19, offer: "Free pastry with any coffee", cost: 385000, buys: 0.4, spend: 58 },
     { id: "sample-2", n: "Custom Cake Pre-Orders", t: "series", ago: 6, ends: 22, l: 1200, p: 5, m: "pc1:0,pc2:10,pc3:20",
-      touches: [["p1", 0, 27], ["direct", 1, 3]], calls: 6, offer: "15% off cake pre-orders" },
+      touches: [["p1", 0, 27], ["direct", 1, 3]], calls: 6, offer: "15% off cake pre-orders", cost: 192000, buys: 0.4, spend: 86 },
     { id: "sample-3", n: "New Neighbor Welcome", t: "email", ago: 52, ends: -24, l: 1000, p: 3, m: "em1:0,em2:7,em3:14",
-      touches: [["em", 0, 21], ["em", 7, 9], ["em", 14, 5], ["direct", 3, 2]], calls: 4, offer: "Buy one loaf, get one free" },
+      touches: [["em", 0, 21], ["em", 7, 9], ["em", 14, 5], ["direct", 3, 2]], calls: 4, offer: "Buy one loaf, get one free", cost: 27500, buys: 0.45, spend: 34 },
     { id: "sample-4", n: "Loyalty Coupon Mailer", t: "series", ago: 96, ends: -61, l: 3000, p: 5, m: "pc1:0,pc2:14,pc3:28",
-      touches: [["p1", 0, 58], ["p2", 14, 36], ["p3", 28, 22], ["direct", 5, 6]], calls: 14, offer: "$5 off any order over $20" },
+      touches: [["p1", 0, 58], ["p2", 14, 36], ["p3", 28, 22], ["direct", 5, 6]], calls: 14, offer: "$5 off any order over $20", cost: 456000, buys: 0.55, spend: 104 },
     { id: "sample-5", n: "Cookie Box Gift Sets", t: "full", ago: 152, ends: -118, l: 4500, p: 8, m: "pc1:0,em1:3,pc2:14,em2:17,pc3:28",
-      touches: [["p1", 0, 96], ["em", 3, 44], ["p2", 14, 62], ["em", 17, 21], ["p3", 28, 30], ["direct", 4, 11]], calls: 31, offer: "Buy 2 cookie boxes, get 1 free" }
+      touches: [["p1", 0, 96], ["em", 3, 44], ["p2", 14, 62], ["em", 17, 21], ["p3", 28, 30], ["direct", 4, 11]], calls: 31, offer: "Buy 2 cookie boxes, get 1 free", cost: 879000, buys: 0.5, spend: 96 }
   ];
   function noon(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime(); }
   function ymd(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -39,9 +39,16 @@ window.MMSample = (function () {
         }
         if (seen) { touch[tc[0]] = (touch[tc[0]] || 0) + seen; got += seen; }
       });
+      // Some of the people who answered also bought something with their code, a day or two later.
+      var sales = [], buyer = rng(77 * (i + 1)), ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", rows = {};
+      for (var b = 0; b < got; b++) {
+        var bought = times[b] + Math.floor((0.2 + buyer() * 2) * DAY), spent = Math.round(c.spend * (0.4 + buyer() * 1.2)) * 100, code = "";
+        while (code.length < 6) code += ABC.charAt(Math.floor(buyer() * 31));
+        if (buyer() < c.buys && bought <= now && !rows[code]) { rows[code] = b + 1; sales.push([code + "/sample", code, spent, bought]); }
+      }
       var planned = c.touches.reduce(function (sum, tc) { return sum + tc[2]; }, 0);
-      campaigns.push({ id: c.id, sample: true, n: c.n, t: c.t, c: start - 6 * DAY, x: noon(now + c.ends * DAY), e: c.offer, p: c.p, l: c.l, s: ymd(start), k: key, r: "", d: 0, u: true, m: c.m, dp: start - 5 * DAY });
-      stats[key] = { calls: Math.min(got, Math.round(c.calls * (planned ? got / planned : 0))), got: got, total: c.l, visits: times.length, times: times, touch: touch, repeat: repeat, more: false };
+      campaigns.push({ id: c.id, sample: true, n: c.n, t: c.t, c: start - 6 * DAY, x: noon(now + c.ends * DAY), e: c.offer, p: c.p, l: c.l, s: ymd(start), k: key, r: "", d: 0, u: true, m: c.m, dp: start - 5 * DAY, cost: c.cost });
+      stats[key] = { calls: Math.min(got, Math.round(c.calls * (planned ? got / planned : 0))), got: got, total: c.l, visits: times.length, times: times, touch: touch, repeat: repeat, more: false, sales: sales, rows: rows, staff: "" };
     });
     return { campaigns: campaigns, stats: stats };
   }
