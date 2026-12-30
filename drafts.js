@@ -161,8 +161,8 @@ var MMDraft = (function () {
     if (!ptr.dirty) { ptr.dirty = true; if (ptr.done) ptr = { dirty: true }; writePtr(); }
     keepDate();
     if (running || now < waitUntil) return;
-    var big = s.split("|").pop() !== savedSig.split("|").pop(), gap = big || !signedIn() ? 3000 : 25000;
-    if (leaving === true || (now - savedAt > gap && (now - seenAt > 3000 || now - savedAt > 60000))) save();
+    var big = s.split("|").pop() !== savedSig.split("|").pop(), gap = big || !signedIn() ? 3000 : 60000;
+    if (leaving === true || (now - savedAt > gap && (now - seenAt > 3000 || now - savedAt > 120000))) save();
   }
 
   // ----- The line at the top that says what is saved -----
