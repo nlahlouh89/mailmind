@@ -173,7 +173,7 @@
       b.disabled = false;
       if (!j || ef.email.value.trim() !== who) return;
       if (!j.total) { say("s-erase", "warn", "Nothing is stored for " + who + ". Check the spelling."); return; }
-      say("s-erase", "warn", "This will delete the account of " + who + ", " + many(j.businesses, "business profile", "business profiles") + " and " + many(j.campaigns.length, "campaign", "campaigns") + (j.campaigns.length ? " (" + j.campaigns.join(", ") + ")" : "") + ", with their files, proofs, results and form replies." + (j.links ? " Personal links and QR codes already mailed for " + many(j.links, "campaign", "campaigns") + " will stop working." : ""));
+      say("s-erase", "warn", "This will delete the account of " + who + ", " + many(j.businesses, "business profile", "business profiles") + " and " + many(j.campaigns.length, "campaign", "campaigns") + (j.campaigns.length ? " (" + j.campaigns.join(", ") + ")" : "") + ", with any files, unfinished campaigns, proofs, results and form replies." + (j.links ? " Personal links and QR codes already mailed for " + many(j.links, "campaign", "campaigns") + " will stop working." : ""));
       looked = who; $("erase-go").hidden = false;
     });
   });

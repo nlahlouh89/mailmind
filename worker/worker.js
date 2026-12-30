@@ -348,7 +348,8 @@ async function eraseCustomer(env, email, go) {
   function take(list) { list.forEach(function (k) { ready.push(k.name); }); return list.length; }
   if (await env.STORE.get("u/" + email)) ready.push("u/" + email);
   var businesses = take(await keysUnder(env, "ub/" + email + "/"));
-  for (var pre of ["ubf/", "ur/", "pf/", "q/", "rd/"]) take(await keysUnder(env, pre + email + "/"));
+  // dr and drf hold unfinished campaigns and their files, mailing lists included.
+  for (var pre of ["drf/", "dr/", "ubf/", "ur/", "pf/", "q/", "rd/"]) take(await keysUnder(env, pre + email + "/"));
   // A campaign that is also on another customer's list keeps its results, so nothing of theirs is lost.
   var mine = [];
   (await keysUnder(env, "uc/")).forEach(function (k) {
