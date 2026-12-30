@@ -2,7 +2,7 @@
 // It keeps the Anthropic API key secret and turns each request from the MailMind site into one Claude request.
 // Secrets to set in Cloudflare (never put them in this file):
 //   ANTHROPIC_API_KEY  the API key from console.anthropic.com
-//   ACCESS_CODE        the invite code business owners type on the site. It can only build campaigns.
+//   ACCESS_CODE        optional: one shared invite code. Each customer has their own code now, so delete this secret to turn the shared one off.
 //   TEAM_CODE          the MailMind team's own code. It opens customer accounts, so never give it to a customer. It must differ from ACCESS_CODE.
 //   SAVE_HOOK_URL      optional: the address that files each finished campaign in OneDrive and sends sign-in emails
 // Binding to add in Cloudflare for saving copies: a KV namespace named STORE (finished files wait there for up to a day).
@@ -309,13 +309,44 @@ async function sessionOf(request, env) {
   var u = s ? await env.STORE.get("u/" + s.email, { type: "json" }) : null;
   return u ? { email: s.email, name: u.name || "" } : null;
 }
-// Who may use the parts that cost money: the team (team code), a business owner with the invite code, or a signed-in customer.
+// Each customer's own invite code, such as MM-K7RM-2PXQ. It builds campaigns in their name, but it does not open their account.
+// The letters and numbers leave out the ones that look alike (0 and O, 1, I and L) and U.
+var OWN_LETTERS = "23456789ABCDEFGHJKMNPQRSTVWXYZ", OWN_RULE = /^MM[2-9A-HJKMNP-TV-Z]{8}$/;
+function newOwnCode() {
+  var out = "", b = new Uint8Array(1);
+  while (out.length < 8) { crypto.getRandomValues(b); if (b[0] < 240) out += OWN_LETTERS[b[0] % 30]; }
+  return "MM-" + out.slice(0, 4) + "-" + out.slice(4);
+}
+// Capitals, spaces and dashes do not matter when a customer types their code.
+function plainCode(code) { return String(code || "").slice(0, 40).toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+// Writes a customer's record. The name, the date and the code also sit in the entry's metadata, so the team's list reads in one step.
+async function putCustomer(env, u) {
+  await env.STORE.put("u/" + u.email, JSON.stringify(u), { metadata: { n: u.name, a: u.added, k: u.code } });
+}
+// Gives a customer a new code. The old one stops working, because a code only counts while it is the one on the customer's record.
+async function giveCode(env, u) {
+  var old = u.code;
+  u.code = newOwnCode();
+  await env.STORE.put("ic/" + (await hashed(plainCode(u.code))), u.email);
+  await putCustomer(env, u);
+  if (old) await env.STORE.delete("ic/" + (await hashed(plainCode(old))));
+}
+async function ownerOf(env, code) {
+  var typed = plainCode(code);
+  if (!env.STORE || !OWN_RULE.test(typed)) return null;
+  var email = await env.STORE.get("ic/" + (await hashed(typed)));
+  var u = email ? await env.STORE.get("u/" + email, { type: "json" }) : null;
+  return u && plainCode(u.code) === typed ? { email: email, name: u.name || "", own: true } : null;
+}
+// Who may use the parts that cost money: the team (team code), a customer with their own code, anyone with the shared code while it is on, or a signed-in customer.
 async function allowed(request, env, code) {
   if (isTeam(env, code)) return { team: true };
+  var owner = await ownerOf(env, code);
+  if (owner) return owner;
   if (env.ACCESS_CODE && code && code === env.ACCESS_CODE) return { invite: true };
   return sessionOf(request, env);
 }
-function denied(request) { return request.headers.get("X-Session") ? reply(401, SIGN_IN_AGAIN) : reply(401, { error: "That invite code is not right." }); }
+function denied(request) { return request.headers.get("X-Session") ? reply(401, SIGN_IN_AGAIN) : reply(401, { error: "That invite code is not right. Please check it, or ask your MailMind contact for your code." }); }
 // Makes a one-time sign-in link and asks the email automation to send it. Only its hash is stored.
 async function sendLink(env, kind, to, name, minutes, campaignId, campaignName, approveBy) {
   var hook = env.LOGIN_HOOK_URL || env.SAVE_HOOK_URL;
@@ -711,7 +742,7 @@ export default {
         var folks = [], tc2 = null, tp = 0;
         do {
           var some = await env.STORE.list(tc2 ? { prefix: "u/", cursor: tc2 } : { prefix: "u/" });
-          some.keys.forEach(function (k) { folks.push({ email: k.name.slice(2), name: (k.metadata || {}).n || "", added: (k.metadata || {}).a || 0 }); });
+          some.keys.forEach(function (k) { folks.push({ email: k.name.slice(2), name: (k.metadata || {}).n || "", added: (k.metadata || {}).a || 0, code: (k.metadata || {}).k || "" }); });
           tc2 = some.list_complete ? null : some.cursor;
           tp++;
         } while (tc2 && tp < 5);
@@ -745,9 +776,15 @@ export default {
       var had = await env.STORE.get("u/" + te, { type: "json" });
       if (team === "add") {
         var label = String(tb.name || "").trim().slice(0, 80), since = had ? had.added : Date.now();
-        await env.STORE.put("u/" + te, JSON.stringify({ v: 1, email: te, name: label, added: since }), { metadata: { n: label, a: since } });
+        var person = Object.assign({}, had, { v: 1, email: te, name: label, added: since });
+        if (person.code) await putCustomer(env, person); else await giveCode(env, person);
         var mailed = tb.invite ? await sendLink(env, "invite", te, label, 4320) : false;
-        return reply(200, { added: true, existed: !!had, emailed: mailed });
+        return reply(200, { added: true, existed: !!had, emailed: mailed, code: person.code });
+      }
+      if (team === "code") {
+        if (!had) return reply(404, { error: "That customer is not added yet. Add them first." });
+        await giveCode(env, had);
+        return reply(200, { code: had.code });
       }
       if (team === "campaigns") {
         if (!had) return reply(404, { error: "That customer is not added yet. Add them first." });
@@ -760,7 +797,7 @@ export default {
         } while (cc2 && cp2 < 5);
         return reply(200, { campaigns: theirs });
       }
-      if (team === "remove") { await env.STORE.delete("u/" + te); return reply(200, { removed: true, existed: !!had }); }
+      if (team === "remove") { await env.STORE.delete("u/" + te); if (had && had.code) await env.STORE.delete("ic/" + (await hashed(plainCode(had.code)))); return reply(200, { removed: true, existed: !!had }); }
       if (team === "assign") {
         if (!had) return reply(404, { error: "That customer is not added yet. Add them first." });
         var lk = String(tb.link || "").trim(), bits = (lk.indexOf("#") > -1 ? lk.slice(lk.indexOf("#") + 1) : lk).split(".");
@@ -779,7 +816,7 @@ export default {
       if (!DATE_RULE.test(order.start || "") || !mapOk(order.map)) return reply(400, { error: "Please choose a date and a campaign map first." });
       var hookTo = env.LOGIN_HOOK_URL || env.SAVE_HOOK_URL;
       if (!hookTo) return reply(503, { error: "Deploy is not set up yet." });
-      var slip = { kind: "deploy", business: line(order.business, 80) || "Campaign", type: KINDS[order.type] ? order.type : "", start: order.start, map: order.map, speed: SPEEDS[order.speed] || "", schedule: (Array.isArray(order.schedule) ? order.schedule : []).slice(0, 70).map(function (x) { return line(x, 90); }), pieces: Math.max(0, Math.min(Number(order.pieces) || 0, 99)), quantity: line(order.quantity, 40), specs: line(order.specs, 300), list: line(order.list, 160), folder: line(order.folder, 120), contact: line(order.email, 120), phone: line(order.phone, 40), account: sender.team ? "MailMind team (team code)" : sender.invite ? "No account (invite code)" : sender.email, tracking: CODE_RULE.test(order.camp || "") ? order.camp : "" };
+      var slip = { kind: "deploy", business: line(order.business, 80) || "Campaign", type: KINDS[order.type] ? order.type : "", start: order.start, map: order.map, speed: SPEEDS[order.speed] || "", schedule: (Array.isArray(order.schedule) ? order.schedule : []).slice(0, 70).map(function (x) { return line(x, 90); }), pieces: Math.max(0, Math.min(Number(order.pieces) || 0, 99)), quantity: line(order.quantity, 40), specs: line(order.specs, 300), list: line(order.list, 160), folder: line(order.folder, 120), contact: line(order.email, 120), phone: line(order.phone, 40), account: sender.team ? "MailMind team (team code)" : sender.invite ? "No account (shared invite code)" : sender.email + (sender.own ? " (their own code)" : ""), tracking: CODE_RULE.test(order.camp || "") ? order.camp : "" };
       var went = await fetch(hookTo, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: JSON.stringify(slip) }) });
       if (!went.ok) return reply(502, { error: "The order could not be sent. Please try again." });
       if (sender.email && env.STORE && RECORD_RULE.test(order.id || "")) {

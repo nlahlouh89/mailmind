@@ -14,7 +14,7 @@ Rough cost: about 40 cents for a full campaign on Sonnet, more with redos.
 2. Create a Worker and paste in the code from worker/worker.js.
 3. In the Worker settings, add three secrets:
    - ANTHROPIC_API_KEY: the key from step 1
-   - ACCESS_CODE: an invite code you make up and give to business owners
+   - ACCESS_CODE: optional. One shared invite code for everyone. Each customer gets their own code on the Customer accounts page, so leave this out, or delete it once every customer has theirs.
    - TEAM_CODE: a different, long code only the MailMind team knows. It opens every customer's account, so never give it to a customer. Changing it signs the team out everywhere.
 4. Copy the Worker address. It looks like https://mailmind.YOURNAME.workers.dev
 
@@ -23,6 +23,6 @@ In index.html, find the line that starts with: var API_URL = ""
 Put the Worker address between the quotes and save.
 
 ## Good to know
-- Only people with the invite code can generate, so strangers can't spend your credits.
+- Only signed-in customers and people with an invite code can generate, so strangers can't spend your credits.
 - Photos never leave the owner's browser. The logo and the form answers are sent to Claude.
 - Every design is a draft. Review it before it prints or sends.
