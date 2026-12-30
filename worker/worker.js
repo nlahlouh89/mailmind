@@ -220,6 +220,56 @@ function leadFields(data) {
   });
   return out;
 }
+// Emails about form replies go straight from this service through Resend, never through Zapier. They stay off until both
+// RESEND_API_KEY (secret) and MAIL_FROM (an address on a domain verified in Resend) are set in Cloudflare.
+var SOURCE_WORDS = { p1: "Postcard 1", p2: "Postcard 2", p3: "Postcard 3", em: "Email", direct: "Typed or shared link" };
+var ALERTS_DAY = 20, CONFIRMS_EACH = 2;
+function mailReady(env) { return !!env.RESEND_API_KEY && EMAIL_RULE.test(env.MAIL_FROM || ""); }
+async function sendMail(env, from, to, replyTo, subject, html) {
+  var msg = { from: '"' + (line(from, 70).replace(/["\\<>]/g, "") || "MailMind AI") + '" <' + env.MAIL_FROM + ">", to: [to], subject: line(subject, 150), html: html };
+  if (replyTo) msg.reply_to = replyTo;
+  var r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.RESEND_API_KEY }, body: JSON.stringify(msg) });
+  // Only the status is logged, never who the email was for.
+  if (!r.ok) console.log("Reply email was refused with status " + r.status);
+  return r.ok;
+}
+function mailCard(top, inner) {
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fb"><tr><td align="center" style="padding:28px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #dce2ee;border-radius:14px"><tr><td align="left" style="padding:26px 30px;font-family:Hind,Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#0d1730">' + top + inner + "</td></tr></table></td></tr></table>";
+}
+function mailTitle(words) { return '<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#162856">' + words + "</h1>"; }
+var MAIL_SMALL = '<p style="margin:16px 0 0;font-size:13px;color:#55607d">';
+function answerLike(answers, rule, ok) { var k = Object.keys(answers).filter(function (x) { return rule.test(x) && (!ok || ok(answers[x])); })[0]; return k ? answers[k] : ""; }
+// Tells the business about a new reply. The reply is already saved, so trouble here never loses it.
+// No results link goes in this email: the owner may answer it, and the quoted text would hand that private link to the customer.
+async function alertOwner(env, camp, code, listName, src, answers, replier) {
+  var to = cleanEmail(camp.owner || camp.email);
+  if (!to) return;
+  var dayKey = "la/" + camp.key + "/" + new Date().toISOString().slice(0, 10), sentToday = Number(await env.STORE.get(dayKey)) || 0;
+  if (sentToday >= ALERTS_DAY) return;
+  await env.STORE.put(dayKey, String(sentToday + 1), { expirationTtl: 172800 });
+  var who = line(answerLike(answers, /^(full|your|first)?[\s_-]*name$/i) || listName, 60) || "Someone on your list";
+  var rows = Object.keys(answers).map(function (k) { k = String(k); var t = line(k.replace(/[_-]+/g, " "), 40); return [t.charAt(0).toUpperCase() + t.slice(1), answers[k]]; });
+  rows.push(["Came from", SOURCE_WORDS[src]], ["Promo code", code]);
+  var html = mailCard('<img src="' + SITE + 'images/email-logo.png" width="200" height="47" alt="MailMind AI" style="display:block;border:0;margin:0 0 18px">', mailTitle(esc(who) + " answered your mail") +
+    '<p style="margin:0 0 14px">They filled out the form on your ' + esc(camp.name) + " web page.</p>" +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:16px;line-height:1.5">' + rows.map(function (r) { return '<tr><td style="padding:5px 16px 5px 0;color:#55607d;vertical-align:top">' + esc(r[0]) + '</td><td style="padding:5px 0;vertical-align:top;white-space:pre-line;word-break:break-word">' + esc(r[1]) + "</td></tr>"; }).join("") + "</table>" +
+    (replier ? '<p style="margin:16px 0 0"><b>To answer them, just reply to this email.</b></p>' : "") +
+    (camp.owner ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 0"><tr><td style="background:#f49d0c;border-radius:10px"><a href="' + SITE + 'account.html" style="display:inline-block;padding:14px 26px;font-size:17px;font-weight:bold;color:#162856;text-decoration:none">See all replies in My account</a></td></tr></table>' : "") +
+    (sentToday + 1 === ALERTS_DAY ? MAIL_SMALL + "<b>This is the last alert for today.</b> You have had " + ALERTS_DAY + " replies. New ones are still saved with your campaign's results.</p>" : "") +
+    MAIL_SMALL + "Someone typed these details into your form, so be careful with any links in them.</p>");
+  await sendMail(env, "MailMind AI", to, replier, "New reply from " + who, html);
+}
+// Tells the person who replied that the business got it. Nothing they typed is repeated, so the form cannot be used to send
+// a stranger someone else's words.
+async function confirmReply(env, camp, code, first, replier) {
+  var biz = esc(camp.name), back = cleanEmail(camp.email);
+  var html = mailCard("", mailTitle("Thank you" + (first ? ", " + esc(first) : "") + ".") +
+    '<p style="margin:0 0 14px">' + biz + " has your details and will be in touch.</p>" +
+    '<p style="margin:0 0 14px;padding:14px 16px;background:#fef0d2;border-radius:10px;color:#162856">Your promo code is <b style="font-size:20px">' + code + "</b>" + (camp.exp ? "<br>Offer ends: " + esc(camp.exp) : "") + "</p>" +
+    (camp.phone ? '<p style="margin:0">Questions? Call ' + esc(camp.phone) + (back ? " or reply to this email" : "") + ".</p>" : back ? '<p style="margin:0">Questions? Just reply to this email.</p>' : "") +
+    MAIL_SMALL + "You got this one-time email because this address was typed into the form on the " + biz + " web page. If that was not you, you can ignore it.</p>");
+  await sendMail(env, camp.name, replier, back, line(camp.name, 80) + " got your message", html);
+}
 // Every form reply of a campaign, newest first: [person code, source, time] and the key each one is stored under.
 async function leadKeys(env, camp) {
   var found = [], cur = null, n = 0;
@@ -351,7 +401,7 @@ async function addRecord(env, email, r, byTeam) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors() });
     var url = new URL(request.url);
     // Pick-up address for parked files, used by the OneDrive automation. Ids are long random strings and files expire after a day.
@@ -412,6 +462,12 @@ export default {
       if (before.keys.length >= LEADS_EACH) return plainPage(429, "<h1>We already have your details.</h1><p>" + esc(lcamp.name) + " has your earlier messages." + callUs + "</p>");
       var lnow = Date.now(), lsrc = SOURCES[ls[2]] ? ls[2] : "direct";
       await env.STORE.put("ld/" + ls[0] + "/" + ls[1] + "/" + recordId(lnow), JSON.stringify(answers), { metadata: { c: ls[1], s: lsrc, t: lnow } });
+      // The emails go out after the person has moved on to the confirmation page, so a slow email never holds them up.
+      if (mailReady(env)) {
+        var replier = cleanEmail(answerLike(answers, /mail/i, cleanEmail)), jobs = [alertOwner(env, lcamp, ls[1], lperson[1], lsrc, answers, replier)];
+        if (replier && before.keys.length < CONFIRMS_EACH) jobs.push(confirmReply(env, lcamp, ls[1], lperson[1], replier));
+        ctx.waitUntil(Promise.all(jobs.map(function (j) { return j.catch(function (e) { console.log("Reply email failed: " + (e && e.name)); }); })));
+      }
       return Response.redirect(finished, 303);
     }
     // The confirmation page after the form: the campaign's own design when there is one, otherwise a plain thank-you.
@@ -734,7 +790,8 @@ export default {
     // Response tracking: registering a campaign's codes, and storing the landing page its links open.
     var track = url.searchParams.get("track");
     if (track) {
-      if (!(await allowed(request, env, request.headers.get("X-Invite-Code")))) return denied(request);
+      var tracker = await allowed(request, env, request.headers.get("X-Invite-Code"));
+      if (!tracker) return denied(request);
       if (!env.STORE) return reply(200, { tracked: false });
       if (track === "new") {
         if (Number(request.headers.get("Content-Length") || 0) > 1500000) return reply(413, { error: "That list is too long to track." });
@@ -752,7 +809,7 @@ export default {
         if (!/^https?:[/][/][^ "<>]+$/.test(dest)) dest = "";
         var mail = String(reg.email || "").trim().slice(0, 120);
         if (!/^[^@ "<>?&]+@[^@ "<>?&]+$/.test(mail)) mail = "";
-        await env.STORE.put("c/" + reg.camp, JSON.stringify({ v: 1, name: String(reg.name || "Campaign").slice(0, 120), type: String(reg.type || "").slice(0, 12), dest: dest, email: mail, phone: String(reg.phone || "").slice(0, 40), exp: String(reg.exp || "").slice(0, 60), key: reg.key, created: Date.now(), n: reg.rows.length, rows: people }));
+        await env.STORE.put("c/" + reg.camp, JSON.stringify({ v: 1, name: String(reg.name || "Campaign").slice(0, 120), type: String(reg.type || "").slice(0, 12), dest: dest, email: mail, owner: tracker.email || "", phone: String(reg.phone || "").slice(0, 40), exp: String(reg.exp || "").slice(0, 60), key: reg.key, created: Date.now(), n: reg.rows.length, rows: people }));
         return reply(200, { tracked: true, camp: reg.camp, count: reg.rows.length });
       }
       if (track === "page") {

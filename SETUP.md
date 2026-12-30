@@ -18,7 +18,16 @@ Rough cost: about 40 cents for a full campaign on Sonnet, more with redos.
    - TEAM_CODE: a different, long code only the MailMind team knows. It opens every customer's account, so never give it to a customer. Changing it signs the team out everywhere.
 4. Copy the Worker address. It looks like https://mailmind.YOURNAME.workers.dev
 
-## 3. Connect the site
+## 3. Reply emails (optional)
+When someone fills out a landing page form, the Worker can email the business and send that person a confirmation. These emails go through Resend, not Zapier, so they use no Zapier tasks. Without this step, replies are still saved and shown in My account.
+1. Create a free account at https://resend.com. The free plan sends up to 100 emails a day and 3,000 a month.
+2. Add a domain you own and copy the DNS records Resend shows to wherever that domain is managed.
+3. Create an API key with sending access only.
+4. In the Worker settings, add RESEND_API_KEY as a secret, and MAIL_FROM as the address emails come from, such as hello@mail.yourdomain.com.
+
+A business gets at most 20 alerts a day for each campaign.
+
+## 4. Connect the site
 In index.html, find the line that starts with: var API_URL = ""
 Put the Worker address between the quotes and save.
 
