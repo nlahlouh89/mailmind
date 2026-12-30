@@ -371,6 +371,56 @@ function endOf(text, from) {
   var d = Date.parse(text || "");
   return d && d > 1700000000000 ? d + 43200000 : 0;
 }
+// Everything kept under a prefix.
+async function keysUnder(env, prefix) {
+  var out = [], cur = null;
+  do {
+    var part = await env.STORE.list(cur ? { prefix: prefix, cursor: cur } : { prefix: prefix });
+    part.keys.forEach(function (k) { out.push(k); });
+    cur = part.list_complete ? null : part.cursor;
+  } while (cur);
+  return out;
+}
+// Deletes what is stored for one customer: their account, businesses and files, campaigns, proofs, results and form replies.
+// With go false it only counts. At most ERASE_MOST entries go at a time, because Cloudflare's free plan allows 1,000 deletes a day for the whole site.
+// Each campaign's own entry goes last, so a second run can still find whatever the first one left.
+var ERASE_MOST = 500;
+async function eraseCustomer(env, email, go) {
+  var ready = [], shelf = "uc/" + email + "/", names = [], links = 0, others = {};
+  function take(list) { list.forEach(function (k) { ready.push(k.name); }); return list.length; }
+  if (await env.STORE.get("u/" + email)) ready.push("u/" + email);
+  var businesses = take(await keysUnder(env, "ub/" + email + "/"));
+  // dr and drf hold unfinished campaigns and their files, mailing lists included.
+  for (var pre of ["drf/", "dr/", "ubf/", "ur/", "pf/", "q/", "rd/"]) take(await keysUnder(env, pre + email + "/"));
+  // A campaign that is also on another customer's list keeps its results, so nothing of theirs is lost.
+  var mine = [];
+  (await keysUnder(env, "uc/")).forEach(function (k) {
+    if (k.name.indexOf(shelf) === 0) mine.push(k); else if (k.metadata && k.metadata.k) others[k.metadata.k] = 1;
+  });
+  for (var rec of mine) {
+    var m = rec.metadata || {};
+    names.push(line(m.n, 80) || "Campaign");
+    if (m.k && CODE_RULE.test(m.k) && !others[m.k]) {
+      links++;
+      if (!go || ready.length < ERASE_MOST) {
+        take(await keysUnder(env, "ld/" + m.k + "/")); take(await keysUnder(env, "ev/" + m.k + "/"));
+        ready.push("lp/" + m.k, "ty/" + m.k, "c/" + m.k);
+      }
+    }
+    ready.push(rec.name);
+  }
+  var out = { campaigns: names, businesses: businesses, links: links, total: ready.length, deleted: 0, more: false };
+  if (!go) return out;
+  var now = ready.slice(0, ERASE_MOST);
+  try {
+    for (var i = 0; i < now.length; i += 40) {
+      await Promise.all(now.slice(i, i + 40).map(function (k) { return env.STORE.delete(k); }));
+      out.deleted = Math.min(i + 40, now.length);
+    }
+  } catch (e) { out.stopped = true; }
+  out.more = out.deleted < ready.length;
+  return out;
+}
 // Adds one campaign to a customer's list. The details sit in the entry's metadata so the whole list reads in one step.
 async function addRecord(env, email, r, byTeam) {
   var now = Date.now();
@@ -847,6 +897,8 @@ export default {
         if (!put) return reply(400, { error: "That results link is not right. Copy the whole link from the campaign's Results link file." });
         return reply(200, { added: true });
       }
+      // Deleting a customer's data for good. Without confirm it only says what would go. It also works for someone who was already removed.
+      if (team === "erase") return reply(200, await eraseCustomer(env, te, tb.confirm === true));
       return reply(400, { error: "Unknown request." });
     }
     // Deploy: the owner has approved the campaign. The order goes to the MailMind team, and the schedule is kept on the campaign.
