@@ -37,6 +37,8 @@
       <ul class="bars" id="touch-bars"></ul>
     </section>
 
+    <div id="sales-box"></div>
+
     <section class="card" id="lead-card" hidden>
       <h2>Who filled out your form</h2>
       <p class="hint" id="lead-hint"></p>
@@ -59,7 +61,7 @@
           <button type="button" class="btn ghost" id="export">Download this table</button>
         </div>
         <p class="small" id="names-hint">Names from your list are not stored with these results. Add your "Mailing list with tracking codes" file and it is matched on this device only.</p>
-        <div class="scroll"><table><thead><tr><th>MailMind ID</th><th>Promo code</th><th id="th-name" hidden>Name</th><th>First visit</th><th>Last visit</th><th class="num">Visits</th><th>Came from</th></tr></thead><tbody id="who-rows"></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>MailMind ID</th><th>Promo code</th><th id="th-name" hidden>Name</th><th>First visit</th><th>Last visit</th><th>Code used</th><th>Sales</th><th class="num">Visits</th><th>Came from</th></tr></thead><tbody id="who-rows"></tbody></table></div>
       </div>
     </details>
     <details>
@@ -72,18 +74,19 @@
         <li>A visit is counted each time a personal link or QR code is opened.</li>
         <li>A person counts as responded once, however many times they visit.</li>
         <li>Email security tools sometimes open links before a person does. That can add visits under Email.</li>
-        <li>Phone calls and walk-ins that give a promo code are not counted here.</li>
+        <li>Phone calls and walk-ins count when you or your staff type in the customer's promo code under Sales from this campaign. "Called or walked in" means people who used their code but never opened their link.</li>
       </ul></div>
     </details>
   </div>
 </main>
-<script src="track.js"></script>
+<script src="track.js?v=2"></script>
 <script src="leads.js"></script>
+<script src="sales.js?v=1"></script>
 <script>
 (function () {
   var state = document.getElementById("state"), report = document.getElementById("report");
   var TYPES = { single: "One mailing", series: "3-mailing series", full: "Full campaign", email: "Email campaign" };
-  var ORDER = ["p1", "p2", "p3", "em", "direct"];
+  var ORDER = ["p1", "p2", "p3", "em", "direct", "code"];
   var data = null, names = {};
   function el(id) { return document.getElementById(id); }
   function say(kind, text) { state.className = "note " + kind; state.textContent = text; state.hidden = false; }
@@ -100,7 +103,12 @@
       if (e[2] < p.first) p.first = e[2];
       if (e[2] > p.last) p.last = e[2];
     });
-    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.last - a.last; });
+    // Using the promo code at the counter or on a call is a response too, even without a visit.
+    data.sales.forEach(function (x) {
+      var p = by[x[1]] || (by[x[1]] = { code: x[1], first: 0, last: 0, visits: 0, touches: { code: true } });
+      p.used = Math.max(p.used || 0, x[3]); p.sold = (p.sold || 0) + x[2];
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return Math.max(b.last, b.used || 0) - Math.max(a.last, a.used || 0); });
   }
 
   function render() {
@@ -163,15 +171,20 @@
       var tr = document.createElement("tr");
       var cells = [data.camp + "-" + pad(data.rows[p.code] || 0, total), p.code];
       if (showNames) cells.push(names[p.code] || "");
-      cells.push(timeText(p.first), timeText(p.last), p.visits, ORDER.filter(function (s) { return p.touches[s]; }).map(function (s) { return MMTrack.TOUCH_NAMES[s]; }).join(", "));
-      cells.forEach(function (c, i) { var td = document.createElement("td"); td.textContent = c; if (c === p.visits && i === cells.length - 2) td.className = "num"; tr.appendChild(td); });
+      cells.push(p.first ? timeText(p.first) : "", p.last ? timeText(p.last) : "", p.used ? dateText(p.used) : "", p.used ? MMSales.dollars(p.sold) : "", p.visits, ORDER.filter(function (s) { return p.touches[s]; }).map(function (s) { return MMTrack.TOUCH_NAMES[s]; }).join(", "));
+      cells.forEach(function (c, i) { var td = document.createElement("td"); td.textContent = c; if (i === cells.length - 2) td.className = "num"; tr.appendChild(td); });
       rows.appendChild(tr);
     });
-    if (!who.length) { var tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.textContent = "Nobody has used their link yet."; tr.appendChild(td); rows.appendChild(tr); }
+    if (!who.length) { var tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 9; td.textContent = "Nobody has used their link or code yet."; tr.appendChild(td); rows.appendChild(tr); }
     el("who").querySelector("summary").textContent = "Who responded (" + who.length + ")";
     state.hidden = true; report.hidden = false;
   }
 
+  // Recording a customer's promo code and sale, and what the campaign has brought in.
+  function drawSales(key) {
+    var box = el("sales-box"); box.innerHTML = "";
+    box.appendChild(MMSales.section({ name: data.name, camp: data.camp, key: key, stats: data, spent: 0, others: [], changed: function (camp, sales) { data.sales = sales; render(); drawSales(key); } }));
+  }
   // The replies people sent through the landing page form.
   var replies = [];
   function loadLeads(camp, key) {
@@ -203,7 +216,8 @@
       // Taps on the landing page's phone number are counted apart from visits.
       j.camp = parts[0]; j.callers = {};
       j.events = (j.events || []).filter(function (e) { if (e[1] !== "call") return true; j.callers[e[0]] = 1; return false; });
-      data = j; render(); loadLeads(parts[0], parts[1]);
+      j.sales = (j.sales || []).filter(function (x) { return j.rows[x[1]] !== undefined; });
+      data = j; render(); drawSales(parts[1]); loadLeads(parts[0], parts[1]);
     }).catch(function (e) {
       if (!data) report.hidden = true;
       say("err", e && e.message && e.message.indexOf("results link") > -1 ? e.message : "Results could not be loaded right now. Please try again in a minute.");
@@ -232,9 +246,9 @@
   });
   el("export").addEventListener("click", function () {
     if (!data) return;
-    var out = [["MailMind ID", "Promo Code", "Name", "First visit", "Last visit", "Visits", "Came from"]];
+    var out = [["MailMind ID", "Promo Code", "Name", "First visit", "Last visit", "Code used", "Sales", "Visits", "Came from"]];
     people().forEach(function (p) {
-      out.push([data.camp + "-" + pad(data.rows[p.code] || 0, data.total), p.code, names[p.code] || "", new Date(p.first).toISOString(), new Date(p.last).toISOString(), p.visits, ORDER.filter(function (s) { return p.touches[s]; }).map(function (s) { return MMTrack.TOUCH_NAMES[s]; }).join("; ")]);
+      out.push([data.camp + "-" + pad(data.rows[p.code] || 0, data.total), p.code, names[p.code] || "", p.first ? new Date(p.first).toISOString() : "", p.last ? new Date(p.last).toISOString() : "", p.used ? new Date(p.used).toISOString() : "", p.used ? (p.sold / 100).toFixed(2) : "", p.visits, ORDER.filter(function (s) { return p.touches[s]; }).map(function (s) { return MMTrack.TOUCH_NAMES[s]; }).join("; ")]);
     });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([MMTrack.toCsv(out)], { type: "text/csv" }));
