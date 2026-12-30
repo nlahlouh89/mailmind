@@ -7,7 +7,7 @@
 <title>Start a campaign | MailMind AI</title>
 <link rel="icon" type="image/png" href="images/favicon.png?v=2">
 <link rel="apple-touch-icon" href="images/favicon.png?v=2">
-<link rel="stylesheet" href="site.css?v=35">
+<link rel="stylesheet" href="site.css?v=36">
 <link rel="stylesheet" href="phone.css?v=1">
 <link rel="stylesheet" href="access.css?v=1">
 <script src="access.js?v=1"></script>
@@ -61,15 +61,15 @@
     <p class="lead">The basics that go on every piece, so people know who you are and how to reach you.</p>
     <div class="reuse-banner" id="reuse-banner" hidden role="status"></div>
     <div class="biz-pick" id="biz-pick" hidden>
-      <b class="biz-q" id="biz-q">🏪 Which business is this campaign for?</b>
+      <b class="biz-q" id="biz-q"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg> Which business is this campaign for?</b>
       <span class="biz-sub" id="biz-sub">Pick a saved business and its info and brand files fill in for you.</span>
       <span class="biz-sub" id="biz-none">Tip: save your business info and brand files as a business profile (in step 2, or from Company Profiles in My account), and next time they fill in for you.</span>
       <div class="biz-cards" id="biz-cards" role="group" aria-labelledby="biz-q"></div>
       <p class="filehint" id="biz-msg" role="status"></p>
     </div>
     <div class="reuse-pick" id="reuse-pick" hidden>
-      <span class="reuse-ic" aria-hidden="true">♻️</span>
-      <div><b>Start from a past campaign?</b><span>Fills in everything from one of your campaigns: answers, deployments, responder track, pURL and print choices. Then change what's new.</span>
+      <span class="reuse-ic" aria-hidden="true"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></span>
+      <div><b>Start from a past campaign?</b><span>Fills in everything from one of your campaigns: answers, mailings, follow-up plan, web page and print choices. Then change what's new.</span>
         <div class="reuse-row"><select id="reuse-sel" aria-label="Your past campaigns"></select><button type="button" class="btn small" id="reuse-go">Use it</button></div>
         <p class="filehint" id="reuse-msg" role="status"></p></div>
     </div>
@@ -107,7 +107,7 @@
         <div class="asset-list" id="asset-list" aria-live="polite"></div>
         <div class="filehint" id="asset-msg" role="status"></div>
         <div class="biz-save" id="biz-save" hidden>
-          <b id="biz-save-title">💾 Save for next time</b>
+          <b id="biz-save-title">Save for next time</b>
           <span>Keep this business's info from step 1 and these brand files in your account, so they fill in automatically. Own more than one business? Save each one.</span>
           <div class="reuse-row"><button type="button" class="btn small" id="biz-update" hidden></button><button type="button" class="btn small" id="biz-asnew"></button></div>
           <p class="filehint" id="biz-save-msg" role="status"></p>
@@ -238,29 +238,29 @@
     <details class="cs" open><summary>What goes out, and when</summary>
     <h3 class="sub"><span class="stepnum">1</span> What kind of campaign?</h3>
     <div class="choices" id="mode-choices">
-      <label class="choice"><input type="radio" name="mode" value="mail"><b>✉ Mail only</b><span>Postcards, letters, mailers and promo kits.</span></label>
-      <label class="choice"><input type="radio" name="mode" value="both" checked><b>✉ + @ Mail and email</b><span>Most popular. Mail they can hold, plus reminders in their inbox.</span></label>
-      <label class="choice"><input type="radio" name="mode" value="email"><b>@ Email only</b><span>Nothing printed. The fastest and lowest-cost way.</span></label>
+      <label class="choice"><input type="radio" name="mode" value="mail"><b><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> Mail only</b><span>Postcards, letters, mailers and promo kits.</span></label>
+      <label class="choice"><input type="radio" name="mode" value="both" checked><b><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg> Mail and email</b><span>Most popular. Mail they can hold, plus reminders in their inbox.</span></label>
+      <label class="choice"><input type="radio" name="mode" value="email"><b><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg> Email only</b><span>Nothing printed. The fastest and lowest-cost way.</span></label>
     </div>
-    <h3 class="sub"><span class="stepnum">2</span> How many deployments?</h3>
-    <p class="filehint">A <b>deployment</b> is one drop: everything that goes out on the same day. Most campaigns use 3. You can do up to 12, like one a month for a year.</p>
+    <h3 class="sub"><span class="stepnum">2</span> How many mailings?</h3>
+    <p class="filehint">A <b>mailing</b> is everything that goes out on the same day, by mail, by email or both. Most campaigns use 3 to 6. You can do up to 12, like one a month for a year.</p>
     <div class="dep-count">
-      <button type="button" class="tbtn big" id="dep-minus" aria-label="One fewer deployment">−</button>
+      <button type="button" class="tbtn big" id="dep-minus" aria-label="One fewer mailing">−</button>
       <output id="dep-n" aria-live="polite">3</output>
-      <button type="button" class="tbtn big" id="dep-plus" aria-label="One more deployment">+</button>
-      <span class="dep-every">deployments, about <input type="number" id="dep-gap" min="1" max="120" value="14" aria-label="Days between deployments"> days apart</span>
+      <button type="button" class="tbtn big" id="dep-plus" aria-label="One more mailing">+</button>
+      <span class="dep-every">mailings, about <input type="number" id="dep-gap" min="1" max="120" value="14" aria-label="Days between mailings"> days apart</span>
     </div>
-    <h3 class="sub"><span class="stepnum">3</span> Choose what goes in each deployment</h3>
-    <p class="filehint only-tap">Use the Add buttons in each deployment. Tap the &#10005; on an item to take it out.</p>
-    <p class="filehint only-drag">Drag items from the menu into a deployment, as many as you like. The menu stays beside you as you scroll, so you can reach every deployment. You can also drag items between deployments, or use the <b>+ Add</b> lists in each one.</p>
-    <p class="own-callout only-drag"><span aria-hidden="true">📤</span> <span><b>Already have finished pieces?</b> Look for <b>Upload</b> at the bottom of each menu group. You can upload your own email or landing page HTML files, and print-ready artwork for postcards, letters and mailers (PDF, PNG or JPG). MailMind checks that your artwork's size meets USPS rules for standard mail.</span></p>
+    <h3 class="sub"><span class="stepnum">3</span> Choose what goes in each mailing</h3>
+    <p class="filehint only-tap">Use the Add buttons in each mailing. Tap the &#10005; on an item to take it out.</p>
+    <p class="filehint only-drag">Drag items from the menu into a mailing, as many as you like. The menu stays beside you as you scroll. You can also drag items from one mailing to another, or use the <b>+ Add</b> lists in each one.</p>
+    <p class="own-callout only-drag"><span aria-hidden="true"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></span> <span><b>Already have finished pieces?</b> Look for <b>Upload</b> at the bottom of each menu group. You can upload your own email or web page (HTML files), and finished artwork for postcards, letters and mailers (PDF, PNG or JPG). MailMind checks that your artwork's size meets USPS rules for standard mail.</span></p>
     <div class="builder">
-      <aside class="bmenu" aria-label="Menu of things you can send"><b class="menu-h">Menu <small>drag into a deployment</small></b><div id="menu-items"></div></aside>
+      <aside class="bmenu" aria-label="Menu of things you can send"><b class="menu-h">Menu <small>drag into a mailing</small></b><div id="menu-items"></div></aside>
       <div class="deps-col">
-        <div class="view-tog" id="view-tog" role="group" aria-label="How to show your campaign"><button type="button" data-view="list">☰ List view</button><button type="button" data-view="map">🗺️ Map view</button></div>
-        <p class="map-key" id="map-key" hidden>Your campaign as a flow. After each deployment, MailMind checks <b>Did they respond?</b> <b>No</b> moves on to the next deployment, and <b>Yes</b> follows your response rule. You can still edit, drag into and add to each deployment here.</p>
+        <div class="view-tog" id="view-tog" role="group" aria-label="How to show your campaign"><button type="button" data-view="list"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg> List view</button><button type="button" data-view="map"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h10"/></svg> Map view</button></div>
+        <p class="map-key" id="map-key" hidden>Your campaign from start to end. After each mailing comes the question <b>Did they respond?</b> <b>No</b> moves on to the next mailing, and <b>Yes</b> follows what you chose for people who respond. You can still change each mailing here.</p>
         <div class="menu-acts"><button type="button" class="btn ghost small" id="dep-suggest">Fill with a suggestion</button><button type="button" class="btn ghost small" id="dep-clear">Start empty</button></div>
-        <ol class="deps" id="deps" aria-label="Your deployments, in order"></ol>
+        <ol class="deps" id="deps" aria-label="Your mailings, in order"></ol>
       </div>
     </div>
     </details>
@@ -328,16 +328,16 @@
     <h2><span class="wnum">Step 5 of 6</span> Your timing</h2>
     <p class="lead">When your first piece should land, and what happens when someone responds.</p>
     <p class="reqnote"><span class="req">*</span> Required fields (none on this step: everything here is optional)</p>
-    <h3 class="sub" id="inhome-title">In-home date</h3>
-    <p class="filehint" id="inhome-lead">The in-home date is the day your first mail piece should land in mailboxes. Everything is planned backward from it.</p>
+    <h3 class="sub" id="inhome-title">Arrival date</h3>
+    <p class="filehint" id="inhome-lead">The arrival date is the day your first mail piece should land in mailboxes. Everything is planned backward from it.</p>
     <div class="grid">
-      <label><span id="inhome-label">In-home date for your first mailing</span><input type="date" name="inhome"></label>
+      <label><span id="inhome-label">Arrival date for your first mailing</span><input type="date" name="inhome"></label>
       <div id="speed-box" class="speed" role="status" aria-live="polite"></div>
     </div>
     <details class="times" id="times">
       <summary>Normal production times and rush charges</summary>
       <div class="scroll"><table>
-        <thead><tr><th>Timing</th><th>In-home date is</th><th>Rush charge</th></tr></thead>
+        <thead><tr><th>Timing</th><th>Arrival date is</th><th>Rush charge</th></tr></thead>
         <tbody>
           <tr><td><b>Standard</b></td><td>15 or more business days after you approve</td><td>None</td></tr>
           <tr><td><b>Faster</b></td><td>10 to 14 business days after you approve</td><td>About 25%</td></tr>
@@ -352,31 +352,31 @@
       </ul>
     </details>
     <h3 class="sub">Campaign map</h3>
-    <p class="filehint">Every touch from step 4 and the day it lands. To change it, go back to step 4.</p>
+    <p class="filehint">Every mail piece and email from step 4, and the day it arrives. To change it, go back to step 4.</p>
     <ol class="map" id="map-view" aria-label="Your campaign map"></ol>
     <p class="filehint" id="map-note"></p>
     <input type="hidden" name="map">
     <h3 class="sub">When someone responds</h3>
     <p class="filehint">Once a person scans their code, fills out the form or uses their promo code, they have taken your offer. Reminding them again can feel pushy.</p>
     <div class="stops" id="stops">
-      <label class="stop-opt"><input type="radio" name="stoprule" value="all" checked><span><b>Stop all remaining touches for them</b> (recommended). No more mail or emails go to that person. They still get the confirmation and thank-you emails.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="all" checked><span><b>Stop everything else for them</b> (recommended). No more mail or emails go to that person. They still get the confirmation and thank-you emails.</span></label>
       <label class="stop-opt"><input type="radio" name="stoprule" value="reminders"><span><b>Stop reminders, keep the rest</b>. Reminder and last-chance pieces stop. Newsletters, event invites and thank-you emails still go out.</span></label>
-      <label class="stop-opt"><input type="radio" name="stoprule" value="track"><span><b>Switch them to a responder track</b>. Stop the rest of the campaign for them and send something made for people who said yes: new messaging, another promotion or a different direction.</span></label>
-      <label class="stop-opt"><input type="radio" name="stoprule" value="none"><span><b>Keep sending everything</b>. Everyone on the list gets every touch, even if they already responded.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="track"><span><b>Switch them to a follow-up plan</b>. Stop the rest of the campaign for them and send something made for people who said yes: a new message, a second offer or something different.</span></label>
+      <label class="stop-opt"><input type="radio" name="stoprule" value="none"><span><b>Keep sending everything</b>. Everyone on the list gets every mail piece and email, even if they already responded.</span></label>
     </div>
     <div class="resp" id="resp" hidden>
-      <b class="resp-h">Your responder track</b>
+      <b class="resp-h">Your follow-up plan</b>
       <div class="resp-dirs" role="radiogroup" aria-label="What should change for people who respond?">
-        <label class="resp-dir"><input type="radio" name="respdir" value="modify" checked><span><b>✏️ Modify the messaging</b>Same timing, new words: thank them and keep them coming back.</span></label>
-        <label class="resp-dir"><input type="radio" name="respdir" value="promo"><span><b>🎁 Add another promotion</b>Reward them with a second offer, like 15% off their next visit.</span></label>
-        <label class="resp-dir"><input type="radio" name="respdir" value="direction"><span><b>🧭 Go a different direction</b>Ask for a review, invite them to a loyalty club, or promote something else.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="modify" checked><span><b>Change the message</b>Same timing, new words: thank them and keep them coming back.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="promo"><span><b>Give them a second offer</b>Reward them with a second offer, like 15% off their next visit.</span></label>
+        <label class="resp-dir"><input type="radio" name="respdir" value="direction"><span><b>Try something different</b>Ask for a review, invite them to a loyalty club, or promote something else.</span></label>
       </div>
       <label id="resp-detail-l"><span id="resp-detail-t">What should the new messages say? <small>optional</small></span><textarea name="respdetail" id="resp-detail" placeholder="Thank them for coming in and invite them back for date night"></textarea></label>
       <div class="resp-plan">
-        <div class="resp-plan-h"><b>What responders get</b> <span class="resp-badge" id="resp-badge">✨ Recommended for you</span></div>
-        <p class="filehint">We suggest a sequence based on the choice above. Change any day, type or job, remove a touch, or add your own (up to 5).</p>
+        <div class="resp-plan-h"><b>What they get</b> <span class="resp-badge" id="resp-badge">Recommended for you</span></div>
+        <p class="filehint">We suggest a plan based on your choice above. You can change any day, type or message, take one out, or add your own (up to 5).</p>
         <ol class="resp-list" id="resp-list"></ol>
-        <div class="resp-acts"><button type="button" class="btn ghost small" id="resp-add">+ Add a touch</button><button type="button" class="btn ghost small" id="resp-reset" hidden>↺ Go back to the recommendation</button></div>
+        <div class="resp-acts"><button type="button" class="btn ghost small" id="resp-add">+ Add a follow-up</button><button type="button" class="btn ghost small" id="resp-reset" hidden>Go back to the recommendation</button></div>
       </div>
     </div>
     <p class="filehint" id="stop-note"></p>
@@ -427,7 +427,7 @@
   var API_URL = "https://mailmind.natasha-975.workers.dev";
 
   var NL = String.fromCharCode(10);
-  var LABELS = { tp: "Targeting plan", lp: "Personal landing page (pURL)", ty: "Confirmation page", cfem: "Confirmation email", tyem: "Thank-you email" };
+  var LABELS = { tp: "Targeting plan", lp: "Personal web page", ty: "Confirmation page", cfem: "Confirmation email", tyem: "Thank-you email" };
   var FIELDS = ["business", "type", "address", "phone", "website", "email", "colors", "audience", "area", "repeat", "product", "offer", "expires", "cta", "tracking", "tone", "reasons", "goal", "quantity", "budget", "timing", "list", "emaillist"];
   var form = document.getElementById("f");
   var statusBox = document.getElementById("status");
@@ -849,6 +849,37 @@
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
+  // Line icons in the MailMind style. withIcon puts one in front of the words in an element.
+  var ICONS = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    series: '<path d="M7 5V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1"/><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M3 11l7 5 7-5"/>',
+    full: '<rect x="2" y="4" width="13" height="10" rx="2"/><path d="M2 6l6.500 4.500L15 6"/><rect x="14" y="10" width="8" height="12" rx="2"/><path d="M17.500 18.500h1"/>',
+    email: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+    monthly: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    postcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M6 10h3M6 14h3M16 9h2v2h-2z"/>',
+    letter: '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>',
+    folded: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+    gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.500C6 7 9 7 12 7c3 0 6 0 6-1.500C18 3 14 3 12 7z"/>',
+    bell: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h4M7 16h4M15 12h2v4h-2z"/>',
+    page: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h4"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    heart: '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+    printer: '<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>',
+    qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6M16 20h.01"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+    alert: '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>'
+  };
+  function withIcon(e, key, words) {
+    var s = document.createElement("span"); s.className = "icow";
+    s.innerHTML = '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[key] + "</svg>";
+    e.appendChild(s.firstChild);
+    if (words) e.appendChild(document.createTextNode(" " + words));
+    return e;
+  }
+
   // ----- Print specs. Sizes are in pixels at 96 to the inch: side one, then side two when it differs. -----
   var SPECS = {
     postcard: { name: "Postcard", sides: ["front", "back"], pick: 2, sizes: [["4 x 6 in", 576, 384], ["5 x 7 in", 672, 480], ["6 x 9 in", 864, 576], ["6 x 11 in", 1056, 576]], papers: ["16pt gloss cover (thick and shiny)", "16pt matte cover (thick, no shine)", "14pt gloss cover", "14pt uncoated cover (easy to write on)"] },
@@ -857,33 +888,33 @@
   };
   // ----- Campaign builder: pick the kind of campaign, how many deployments, then drag items from the menu into each one. -----
   var ITEMS = {
-    postcard: { name: "Postcard", icon: "✉", kind: "mail", note: "Two sides, no envelope. Fastest and lowest cost." },
-    letter: { name: "Letter", icon: "📄", kind: "mail", note: "A personal letter in an envelope." },
-    mailer: { name: "Folded mailer", icon: "📰", kind: "mail", note: "A tri-fold with room for more story." },
-    kit: { name: "Promo kit", icon: "🎁", kind: "kit", note: "A branded box with promo items inside." },
-    email: { name: "Offer email", icon: "@", kind: "email", note: "Shares your offer. Its job follows the deployment." },
-    remindem: { name: "Reminder email", icon: "⏰", kind: "email", role: "remind", note: "A friendly nudge about your offer." },
-    lastem: { name: "Last-chance email", icon: "⌛", kind: "email", role: "last", note: "Your offer ends soon." },
-    newsem: { name: "Newsletter email", icon: "📰", kind: "email", role: "news", note: "Helpful tips or news, plus your offer." },
-    inviteem: { name: "Event invite email", icon: "🎉", kind: "email", role: "invite", note: "Invites people to an event or open house." },
-    purl: { name: "pURL landing page", icon: "🔗", kind: "page", key: "lp", max: 3, note: "A personal page for each person, greeting them by name. QR codes and email buttons open it." },
-    confirm: { name: "Confirmation page", icon: "✅", kind: "page", key: "ty", max: 1, note: "Shows right after they fill out the form." },
-    cfem: { name: "Confirmation email", icon: "📩", kind: "auto", key: "cfem", max: 1, note: "Sends right away when someone responds: fills out the pURL form, calls, visits or uses their code." },
-    tyem: { name: "Thank-you email", icon: "💛", kind: "auto", key: "tyem", max: 1, note: "Sends after they visit or buy." },
-    ownem: { name: "Upload my own email (HTML)", icon: "📤", kind: "email", own: "html", placed: "Your own email", note: "Already have an email? Upload its HTML file and MailMind uses it as is." },
-    ownlp: { name: "Upload my own landing page (HTML)", icon: "📤", kind: "page", key: "lp", max: 3, own: "html", placed: "Your own landing page", note: "Already have a pURL page? Upload its HTML file and MailMind uses it as is." },
-    ownpc: { name: "Upload my own print artwork", icon: "📤", kind: "mail", own: "print", placed: "Your print artwork", note: "Already have print-ready artwork? Upload a PDF or images of the front and back. MailMind checks the size against USPS rules for standard mail." }
+    postcard: { name: "Postcard", icon: "postcard", kind: "mail", note: "Two sides, no envelope. Fastest and lowest cost." },
+    letter: { name: "Letter", icon: "letter", kind: "mail", note: "A personal letter in an envelope." },
+    mailer: { name: "Folded mailer", icon: "folded", kind: "mail", note: "Folds in three, with room for more story." },
+    kit: { name: "Promo kit", icon: "gift", kind: "kit", note: "A branded box with promo items inside." },
+    email: { name: "Offer email", icon: "email", kind: "email", note: "Shares your offer. Its message follows the job you pick for the mailing." },
+    remindem: { name: "Reminder email", icon: "bell", kind: "email", role: "remind", note: "A friendly nudge about your offer." },
+    lastem: { name: "Last-chance email", icon: "clock", kind: "email", role: "last", note: "Your offer ends soon." },
+    newsem: { name: "Newsletter email", icon: "news", kind: "email", role: "news", note: "Helpful tips or news, plus your offer." },
+    inviteem: { name: "Event invite email", icon: "monthly", kind: "email", role: "invite", note: "Invites people to an event or open house." },
+    purl: { name: "Personal web page", icon: "page", kind: "page", key: "lp", max: 3, note: "A page for each person that greets them by name. QR codes and email buttons open it." },
+    confirm: { name: "Confirmation page", icon: "check", kind: "page", key: "ty", max: 1, note: "Shows right after they fill out the form." },
+    cfem: { name: "Confirmation email", icon: "mail", kind: "auto", key: "cfem", max: 1, note: "Sends right away when someone responds: fills out the form on their page, calls, visits or uses their code." },
+    tyem: { name: "Thank-you email", icon: "heart", kind: "auto", key: "tyem", max: 1, note: "Sends after they visit or buy." },
+    ownem: { name: "Upload my own email (HTML)", icon: "upload", kind: "email", own: "html", placed: "Your own email", note: "Already have an email? Upload its HTML file and MailMind uses it as is." },
+    ownlp: { name: "Upload my own web page (HTML)", icon: "upload", kind: "page", key: "lp", max: 3, own: "html", placed: "Your own web page", note: "Already have a web page? Upload its HTML file and MailMind uses it as is." },
+    ownpc: { name: "Upload my own print artwork", icon: "upload", kind: "mail", own: "print", placed: "Your print artwork", note: "Already have finished artwork? Upload a PDF or images of the front and back. MailMind checks the size against USPS rules for standard mail." }
   };
   var MAILSET = ["postcard", "letter", "mailer", "kit", "ownpc"], EMAILSET = ["email", "remindem", "lastem", "newsem", "inviteem", "ownem"], PAGESET = ["purl", "ownlp", "confirm", "cfem", "tyem"];
   var MODES = { mail: MAILSET.concat(PAGESET), both: MAILSET.concat(EMAILSET, PAGESET), email: EMAILSET.concat(PAGESET) };
   var GROUPS = [["Printed pieces", MAILSET], ["Web & email: emails", EMAILSET], ["Web & email: pages and auto-replies", PAGESET]];
   // The menu has two folding groups with small tiles, so it fits on screen and stays in view while you scroll.
   var MENU_GROUPS = [
-    { key: "print", icon: "🖨️", name: "Printed pieces", subs: [["", MAILSET]] },
-    { key: "web", icon: "🌐", name: "Web & email", subs: [["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]] }
+    { key: "print", icon: "printer", name: "Printed pieces", subs: [["", MAILSET]] },
+    { key: "web", icon: "page", name: "Web & email", subs: [["Emails", EMAILSET], ["Pages and auto-replies", PAGESET]] }
   ];
   var menuOpen = { print: true, web: true };
-  var SHORT = { postcard: "Postcard", letter: "Letter", mailer: "Folded mailer", kit: "Promo kit", email: "Offer email", remindem: "Reminder", lastem: "Last chance", newsem: "Newsletter", inviteem: "Event invite", ownem: "Upload email", ownpc: "Upload artwork", purl: "pURL page", ownlp: "Upload page", confirm: "Confirm page", cfem: "Confirm email", tyem: "Thank-you" };
+  var SHORT = { postcard: "Postcard", letter: "Letter", mailer: "Folded mailer", kit: "Promo kit", email: "Offer email", remindem: "Reminder", lastem: "Last chance", newsem: "Newsletter", inviteem: "Event invite", ownem: "Upload email", ownpc: "Upload artwork", purl: "Personal page", ownlp: "Upload page", confirm: "Confirm page", cfem: "Confirm email", tyem: "Thank-you" };
   try { var mo = JSON.parse(localStorage.getItem("mailmind-menu") || "null"); if (mo) menuOpen = mo; } catch (e) {}
   var ROLE_NAMES = { intro: "Introduce the offer", remind: "Friendly reminder", proof: "Why choose us", last: "Last chance", news: "Newsletter", invite: "Event invite" };
   // Uploaded HTML: each "own" item in a deployment carries a token (ownem:3) that points to its file.
@@ -1021,7 +1052,7 @@
       });
     });
     // Every email button opens a landing page, so a campaign with emails always gets one.
-    if (count("email") && !n.lp) out.push({ k: "lp", day: 0, role: "intro", type: "page", item: "purl", dep: 0, name: "pURL landing page 1", auto: true });
+    if (count("email") && !n.lp) out.push({ k: "lp", day: 0, role: "intro", type: "page", item: "purl", dep: 0, name: "Personal web page 1", auto: true });
     return out;
   }
   function namesNow() { var m = {}; keyed().forEach(function (x) { m[x.k] = x; }); return m; }
@@ -1043,9 +1074,9 @@
     return r;
   }
   function canAdd(it, d) {
-    if (FOLLOWS.indexOf(base(it)) > -1 && !hasPurl()) return "Add a pURL landing page first. The " + ITEMS[base(it)].name.toLowerCase() + " comes with the pURL, because it answers the pURL's form.";
-    if (MODES[mode()].indexOf(it) < 0) return "That is not part of a " + (mode() === "email" ? "email only" : "mail only") + " campaign. Change the campaign type in step 1 to add it.";
-    if (d.items.length >= MAX_PER_DEP) return "A deployment can hold up to " + MAX_PER_DEP + " items.";
+    if (FOLLOWS.indexOf(base(it)) > -1 && !hasPurl()) return "Add a personal web page first. The " + ITEMS[base(it)].name.toLowerCase() + " shows after someone fills out the form on that page.";
+    if (MODES[mode()].indexOf(it) < 0) return "That is not part of a " + (mode() === "email" ? "email only" : "mail only") + " campaign. Change your answer to \"What kind of campaign?\" to add it.";
+    if (d.items.length >= MAX_PER_DEP) return "A mailing can hold up to " + MAX_PER_DEP + " items.";
     if (ITEMS[base(it)].max && countItem(it) >= ITEMS[base(it)].max) return ITEMS[base(it)].max === 1 ? "Your campaign already has a " + ITEMS[base(it)].name.toLowerCase() + ". One is all you need." : "A campaign can have up to " + ITEMS[base(it)].max + " of these.";
     if (count(ITEMS[base(it)].kind) >= MAX_EACH) return "A campaign can have up to " + MAX_EACH + " of each kind.";
     return "";
@@ -1054,11 +1085,11 @@
     var d = plan.deps[i], why = canAdd(it, d), msg = document.getElementById("flow-msg");
     if (why) { msg.textContent = why; return; }
     var tok = ITEMS[base(it)].own && it.indexOf(":") < 0 ? it + ":" + (++ownSeq) : it;
-    d.items.push(tok); msg.textContent = ITEMS[base(it)].name + " added to deployment " + (i + 1) + "." + (ITEMS[base(it)].own === "print" ? " Now choose your artwork file." : ITEMS[base(it)].own ? " Now choose its HTML file." : "");
+    d.items.push(tok); msg.textContent = (ITEMS[base(it)].placed || ITEMS[base(it)].name) + " added to mailing " + (i + 1) + "." + (ITEMS[base(it)].own === "print" ? " Now choose your artwork file." : ITEMS[base(it)].own ? " Now choose its HTML file." : "");
     refresh();
   }
   function refresh() {
-    if (stripFollows()) setTimeout(function () { document.getElementById("flow-msg").textContent = "Without a pURL, the confirmation page was removed too: it shows after the pURL's form. Your confirmation and thank-you emails stay, and go out when someone responds by calling, visiting or using their code."; }, 0);
+    if (stripFollows()) setTimeout(function () { document.getElementById("flow-msg").textContent = "Without a personal web page, the confirmation page was removed too: it shows after the form on that page. Your confirmation and thank-you emails stay, and go out when someone responds by calling, visiting or using their code."; }, 0);
     try { localStorage.setItem("mailmind-plan", JSON.stringify({ mode: mode(), gap: document.getElementById("dep-gap").value, deps: plan.deps, purlQr: plan.purlQr, purlBtn: plan.purlBtn })); } catch (e) {}
     // Everything is drawn again, so keep the deployment you are working on where it was on the screen.
     var cards = document.querySelectorAll("#deps > .dep"), at = -1, was = 0;
@@ -1111,13 +1142,13 @@
     // Take the generated pURLs out of every deployment except the first, then put them where versionDeps says.
     plan.deps.forEach(function (d, i) { if (i !== first) d.items = d.items.filter(function (x) { return base(x) !== "purl"; }); });
     keepAt.forEach(function (num) { var d = plan.deps[num - 1]; if (!d.items.some(function (x) { return ITEMS[base(x)].key === "lp"; })) d.items.push("purl"); });
-    document.getElementById("flow-msg").textContent = want === 1 ? "One pURL version for the whole campaign." : want + " pURL versions: each deployment's touches point to its own version, or the latest one before it.";
+    document.getElementById("flow-msg").textContent = want === 1 ? "One personal web page for the whole campaign." : want + " versions of the personal web page: each mailing opens its own version, or the latest one before it.";
     refresh();
   }
   function purlText() {
     if (!hasPurl()) return "No pURL in this campaign: do not add a QR code, «Personalized QR Code» box or pURL web address anywhere. Use the phone number, address or website as the call to action. There is no landing page form, so the confirmation and thank-you emails go out when someone responds another way (calls, visits, or uses their «Unique Promo Code»): never mention a form.";
     var n = purlVersions(), print = hasPrint(), mail = count("email") > 0;
-    var t = (print ? (purlQr() ? "Every printed piece shows the «Personalized QR Code» box that opens the pURL. Do not print a pURL web address on mail pieces." : "Do not put a QR code, «Personalized QR Code» box or pURL web address on any printed piece; use the phone number or address as the call to action.") + " " : "")
+    var t = "The pURL is the personal web page. " + (print ? (purlQr() ? "Every printed piece shows the «Personalized QR Code» box that opens the pURL. Do not print a pURL web address on mail pieces." : "Do not put a QR code, «Personalized QR Code» box or pURL web address on any printed piece; use the phone number or address as the call to action.") + " " : "")
       + (mail ? (purlBtn() ? "Every email has a clear button linking to the pURL." : "Do not link emails to the pURL; use the phone number or address as the call to action.") : "");
     return t + (n > 1 ? " The campaign has " + n + " pURL versions; each touch points to the version in its own deployment or the latest one before it." : " There is one pURL for the whole campaign.");
   }
@@ -1125,7 +1156,7 @@
     var lab = el("label", "purl-f"), cb = document.createElement("input");
     cb.type = "checkbox"; cb.checked = hasItem(f[0]);
     cb.addEventListener("change", function () { setFollow(f[0], cb.checked); });
-    var tx = el("span", ""); tx.appendChild(el("b", "", ITEMS[f[0]].icon + " " + ITEMS[f[0]].name)); tx.appendChild(el("small", "", f[1] + " Recommended."));
+    var tx = el("span", ""); tx.appendChild(withIcon(el("b", ""), ITEMS[f[0]].icon, ITEMS[f[0]].name)); tx.appendChild(el("small", "", f[1] + " Recommended."));
     lab.appendChild(cb); lab.appendChild(tx); return lab;
   }
   function drawPurl() {
@@ -1133,23 +1164,23 @@
     box.hidden = !path;
     box.innerHTML = "";
     if (!path) return;
-    var h = el("h3", "sub", ""); h.appendChild(el("span", "ti page", "🔗")); h.appendChild(document.createTextNode(" pURL landing page"));
+    var h = el("h3", "sub", ""); h.appendChild(withIcon(el("span", "ti page"), "page")); h.appendChild(document.createTextNode(" Personal web page"));
     box.appendChild(h);
     if (!hasPurl()) {
-      box.appendChild(el("p", "filehint", "A pURL is a personal web page for each person, with their name, your offer and a short form. A confirmation page needs one, because it shows after the form is sent."));
-      var add = el("button", "btn ghost small", "+ Add a pURL to deployment 1"); add.type = "button";
+      box.appendChild(el("p", "filehint", "Each person gets their own web page, with their name, your offer and a short form. A confirmation page needs one, because it shows after the form is sent."));
+      var add = el("button", "btn ghost small", "+ Add a personal web page to mailing 1"); add.type = "button";
       add.addEventListener("click", function () { addTo(0, "purl"); });
       box.appendChild(add);
-      box.appendChild(el("b", "purl-q", "No pURL? You can still reply when someone responds"));
+      box.appendChild(el("b", "purl-q", "No web page? You can still reply when someone responds"));
       box.appendChild(el("p", "filehint", "These go out when someone calls, visits or uses their promo code."));
       var fl0 = el("div", "purl-follows");
       [["cfem", "Sends right after they respond, so they know you got it."], ["tyem", "Sends after they visit or buy."]].forEach(function (f) { fl0.appendChild(followBox(f)); });
       box.appendChild(fl0);
       return;
     }
-    if (!lpItems().length) box.appendChild(el("p", "filehint", "Your email buttons open a pURL landing page, so one is included automatically."));
+    if (!lpItems().length) box.appendChild(el("p", "filehint", "Your email buttons open a personal web page, so one is included automatically."));
     // 1. What comes with it
-    box.appendChild(el("b", "purl-q", "What comes with your pURL?"));
+    box.appendChild(el("b", "purl-q", "What comes with the page?"));
     var fl = el("div", "purl-follows");
     [["confirm", "Shows right after someone fills out the form."], ["cfem", "Sends right away, so they know you got it."], ["tyem", "Sends after they visit or buy."]].forEach(function (f) { fl.appendChild(followBox(f)); });
     box.appendChild(fl);
@@ -1157,7 +1188,7 @@
     var vrow = el("label", "purl-v"), vs = document.createElement("select"), nv = purlVersions();
     vrow.appendChild(el("b", "purl-q", "How many versions?"));
     [1, 2, 3].forEach(function (k) {
-      var o = el("option", "", k === 1 ? "1 version: one page for the whole campaign" : k + " versions: a new page at deployments " + andList(versionDeps(k))); o.value = k;
+      var o = el("option", "", k === 1 ? "1 version: one page for the whole campaign" : k + " versions: a new page at mailings " + andList(versionDeps(k))); o.value = k;
       if (k > plan.deps.length) o.disabled = true;
       if (k === nv) o.selected = true; vs.appendChild(o);
     });
@@ -1165,16 +1196,16 @@
     vrow.appendChild(vs); box.appendChild(vrow);
     // 3. How touches point to it: QR codes on printed pieces, link buttons in emails.
     var sw = [];
-    if (hasPrint()) sw.push(["purlQr", purlQr(), "📱 QR code on every printed piece", "Recommended. People scan it to open their pURL."]);
-    if (count("email")) sw.push(["purlBtn", purlBtn(), "🔗 Link in every email", "Recommended. A button that opens their pURL."]);
+    if (hasPrint()) sw.push(["purlQr", purlQr(), "QR code on every printed piece", "Recommended. People scan it to open their page.", "qr"]);
+    if (count("email")) sw.push(["purlBtn", purlBtn(), "Button in every email", "Recommended. People tap it to open their page.", "link"]);
     if (sw.length) {
-      box.appendChild(el("b", "purl-q", nv === 1 ? "Point every touch to your pURL?" : "Point every touch to its pURL?"));
+      box.appendChild(el("b", "purl-q", "How do people get to their page?"));
       var lr = el("div", "purl-follows");
       sw.forEach(function (o) {
         var lab = el("label", "purl-f"), cb = document.createElement("input");
         cb.type = "checkbox"; cb.checked = o[1];
         cb.addEventListener("change", function () { plan[o[0]] = cb.checked; refresh(); });
-        var tx = el("span", ""); tx.appendChild(el("b", "", o[2])); tx.appendChild(el("small", "", o[3]));
+        var tx = el("span", ""); tx.appendChild(withIcon(el("b", ""), o[4], o[2])); tx.appendChild(el("small", "", o[3]));
         lab.appendChild(cb); lab.appendChild(tx); lr.appendChild(lab);
       });
       box.appendChild(lr);
@@ -1183,7 +1214,7 @@
   // ----- Map view: the same deployments drawn as a flow, with a "Did they respond?" decision after each drop. -----
   var view = "list";
   try { view = localStorage.getItem("mailmind-view") === "map" ? "map" : "list"; } catch (e) {}
-  var STOP_SHORT = { all: "Stop all touches", reminders: "Skip reminders only", track: "Switch to a responder track", none: "Keep sending everything" };
+  var STOP_SHORT = { all: "Stop everything for them", reminders: "Skip reminders only", track: "Switch to a follow-up plan", none: "Keep sending everything" };
   function setView(v) {
     view = v === "map" ? "map" : "list";
     try { localStorage.setItem("mailmind-view", view); } catch (e) {}
@@ -1200,25 +1231,25 @@
       lab.appendChild(sel); box.appendChild(lab);
     }
     var auto = [];
-    if (hasItem("cfem")) auto.push("📩 Confirmation email (right away)");
-    if (hasItem("tyem")) auto.push("💛 Thank-you email (after they visit or buy)");
+    if (hasItem("cfem")) auto.push("Confirmation email (right away)");
+    if (hasItem("tyem")) auto.push("Thank-you email (after they visit or buy)");
     if (rule === "all") {
-      box.appendChild(el("b", "", "🛑 Stop: no more drops for them"));
-      if (first) box.appendChild(el("p", "", auto.length ? "They still get your " + auto.map(function (a) { return a.replace(/^(\S+) C/, "$1 c").replace(/^(\S+) T/, "$1 t"); }).join(" and ") + "." : "Add a confirmation email so they hear back right away."));
+      box.appendChild(el("b", "", "Stop: nothing more goes to them"));
+      if (first) box.appendChild(el("p", "", auto.length ? "They still get your " + auto.map(function (a) { return a.charAt(0).toLowerCase() + a.slice(1); }).join(" and ") + "." : "Add a confirmation email so they hear back right away."));
     } else if (rule === "reminders") {
-      box.appendChild(el("b", "", "⏭️ Skip reminders and last-chance touches"));
-      if (first) box.appendChild(el("p", "", "Other drops, like newsletters and invites, still go to them."));
+      box.appendChild(el("b", "", "Skip reminder and last-chance pieces"));
+      if (first) box.appendChild(el("p", "", "Other pieces, like newsletters and invites, still go to them."));
     } else if (rule === "track") {
-      if (!first) { box.appendChild(el("b", "", "↗ Joins the responder track")); return box; }
-      box.appendChild(el("b", "", "🔀 Responder track"));
+      if (!first) { box.appendChild(el("b", "", "Moves to the follow-up plan")); return box; }
+      box.appendChild(el("b", "", "Follow-up plan"));
       var ul = el("ol", "fm-track");
       auto.forEach(function (a) { ul.appendChild(el("li", "auto", a)); });
       var r = responder();
-      (r ? r.touches : []).forEach(function (t) { ul.appendChild(el("li", "", (t.day ? "Day +" + t.day + ": " : "Right away: ") + (t.type === "email" ? "📧 " : "✉️ ") + RESP_JOBS[t.job].replace(/ \(from your note\)$/, ""))); });
+      (r ? r.touches : []).forEach(function (t) { ul.appendChild(el("li", "", (t.day ? "Day +" + t.day + ": " : "Right away: ") + (t.type === "email" ? "Email. " : "Postcard. ") + RESP_JOBS[t.job].replace(/ \(from your note\)$/, ""))); });
       box.appendChild(ul);
     }
     if (first) {
-      var ed = el("button", "fm-edit", rule === "track" ? "Edit the responder track in step 5 →" : "More choices in step 5 →"); ed.type = "button";
+      var ed = el("button", "fm-edit", rule === "track" ? "Edit the follow-up plan in step 5 →" : "More choices in step 5 →"); ed.type = "button";
       ed.addEventListener("click", function () { goStep(5); setTimeout(function () { var t = document.getElementById(rule === "track" ? "resp" : "stops"); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); });
       box.appendChild(ed);
     }
@@ -1230,7 +1261,7 @@
     li.appendChild(dia);
     var yes = el("div", "fm-yes"); yes.appendChild(el("span", "", "Yes")); li.appendChild(yes);
     li.appendChild(fmYesBox(i));
-    li.appendChild(el("span", "fm-no", last ? "No: campaign ends" : "No: on to deployment " + (i + 2)));
+    li.appendChild(el("span", "fm-no", last ? "No: campaign ends" : "No: on to mailing " + (i + 2)));
     return li;
   }
   // Called at the end of drawBuilder: in map view, puts the flow pieces between the deployment cards.
@@ -1241,18 +1272,18 @@
     document.getElementById("map-key").hidden = view !== "map";
     if (view !== "map") return;
     var cards = Array.prototype.slice.call(ol.children), n = cards.length, rule = stopRule();
-    ol.insertBefore(fmNode("fm-start", "<b>▶ Campaign starts</b><span>Day 0</span>"), cards[0] || null);
+    ol.insertBefore(fmNode("fm-start", "<b>Campaign starts</b><span>Day 0</span>"), cards[0] || null);
     cards.forEach(function (card, i) {
       var next = card.nextSibling;
-      if (rule === "none") { if (i < n - 1) ol.insertBefore(fmNode("fm-link", '<span class="fm-no">Everyone gets the next drop</span>'), next);}
+      if (rule === "none") { if (i < n - 1) ol.insertBefore(fmNode("fm-link", '<span class="fm-no">Everyone gets the next mailing</span>'), next);}
       else ol.insertBefore(fmDecision(i, i === n - 1), next);
     });
-    ol.appendChild(fmNode("fm-end", "<b>■ Campaign ends</b>"));
+    ol.appendChild(fmNode("fm-end", "<b>Campaign ends</b>"));
   }
   // The upload panel for print-ready artwork: choose files, confirm the finished size, see the USPS check.
   function artPanel(chip, tok, depIdx) {
     var f = ownFiles[tok], box = el("div", "art-box"), msg = document.getElementById("flow-msg");
-    var up = el("label", "own-up" + (f ? " has" : ""), f ? "📎 " + f.name : "📤 Choose PDF or images"), inp = document.createElement("input");
+    var up = el("label", "own-up" + (f ? " has" : ""), f ? f.name : "Choose PDF or images"), inp = document.createElement("input");
     inp.type = "file"; inp.accept = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"; inp.multiple = true; inp.hidden = true;
     up.title = f ? "Change the artwork" : "PDF: page 1 is the front, page 2 the back. Images: choose the front and back together.";
     inp.addEventListener("change", function () {
@@ -1266,7 +1297,7 @@
         ownFiles[tok] = { name: files.map(function (x) { return x.name; }).join(" + "), print: true, pages: a.pages, w: t.w, h: t.h, bleed: t.bleed, from: a.from };
         ownOrig[tok] = files;
         saveOwn();
-        msg.textContent = "Artwork added to deployment " + (depIdx + 1) + ". Check the size and the USPS note under it.";
+        msg.textContent = "Artwork added to mailing " + (depIdx + 1) + ". Check the size and the USPS note under it.";
         refresh();
       }).catch(function (err) { msg.textContent = err.message; refresh(); });
     });
@@ -1291,8 +1322,8 @@
     box.appendChild(row);
     box.appendChild(el("p", "art-from", "Read from " + f.from + (f.bleed ? ", with the 1/8 in bleed taken off" : "") + ". Change it if it doesn't match your trimmed size."));
     var c = uspsCheck(f.w, f.h);
-    box.appendChild(el("p", "usps " + c.level, (c.level === "ok" ? "✅ " : c.level === "warn" ? "⚠️ " : "⛔ ") + c.text));
-    if (!(f.pages && f.pages[1])) box.appendChild(el("p", "usps bad", "⛔ Add the back (address side) too: a 2-page PDF, or choose both images together."));
+    box.appendChild(withIcon(el("p", "usps " + c.level), c.level === "ok" ? "check" : "alert", c.text));
+    if (!(f.pages && f.pages[1])) box.appendChild(withIcon(el("p", "usps bad"), "alert", "Add the back (address side) too: a 2-page PDF, or choose both images together."));
     var tips = el("details", "art-tips");
     tips.appendChild(el("summary", "", "USPS checklist for the address side"));
     var ul = el("ul");
@@ -1302,8 +1333,8 @@
   }
   function artProblem(m) {
     var f = ownFiles[m.own];
-    if (!f) return "Choose the artwork for " + m.name + " in deployment " + (m.dep + 1) + ", or remove it.";
-    if (!(f.pages && f.pages[1])) return "Add the back (address side) of " + m.name + " in deployment " + (m.dep + 1) + ".";
+    if (!f) return "Choose the artwork for " + m.name + " in mailing " + (m.dep + 1) + ", or remove it.";
+    if (!(f.pages && f.pages[1])) return "Add the back (address side) of " + m.name + " in mailing " + (m.dep + 1) + ".";
     var c = uspsCheck(f.w, f.h);
     if (c.level === "bad") return m.name + ": " + c.text;
     return "";
@@ -1318,11 +1349,11 @@
     MENU_GROUPS.forEach(function (g) {
       var ups = [];
       var subs = g.subs.map(function (sb) { return [sb[0], sb[1].filter(function (it) { if (MODES[mode()].indexOf(it) < 0) return false; if (ITEMS[it].own) { ups.push(it); return false; } return true; })]; }).filter(function (sb) { return sb[1].length; });
-      if (ups.length) subs.push(["📤 Already have your own? Upload it", ups, "own"]);
+      if (ups.length) subs.push(["Already have your own? Upload it", ups, "own"]);
       if (!subs.length) return;
       var n = subs.reduce(function (a, sb) { return a + sb[1].length; }, 0);
       var box = document.createElement("details"); box.className = "mgroup " + g.key; box.open = menuOpen[g.key] !== false;
-      var sum = el("summary", "", ""); sum.appendChild(el("span", "mg-ic", g.icon)); sum.appendChild(el("b", "", g.name)); sum.appendChild(el("span", "mg-n", String(n)));
+      var sum = el("summary", "", ""); sum.appendChild(withIcon(el("span", "mg-ic"), g.icon)); sum.appendChild(el("b", "", g.name)); sum.appendChild(el("span", "mg-n", String(n)));
       box.appendChild(sum);
       box.addEventListener("toggle", function () { menuOpen[g.key] = box.open; try { localStorage.setItem("mailmind-menu", JSON.stringify(menuOpen)); } catch (e) {} });
       subs.forEach(function (sb) {
@@ -1336,9 +1367,9 @@
     function menuItem(it, into) {
       var locked = FOLLOWS.indexOf(base(it)) > -1 && !hasPurl();
       var c = el("div", "menu-item mtile " + ITEMS[base(it)].kind + (ITEMS[base(it)].own ? " own" : "") + (locked ? " locked" : ""));
-      c.draggable = true; c.tabIndex = 0; c.title = locked ? "Comes with a pURL landing page. Add a pURL first." : ITEMS[base(it)].note;
-      c.setAttribute("aria-label", ITEMS[base(it)].name + ": " + ITEMS[base(it)].note + " Drag into a deployment, or press Enter to add it to deployment 1.");
-      c.appendChild(el("span", "ti " + ITEMS[base(it)].kind, ITEMS[base(it)].icon));
+      c.draggable = true; c.tabIndex = 0; c.title = locked ? "Shows after the form on the personal web page. Add that page first." : ITEMS[base(it)].note;
+      c.setAttribute("aria-label", ITEMS[base(it)].name + ": " + ITEMS[base(it)].note + " Drag into a mailing, or press Enter to add it to mailing 1.");
+      c.appendChild(withIcon(el("span", "ti " + ITEMS[base(it)].kind), ITEMS[base(it)].icon));
       c.appendChild(el("b", "", SHORT[base(it)] || ITEMS[base(it)].name));
       c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "new:" + it); e.dataTransfer.effectAllowed = "copy"; });
       c.addEventListener("keydown", function (e) { if (e.key === "Enter") addTo(0, it); });
@@ -1352,17 +1383,17 @@
       dayAt += i ? Math.max(0, Math.min(120, Math.round(Number(d.gap) || 0))) : 0;
       var li = el("li", "dep" + (d.items.length ? "" : " empty"));
       var head = el("div", "dep-head");
-      head.appendChild(el("b", "dep-title", "Deployment " + (i + 1)));
+      head.appendChild(el("b", "dep-title", "Mailing " + (i + 1)));
       if (i === 0) head.appendChild(el("span", "dep-day", "Day 0: the campaign starts"));
       else {
         var gl = el("label", "gap"), gap = document.createElement("input");
-        gap.type = "number"; gap.min = "0"; gap.max = "120"; gap.value = d.gap; gap.setAttribute("aria-label", "Days after deployment " + i);
+        gap.type = "number"; gap.min = "0"; gap.max = "120"; gap.value = d.gap; gap.setAttribute("aria-label", "Days after mailing " + i);
         gap.addEventListener("change", function () { d.gap = gap.value; refresh(); });
         gl.appendChild(gap); gl.appendChild(document.createTextNode(" days after #" + i + " · day " + dayAt));
         head.appendChild(gl);
       }
       var role = document.createElement("select");
-      role.setAttribute("aria-label", "What job does deployment " + (i + 1) + " do?");
+      role.setAttribute("aria-label", "What job does mailing " + (i + 1) + " do?");
       Object.keys(ROLE_NAMES).forEach(function (k) { var o = el("option", "", ROLE_NAMES[k]); o.value = k; if (k === d.role) o.selected = true; role.appendChild(o); });
       role.addEventListener("change", function () { d.role = role.value; d.roleSet = true; refresh(); });
       head.appendChild(role);
@@ -1372,10 +1403,10 @@
       d.items.forEach(function (it, n) {
         var chip = el("span", "dep-chip " + ITEMS[base(it)].kind);
         chip.draggable = true;
-        chip.appendChild(el("span", "", ITEMS[base(it)].icon + " " + (ITEMS[base(it)].placed || ITEMS[base(it)].name) + (ITEMS[base(it)].kind === "auto" ? " (automatic)" : "")));
+        chip.appendChild(withIcon(el("span", ""), ITEMS[base(it)].icon, (ITEMS[base(it)].placed || ITEMS[base(it)].name) + (ITEMS[base(it)].kind === "auto" ? " (automatic)" : "")));
         if (ITEMS[base(it)].own === "print") { chip.className += " art"; artPanel(chip, it.split(":")[1], i); }
         else if (ITEMS[base(it)].own) {
-          var tok = it.split(":")[1], f = ownFiles[tok], up = el("label", "own-up" + (f ? " has" : ""), f ? "📎 " + f.name : "📤 Choose HTML file"), inp = document.createElement("input");
+          var tok = it.split(":")[1], f = ownFiles[tok], up = el("label", "own-up" + (f ? " has" : ""), f ? f.name : "Choose HTML file"), inp = document.createElement("input");
           inp.type = "file"; inp.accept = ".html,.htm,text/html"; inp.hidden = true;
           up.title = f ? "Change the HTML file" : "Choose the HTML file";
           inp.addEventListener("change", function () {
@@ -1394,7 +1425,7 @@
           });
           up.appendChild(inp); chip.appendChild(up);
         }
-        var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + ITEMS[base(it)].name + " from deployment " + (i + 1));
+        var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove " + ITEMS[base(it)].name + " from mailing " + (i + 1));
         x.addEventListener("click", function () { d.items.splice(n, 1); refresh(); });
         chip.appendChild(x);
         chip.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", "move:" + i + ":" + n); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
@@ -1407,7 +1438,7 @@
         var allowed = [].concat.apply([], grp[2]).filter(function (it) { return MODES[mode()].indexOf(it) > -1; });
         if (!allowed.length) return;
         var pick = document.createElement("select"); pick.className = "add-" + grp[0];
-        pick.setAttribute("aria-label", grp[1].replace(/^\S+ /, "") + " to deployment " + (i + 1));
+        pick.setAttribute("aria-label", grp[1].replace(/^\S+ /, "") + " to mailing " + (i + 1));
         var first = el("option", "", grp[1]); first.value = ""; pick.appendChild(first);
         var upl = [];
         grp[2].forEach(function (set, k) {
@@ -1415,11 +1446,11 @@
           if (!list.length) return;
           var parent = pick;
           if (grp[2].length > 1) { parent = document.createElement("optgroup"); parent.label = k ? "Pages and auto-replies" : "Emails"; pick.appendChild(parent); }
-          list.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; parent.appendChild(o); });
+          list.forEach(function (it) { var o = el("option", "", ITEMS[it].name); o.value = it; parent.appendChild(o); });
         });
         if (upl.length) {
-          var og = document.createElement("optgroup"); og.label = "📤 Already have your own? Upload it"; pick.appendChild(og);
-          upl.forEach(function (it) { var o = el("option", "", ITEMS[it].icon + " " + ITEMS[it].name); o.value = it; og.appendChild(o); });
+          var og = document.createElement("optgroup"); og.label = "Already have your own? Upload it"; pick.appendChild(og);
+          upl.forEach(function (it) { var o = el("option", "", ITEMS[it].name); o.value = it; og.appendChild(o); });
         }
         pick.addEventListener("change", function () { if (pick.value) addTo(i, pick.value); });
         adds.appendChild(pick);
@@ -1435,7 +1466,7 @@
         else if (p[0] === "move") {
           var from = plan.deps[Number(p[1])], idx = Number(p[2]);
           if (!from || from === d || !from.items[idx]) return;
-          if (d.items.length >= MAX_PER_DEP) { document.getElementById("flow-msg").textContent = "A deployment can hold up to " + MAX_PER_DEP + " items."; return; }
+          if (d.items.length >= MAX_PER_DEP) { document.getElementById("flow-msg").textContent = "A mailing can hold up to " + MAX_PER_DEP + " items."; return; }
           d.items.push(from.items.splice(idx, 1)[0]); refresh();
         }
       });
@@ -1457,19 +1488,19 @@
       var dot = el("div", "fl-dot " + main);
       dot.style.left = (plan.deps.length === 1 ? 50 : (days[i] / last) * 100) + "%";
       dot.appendChild(el("span", "fl-ic", String(i + 1)));
-      dot.appendChild(el("span", "fl-lab", d.items.map(function (x) { return ITEMS[base(x)].icon; }).join(" ") || "empty"));
+      var lab = el("span", "fl-lab", d.items.length ? undefined : "empty"); d.items.forEach(function (x) { withIcon(lab, ITEMS[base(x)].icon); }); dot.appendChild(lab);
       dot.appendChild(el("span", "fl-day", "Day " + days[i]));
       track.appendChild(dot);
     });
     var tips = document.getElementById("flow-tips"), out = [];
     plan.deps.forEach(function (d, i) {
       var names = d.items.map(function (x) { return ITEMS[base(x)].name.toLowerCase(); });
-      if (!names.length) { out.push("Deployment " + (i + 1) + " is empty. Add something to it, or lower the number of deployments."); return; }
+      if (!names.length) { out.push("Mailing " + (i + 1) + " is empty. Add something to it, or lower the number of mailings."); return; }
       var what = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
-      out.push("Deployment " + (i + 1) + " (day " + days[i] + "): " + what + ". Job: " + ROLE_NAMES[d.role].toLowerCase() + ".");
+      out.push("Mailing " + (i + 1) + " (day " + days[i] + "): " + what + ". Job: " + ROLE_NAMES[d.role].toLowerCase() + ".");
     });
-    if (count("email") && !countItem("purl")) out.push("Your emails need a page to link to, so a pURL landing page is added for you. Add one yourself to choose its deployment.");
-    if (countItem("purl") || countItem("confirm") || countItem("cfem") || countItem("tyem")) out.push("Pages go live on their deployment day. The confirmation email sends the moment someone fills out the form, and the thank-you email after they visit or buy.");
+    if (count("email") && !countItem("purl")) out.push("Your emails need a page to link to, so a personal web page is added for you. Add one yourself to choose which mailing it goes with.");
+    if (countItem("purl") || countItem("confirm") || countItem("cfem") || countItem("tyem")) out.push("Pages go live on the day of their mailing. The confirmation email sends the moment someone fills out the form, and the thank-you email after they visit or buy.");
     if (count("email") && hasPrint()) out.push("Mail and email together: an email a few days after a mail piece catches people while your offer is still fresh.");
     if (pieceIds().length > 14) out.push("Heads-up: this campaign has " + (pieceIds().length - 1) + " designs to make, so building it can take 15 minutes or more. Keep the page open while it works.");
     tips.innerHTML = "";
@@ -1494,13 +1525,6 @@
   document.getElementById("dep-clear").addEventListener("click", function () { plan.deps.forEach(function (d) { d.items = []; }); refresh(); });
   Array.prototype.forEach.call(form.elements.kititem, function (c) { c.addEventListener("change", function () { drawSchedule(); }); });
   // Step 4 shows five ready-made plans. Everything else waits behind Customize, which edits the plan that is picked.
-  var ICONS = {
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-    series: '<path d="M7 5V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1"/><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M3 11l7 5 7-5"/>',
-    full: '<rect x="2" y="4" width="13" height="10" rx="2"/><path d="M2 6l6.500 4.500L15 6"/><rect x="14" y="10" width="8" height="12" rx="2"/><path d="M17.500 18.500h1"/>',
-    email: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
-    monthly: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
-  };
   var TEMPLATES = [
     { key: "single", name: "Single mailing", icon: "mail", note: "One postcard. The simplest way to start.", mode: "mail", gap: 14, deps: [[0, "intro", ["postcard"]]] },
     { key: "series", name: "3-mailing series", icon: "series", note: "Three postcards, two weeks apart, that build on each other.", mode: "mail", gap: 14, deps: [[0, "intro", ["postcard"]], [14, "proof", ["postcard"]], [14, "last", ["postcard"]]] },
@@ -1550,7 +1574,7 @@
     if (path === "custom") {
       var days = plan.deps.reduce(function (a, d, i) { return a + (i ? Number(d.gap) || 0 : 0); }, 0), n = allItems().filter(function (x) { return ["mail", "kit", "email"].indexOf(ITEMS[base(x)].kind) > -1; }).length;
       now.innerHTML = "<b>You're using your own plan.</b> ";
-      now.appendChild(document.createTextNode(n + (n === 1 ? " mailing or email" : " mailings and emails") + (days ? " over " + days + " days" : "") + ". Pick a plan above to start over from it."));
+      now.appendChild(document.createTextNode(n + (n === 1 ? " mail piece or email" : " mail pieces and emails") + (days ? " over " + days + " days" : "") + ". Pick a plan above to start over from it."));
     }
   }
   function applyTemplate(t) {
@@ -1651,11 +1675,11 @@
   function label(id) {
     var n = id.replace(/^[a-z]+(\d+).*$/, "$1"), side = id.slice(-1);
     if (/^re\d$/.test(id) || /^rp\d[fb]$/.test(id)) { var rt = (responder() || { touches: [] }).touches[Number(n) - 1]; if (rt) return respName(rt, n) + (id.indexOf("rp") === 0 ? " " + SPECS.postcard.sides[side === "f" ? 0 : 1] : ""); }
-    if (/^re\d$/.test(id)) return "Responder email " + n;
-    if (/^rp\d[fb]$/.test(id)) return "Responder postcard " + n + " " + SPECS.postcard.sides[side === "f" ? 0 : 1];
+    if (/^re\d$/.test(id)) return "Follow-up email " + n;
+    if (/^rp\d[fb]$/.test(id)) return "Follow-up postcard " + n + " " + SPECS.postcard.sides[side === "f" ? 0 : 1];
     if (/^(em\d+|lp\d*|ty|cfem|tyem)$/.test(id)) {
       var inf = (S && S.names && S.names[id]) || namesNow()[id], many = (S && S.names && S.names.lp2) || namesNow().lp2;
-      if (inf) return id.indexOf("lp") === 0 && !many ? MMEasy.word("Personal web page", "pURL landing page") : inf.name;
+      if (inf) return id.indexOf("lp") === 0 && !many ? "Personal web page" : inf.name;
       if (/^em/.test(id)) return "Email " + n;
     }
     if (id.indexOf("kt") === 0) return "Mail kit " + n + " " + (side === "f" ? "box lid" : "welcome card");
@@ -1710,15 +1734,15 @@
   }
   // Response suppression: who stops getting touches once they respond.
   var STOP_TEXT = {
-    all: "Stop all remaining touches for anyone who responds (scans, fills out the form or uses their code). They still get the confirmation and thank-you emails.",
-    reminders: "Stop reminder and last-chance touches for anyone who responds. Newsletters, event invites and thank-you emails still go out.",
-    none: "Keep sending every touch to everyone, even after they respond.",
-    track: "Stop the rest of the campaign for anyone who responds and switch them to a responder track."
+    all: "Stop everything else for anyone who responds (scans, fills out the form or uses their code). They still get the confirmation and thank-you emails.",
+    reminders: "Stop reminder and last-chance pieces for anyone who responds. Newsletters, event invites and thank-you emails still go out.",
+    none: "Keep sending every mail piece and email to everyone, even after they respond.",
+    track: "Stop the rest of the campaign for anyone who responds and switch them to a follow-up plan."
   };
-  var RESP_DIRS = { modify: "Modify the messaging: thank them and keep them coming back", promo: "Add another promotion", direction: "Go a different direction" };
+  var RESP_DIRS = { modify: "Change the message: thank them and keep them coming back", promo: "Give them a second offer", direction: "Try something different" };
   // The responder track is a list of touches. MailMind recommends one for the direction picked; the owner can change it.
   var RESP_JOBS = { confirm: "Confirm their response", thanks: "Say thank you", comeback: "Invite them back", offer: "Share the new offer", remind: "Remind them of the new offer", last: "Last chance on the new offer", review: "Ask for a review", loyalty: "Invite them to a loyalty club", direction: "Your new direction (from your note)", custom: "Something else (from your note)" };
-  var RESP_TYPES = { email: "📧 Email", postcard: "✉️ Postcard (direct mail)" };
+  var RESP_TYPES = { email: "Email", postcard: "Postcard" };
   var MAX_RESP = 5, respState = { custom: false, touches: [] };
   try { var rs0 = JSON.parse(localStorage.getItem("mailmind-resp") || "null"); if (rs0 && Array.isArray(rs0.touches)) respState = rs0; } catch (e) {}
   function saveResp() { try { localStorage.setItem("mailmind-resp", JSON.stringify(respState)); } catch (e) {} }
@@ -1747,7 +1771,7 @@
       .sort(function (a, b) { return a.day - b.day; });
   }
   function respWhen(d) { return d === 0 ? "Right after they respond" : d + " day" + (d === 1 ? "" : "s") + " after they respond"; }
-  function respName(t, n) { return "Responder " + (t.type === "email" ? "email " : "postcard ") + n + " (" + RESP_JOBS[t.job].replace(/ \(from your note\)$/, "").toLowerCase() + ")"; }
+  function respName(t, n) { return "Follow-up " + (t.type === "email" ? "email " : "postcard ") + n + " (" + RESP_JOBS[t.job].replace(/ \(from your note\)$/, "").toLowerCase() + ")"; }
   function responder() {
     if (stopRule() !== "track") return null;
     var touches = respTouches();
@@ -1762,23 +1786,23 @@
   function respText() {
     var r = responder();
     if (!r) return "";
-    return "Responder track: " + RESP_DIRS[r.dir] + (r.detail ? " (" + r.detail + ")" : "") + ". " + r.touches.map(function (t, i) { return respName(t, i + 1) + ", " + respWhen(t.day).toLowerCase(); }).join("; ") + ".";
+    return "Follow-up plan: " + RESP_DIRS[r.dir] + (r.detail ? " (" + r.detail + ")" : "") + ". " + r.touches.map(function (t, i) { return respName(t, i + 1) + ", " + respWhen(t.day).toLowerCase(); }).join("; ") + ".";
   }
   function drawResp() {
     var on = stopRule() === "track", dir = form.elements.respdir.value;
     document.getElementById("resp").hidden = !on;
-    document.getElementById("resp-detail-t").innerHTML = dir === "promo" ? "What is the new offer? <small>for example 15% off your next visit, or a free dessert with any entrée</small>" : dir === "direction" ? "What direction should it take? <small>for example ask for a Google review, or invite them to our loyalty club</small>" : "What should the new messages say? <small>optional</small>";
+    document.getElementById("resp-detail-t").innerHTML = dir === "promo" ? "What is the new offer? <small>for example 15% off your next visit, or a free dessert with any entrée</small>" : dir === "direction" ? "What should it say or ask for? <small>for example ask for a Google review, or invite them to our loyalty club</small>" : "What should the new messages say? <small>optional</small>";
     document.getElementById("resp-detail").placeholder = dir === "promo" ? "15% off your next visit, good for 60 days" : dir === "direction" ? "Ask for a Google review and invite them to our loyalty club" : "Thank them for coming in and invite them back for date night";
     if (!on) return;
     var list = document.getElementById("resp-list"), touches = respTouches();
     respState.touches = touches;
-    document.getElementById("resp-badge").textContent = respState.custom ? "✏️ Customized" : "✨ Recommended for you";
+    document.getElementById("resp-badge").textContent = respState.custom ? "Changed by you" : "Recommended for you";
     document.getElementById("resp-badge").className = "resp-badge" + (respState.custom ? " custom" : "");
     document.getElementById("resp-reset").hidden = !respState.custom;
     document.getElementById("resp-add").disabled = touches.length >= MAX_RESP;
     list.innerHTML = "";
     // Automatic pieces already in the campaign also go to responders, so they are shown first.
-    [["cfem", "📩 Confirmation email", "Right after they respond", "already in your campaign"], ["tyem", "💛 Thank-you email", "After they visit or buy", "already in your campaign"]].forEach(function (a) {
+    [["cfem", "Confirmation email", "Right after they respond", "already in your campaign"], ["tyem", "Thank-you email", "After they visit or buy", "already in your campaign"]].forEach(function (a) {
       if (!hasItem(a[0])) return;
       var li = el("li", "resp-t fixed");
       li.appendChild(el("span", "rt-when", a[2])); li.appendChild(el("b", "", a[1])); li.appendChild(el("span", "rt-note", "✓ " + a[3]));
@@ -1787,13 +1811,13 @@
     touches.forEach(function (t, i) {
       var li = el("li", "resp-t");
       var day = document.createElement("input"); day.type = "number"; day.min = "0"; day.max = "180"; day.value = t.day;
-      day.setAttribute("aria-label", "Days after they respond, touch " + (i + 1));
+      day.setAttribute("aria-label", "Days after they respond, follow-up " + (i + 1));
       var dl = el("label", "rt-day"); dl.appendChild(day); dl.appendChild(document.createTextNode(t.day === 0 ? " days (right away)" : " days after"));
-      var type = document.createElement("select"); type.setAttribute("aria-label", "How touch " + (i + 1) + " is sent");
+      var type = document.createElement("select"); type.setAttribute("aria-label", "How follow-up " + (i + 1) + " is sent");
       Object.keys(RESP_TYPES).forEach(function (k) { var o = el("option", "", RESP_TYPES[k]); o.value = k; if (k === t.type) o.selected = true; type.appendChild(o); });
-      var job = document.createElement("select"); job.setAttribute("aria-label", "What touch " + (i + 1) + " does");
+      var job = document.createElement("select"); job.setAttribute("aria-label", "What follow-up " + (i + 1) + " does");
       Object.keys(RESP_JOBS).forEach(function (k) { var o = el("option", "", RESP_JOBS[k]); o.value = k; if (k === t.job) o.selected = true; job.appendChild(o); });
-      var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove touch " + (i + 1)); x.disabled = touches.length <= 1;
+      var x = el("button", "chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove follow-up " + (i + 1)); x.disabled = touches.length <= 1;
       function edit() { respState.touches[i] = { type: type.value, job: job.value, day: day.value }; respState.custom = true; saveResp(); drawSchedule(); }
       day.addEventListener("change", edit); type.addEventListener("change", edit); job.addEventListener("change", edit);
       x.addEventListener("click", function () { respState.touches.splice(i, 1); respState.custom = true; saveResp(); drawSchedule(); });
@@ -1810,7 +1834,7 @@
   function scheduleText() {
     var lines = ["MailMind campaign map and schedule", "", "Business: " + ((S && S.name) || form.elements.business.value), "Timing: " + speed().text, "Print specs: " + specText(), ""].concat(scheduleLines());
     lines.push("", "When someone responds: " + STOP_TEXT[stopRule()] + (stopNote() ? " " + stopNote() : ""));
-    if (followIds().length) lines.push("", "Follow-up pieces: " + followIds().map(label).join(", ") + ". The landing page and confirmation page are live from day 0; the confirmation email goes out when someone responds, and the thank-you email after they visit or buy.");
+    if (followIds().length) lines.push("", "Also included: " + followIds().map(label).join(", ") + ". The personal web page and confirmation page are live from day 0; the confirmation email goes out when someone responds, and the thank-you email after they visit or buy.");
     return lines.join(String.fromCharCode(13) + NL) + String.fromCharCode(13) + NL;
   }
   function drawSchedule() {
@@ -1822,8 +1846,8 @@
     document.getElementById("email-info").hidden = !count("email") || !path;
     document.getElementById("times").hidden = email;
     document.getElementById("inhome-title").textContent = email ? "Start date" : "Start date (day 0)";
-    document.getElementById("inhome-lead").textContent = email ? "Pick the day your first email should go out." : "Day 0 is the day your first touch lands. Every other touch is counted from it, and print timing is planned backward from your first mail piece or kit.";
-    document.getElementById("inhome-label").textContent = email ? "Send date for your first email" : "Day 0: when your first touch lands";
+    document.getElementById("inhome-lead").textContent = email ? "Pick the day your first email should go out." : "Day 0 is the day your first mail piece or email arrives. Everything else is counted from it, and print timing is planned backward from your first mail piece or kit.";
+    document.getElementById("inhome-label").textContent = email ? "Send date for your first email" : "Day 0: when the first one arrives";
     box.className = "speed " + sp.cls; box.textContent = sp.text;
     drawMap();
   }
@@ -1844,10 +1868,10 @@
       rw.appendChild(el("b", "", respName(t, i + 1))); rw.appendChild(document.createTextNode(" · " + RESP_DIRS[rr.dir]));
       rli.appendChild(rw); view.appendChild(rli);
     });
-    var note2 = (followIds().length ? "Follow-ups: " + followIds().map(label).join(", ") + ". " : "") + (stopRule() === "none" ? "Everyone gets every touch. " : stopRule() === "all" ? "Anyone who responds stops getting touches. " : stopRule() === "track" ? "Anyone who responds switches to the responder track. " : "Anyone who responds stops getting reminders. ");
+    var note2 = (followIds().length ? "Also included: " + followIds().map(label).join(", ") + ". " : "") + (stopRule() === "none" ? "Everyone gets every mail piece and email. " : stopRule() === "all" ? "Nothing more goes to anyone who responds. " : stopRule() === "track" ? "Anyone who responds switches to the follow-up plan. " : "Anyone who responds stops getting reminders. ");
     drawResp();
     var sn = document.getElementById("stop-note"); if (sn) sn.textContent = stopNote();
-    document.getElementById("map-note").textContent = note2 + "Day 0 is your " + (campaignType() === "email" ? "first send date" : "first in-home date") + ". You can change the map any time before you deploy.";
+    document.getElementById("map-note").textContent = note2 + "Day 0 is your " + (campaignType() === "email" ? "first send date" : "first arrival date") + ". You can change the map any time before you deploy.";
     form.elements.map.value = scheduleLines().join("; ");
     form.elements.timing.value = speed().text;
   }
@@ -1970,7 +1994,7 @@
   // Speak instead of type: a microphone button that fills in the text box, where the browser supports it.
   var Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   function micButton(box) {
-    var b = el("button", "btn ghost small mic", "🎤 Speak");
+    var b = el("button", "btn ghost small mic", "Speak");
     b.type = "button"; b.setAttribute("aria-label", "Speak your change instead of typing");
     if (!Speech) { b.hidden = true; return b; }
     var rec = null, base = "";
@@ -1983,9 +2007,9 @@
         for (var i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
         box.value = base + said.trim();
       };
-      rec.onend = function () { rec = null; b.textContent = "🎤 Speak"; b.classList.remove("on"); };
+      rec.onend = function () { rec = null; b.textContent = "Speak"; b.classList.remove("on"); };
       rec.onerror = function () { if (rec) rec.stop(); };
-      try { rec.start(); b.textContent = "■ Stop"; b.classList.add("on"); } catch (x) { rec = null; }
+      try { rec.start(); b.textContent = "Stop"; b.classList.add("on"); } catch (x) { rec = null; }
     });
     return b;
   }
@@ -2249,9 +2273,9 @@
     box.appendChild(el("h3", "", MMEasy.word("Place your order", "Deploy this campaign")));
     [email ? "Sends your final emails and pages, and your schedule, to the MailMind team to set up." : MMEasy.word("This sends your designs to the MailMind team.", "Sends your final designs, print specs and schedule to the MailMind team for printing and mailing."),
      email ? "The team confirms your send dates before anything goes out." : MMEasy.word("Next, we send you a picture of your mail to check, with the full price. We print nothing until you say yes.", "You get an email when your print proof is ready. It comes with the full price. Nothing prints until you approve it."),
-     email ? "" : MMEasy.word("Answer that email by the date it shows, so your mail arrives on time.", "Approve the proof by the date in that email to keep your in-home date.")].forEach(function (t) { if (t) ul.appendChild(el("li", "", t)); });
+     email ? "" : MMEasy.word("Answer that email by the date it shows, so your mail arrives on time.", "Approve the proof by the date in that email to keep your arrival date.")].forEach(function (t) { if (t) ul.appendChild(el("li", "", t)); });
     ul.className = "ideas-list"; box.appendChild(ul);
-    var grid = el("div", "grid"), lab = el("label", "", email ? "Send date for your first email" : MMEasy.word("The day your mail should arrive", "In-home date for your first mailing")), date = document.createElement("input"), sp = el("div", "speed"), cost = el("div", "est");
+    var grid = el("div", "grid"), lab = el("label", "", email ? "Send date for your first email" : MMEasy.word("The day your mail should arrive", "Arrival date for your first mailing")), date = document.createElement("input"), sp = el("div", "speed"), cost = el("div", "est");
     date.type = "date"; date.id = "dep-date"; date.value = form.elements.inhome.value;
     lab.appendChild(date); grid.appendChild(lab); grid.appendChild(sp); box.appendChild(grid);
     var sched = el("ol", "map"), specs = el("p", "hint", ""), agree = el("label", "check"), tick = document.createElement("input"), go = el("button", "btn", MMEasy.word("Place my order", "Deploy campaign")), status = el("div", "");
@@ -2282,7 +2306,7 @@
     S.reprice = price; fill();
     go.addEventListener("click", function () {
       var s = speed();
-      if (!date.value || s.key === "past") { tell("err", "Pick " + (email ? "a send date" : MMEasy.word("the day your mail should arrive", "an in-home date")) + " first."); date.focus(); return; }
+      if (!date.value || s.key === "past") { tell("err", "Pick " + (email ? "a send date" : MMEasy.word("the day your mail should arrive", "an arrival date")) + " first."); date.focus(); return; }
       if (s.key === "soon") { tell("err", "That date is too soon for mail. Pick a later date, or talk to the MailMind team first."); return; }
       if (!tick.checked) { tell("err", "Tick the box to confirm you have reviewed every piece."); return; }
       go.disabled = true; tell("warn", "Sending your campaign to the MailMind team...");
@@ -2295,7 +2319,7 @@
         return fetch(API_URL + "?deploy=send", { method: "POST", headers: MMAuth.headers("application/json", S.code), body: JSON.stringify({ business: S.name, type: S.campaign, start: date.value, map: mapCompact(), speed: s.key, estimate: est.cents, schedule: lines, pieces: S.made, quantity: S.b.quantity, specs: specText(), list: listNote() || S.b.list, folder: folder, email: S.b.email, phone: S.b.phone, id: S.record, camp: S.track ? S.track.camp : "" }) });
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The order could not be sent."); }); }).then(function () {
         S.deployed = true; MMDraft.ordered(); go.textContent = MMEasy.word("Order placed", "Deployed");
-        tell("ok", email ? "Deployed. The MailMind team has your campaign and will confirm your send dates." : MMEasy.word("Your order is placed. Watch your email. We will send you a picture of your mail to check. Nothing prints until you know the price and say yes.", "Deployed. The MailMind team has your order. Watch your email for the print proof: approving it on time keeps your in-home date."));
+        tell("ok", email ? "Deployed. The MailMind team has your campaign and will confirm your send dates." : MMEasy.word("Your order is placed. Watch your email. We will send you a picture of your mail to check. Nothing prints until you know the price and say yes.", "Deployed. The MailMind team has your order. Watch your email for the print proof: approving it on time keeps your arrival date."));
       }).catch(function (err) { go.disabled = false; tell("err", err.message + " Please try again."); });
     });
   }
@@ -2313,7 +2337,7 @@
     if (n === 5) {
       var rsp = responder();
       if (rsp && rsp.dir !== "modify" && !rsp.detail) {
-        if (show) { var t = document.getElementById("resp-detail"); t.setCustomValidity(rsp.dir === "promo" ? "Please describe the new offer." : "Please describe the new direction."); t.reportValidity(); setTimeout(function () { t.setCustomValidity(""); }, 2500); }
+        if (show) { var t = document.getElementById("resp-detail"); t.setCustomValidity(rsp.dir === "promo" ? "Please describe the new offer." : "Please say what the messages should say or ask for."); t.reportValidity(); setTimeout(function () { t.setCustomValidity(""); }, 2500); }
         return false;
       }
     }
@@ -2355,7 +2379,7 @@
     var box = document.getElementById("review"), b = brief();
     var counts = { mail: count("mail"), email: count("email"), kit: count("kit") };
     var camp = (path === "template" && tplKey ? (TEMPLATES.filter(function (t) { return t.key === tplKey; })[0] || {}).name + ": " : "Custom campaign: ") +
-      plan.deps.length + " deployment" + (plan.deps.length === 1 ? "" : "s") + ", " +
+      "goes out on " + plan.deps.length + " day" + (plan.deps.length === 1 ? "" : "s") + ", with " +
       [counts.mail ? counts.mail + " mail piece" + (counts.mail === 1 ? "" : "s") : "", counts.kit ? counts.kit + " promo kit" + (counts.kit === 1 ? "" : "s") : "", counts.email ? counts.email + " email" + (counts.email === 1 ? "" : "s") : ""].filter(Boolean).join(", ") +
       (followIds().length ? ", plus " + followIds().map(label).join(", ") : "");
     var rows = [
@@ -2396,15 +2420,15 @@
     }
     if (!code && !signedIn()) { note("err", "Enter your invite code, or sign in to your MailMind account."); return; }
     var rsp = responder();
-    if (rsp && rsp.dir !== "modify" && !rsp.detail) { note("err", "In step 5, describe your responder track: " + (rsp.dir === "promo" ? "what is the new offer?" : "what direction should it take?")); document.getElementById("resp").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (rsp && rsp.dir !== "modify" && !rsp.detail) { note("err", "In step 5, describe your follow-up plan: " + (rsp.dir === "promo" ? "what is the new offer?" : "what should it say or ask for?")); document.getElementById("resp").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (!path) { note("err", "In step 4, pick a plan for your campaign."); document.getElementById("tpls").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     // Pieces the owner uploaded as HTML are used as is; every uploaded item needs its file first.
     var own = {}, missing = [];
     keyed().forEach(function (m) {
       if (!m.own) return;
       var f = ownFiles[m.own];
-      if (m.item === "ownpc") { if (f && !artProblem(m)) { own[m.k + "f"] = artHtml(m.own, "f", f); own[m.k + "b"] = artHtml(m.own, "b", f); } else missing.push(m.name + " in deployment " + (m.dep + 1)); }
-      else if (f) own[m.k] = f.html; else missing.push(m.name + " in deployment " + (m.dep + 1));
+      if (m.item === "ownpc") { if (f && !artProblem(m)) { own[m.k + "f"] = artHtml(m.own, "f", f); own[m.k + "b"] = artHtml(m.own, "b", f); } else missing.push(m.name + " in mailing " + (m.dep + 1)); }
+      else if (f) own[m.k] = f.html; else missing.push(m.name + " in mailing " + (m.dep + 1));
     });
     if (missing.length) { note("err", "In step 4, finish the upload for " + missing.join(", ") + ", or remove it."); return; }
     var aiIds = pieceIds().filter(function (x) { return x !== "tp" && !own[x]; });
@@ -2543,16 +2567,16 @@
       c.appendChild(el("b", "", b.name));
       var n = (b.files || []).length;
       c.appendChild(el("small", "", (b.basics && b.basics.type ? b.basics.type + " · " : "") + n + " brand file" + (n === 1 ? "" : "s")));
-      if (b.id === activeBiz) c.appendChild(el("span", "biz-tick", "✓ In use"));
+      if (b.id === activeBiz) c.appendChild(el("span", "biz-tick", "In use"));
       c.addEventListener("click", function () { useBiz(b.id).then(function () { if (!profileMode && curStep === 1 && activeBiz === b.id) afterBiz(b.id); }); });
       cards.appendChild(c);
     });
     var nw = el("button", "biz-card new" + (!cur && bizList.length && String(form.elements.business.value || "").trim() ? " on" : "")); nw.type = "button";
-    nw.appendChild(el("b", "", "➕ A new business")); nw.appendChild(el("small", "", "Start with empty business info"));
+    nw.appendChild(el("b", "", "+ A new business")); nw.appendChild(el("small", "", "Start with empty business info"));
     nw.addEventListener("click", newBiz); cards.appendChild(nw);
     var upd = document.getElementById("biz-update"), asNew = document.getElementById("biz-asnew");
-    upd.hidden = !cur; if (cur) upd.textContent = "💾 Update " + cur.name + "'s profile";
-    asNew.textContent = cur ? "Save as a new business" : "💾 Save as a business profile";
+    upd.hidden = !cur; if (cur) upd.textContent = "Update " + cur.name + "'s profile";
+    asNew.textContent = cur ? "Save as a new business" : "Save as a business profile";
     asNew.className = cur ? "btn ghost small" : "btn small";
     asNew.disabled = !cur && bizList.length >= 5;
     if (!cur && bizList.length >= 5) bizMsg("You have 5 saved businesses, the most an account can keep. Delete one under Company Profiles in My account to save another.", "biz-save-msg");
@@ -2569,7 +2593,7 @@
     if (hero) hero.textContent = "Set up your business.";
     var lead = hero && hero.parentNode.querySelector("p");
     if (lead) lead.textContent = "Save your business info and brand files once. When you start a campaign, pick this business and everything fills in.";
-    document.getElementById("biz-save-title").textContent = "💾 Save your business profile";
+    document.getElementById("biz-save-title").textContent = "Save your business profile";
   }
   document.getElementById("biz-update").addEventListener("click", function () { saveBiz(false); });
   document.getElementById("biz-asnew").addEventListener("click", function () { saveBiz(true); });
@@ -2633,12 +2657,12 @@
     var own = s.dropped && s.dropped.length ? ["Upload your own files again for: " + s.dropped.join(", ") + "."] : [];
     // "Run it again" keeps everything and opens on the first step that still needs something: normally the dates in step 5.
     var need = again ? firstBadStep() : 1, land = again ? (need && need < 5 ? need : 5) : 1;
-    bn.appendChild(el("b", "", again ? "\ud83d\udd01 Running \u201C" + (name || "a past campaign") + "\u201D again" : "\u267b\ufe0f Started from \u201C" + (name || "a past campaign") + "\u201D"));
+    bn.appendChild(el("b", "", again ? "Running \u201C" + (name || "a past campaign") + "\u201D again" : "Started from \u201C" + (name || "a past campaign") + "\u201D"));
     var ul = el("ul");
     (again ? [land === 5 ? "Everything is set up the same way as last time. Pick your new start date on this step." : "Everything is set up the same way as last time. This step needs one thing from you first, then pick your new start date in step 5.",
       "Check the offer and how long it runs in step 3. To change anything else, tap its step above.",
       "MailMind makes fresh designs from the same answers when you generate. Your list does not carry over to a new campaign, so you upload it again.", brand]
-      : ["Your answers, deployments, responder track, pURL and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", brand]).concat(own).forEach(function (t) { ul.appendChild(el("li", "", t)); });
+      : ["Your answers, mailings, follow-up plan, web page and print choices are filled in.", "Update the offer, its end date and anything else that changes. The start date is cleared so you can pick a new one.", brand]).concat(own).forEach(function (t) { ul.appendChild(el("li", "", t)); });
     bn.appendChild(ul);
     // The note sits at the top of the step you land on.
     var host = stepEl(land), lead = host.querySelector(".lead");
@@ -2690,6 +2714,6 @@
   MMEasy.init();
   MMDraft.init();
 </script>
-<script src="help.js?v=32"></script>
+<script src="help.js?v=33"></script>
 </body>
 </html>

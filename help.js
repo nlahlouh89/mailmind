@@ -44,14 +44,14 @@
     '<form class="mmh-form"><label class="mmh-sr" for="mmh-in">Ask a question</label><textarea id="mmh-in" rows="1" placeholder="Ask anything about MailMind..."></textarea><button type="button" class="mmh-mic" aria-label="Ask by voice" title="Ask by voice">' + MIC + '</button><button type="submit" class="mmh-send" aria-label="Send">➤</button></form>' +
     '<p class="mmh-foot">AI answers can be wrong. Your MailMind contact confirms prices and dates.</p>';
   var log = panel.querySelector(".mmh-log"), input = panel.querySelector("textarea"), formEl = panel.querySelector("form"), chips = panel.querySelector(".mmh-chips");
-  var SUGGEST = PAGE === "start" ? ["Fill in the form with me", "What is a deployment?", "Template or customize?", "What happens after I generate?", "Which fields are required?"] : ["What does MailMind do?", "How do I start a campaign?", "How long does printing take?", "Do I need an invite code?"];
+  var SUGGEST = PAGE === "start" ? ["Fill in the form with me", "What is a mailing?", "Which plan should I pick?", "What happens after I generate?", "Which fields are required?"] : ["What does MailMind do?", "How do I start a campaign?", "How long does printing take?", "Do I need an invite code?"];
 
   // ----- Filling in the Start a campaign form from the conversation -----
   var F = document.getElementById("f");
   var FILLABLE = ["business", "type", "email", "phone", "website", "address", "colors", "product", "offer", "expires", "cta", "audience", "area", "repeat", "reasons", "tone", "goal", "tracking", "quantity", "budget", "list", "emaillist", "mode", "otherformat", "kitother", "inhome", "stoprule", "respdir", "respdetail"];
   function fieldEls(name) { return F ? Array.prototype.filter.call(F.querySelectorAll("[name='" + name + "']"), function (x) { return x.type !== "hidden"; }) : []; }
   function stepOf(e) { var s = e && e.closest(".wstep"); return s ? Number(s.getAttribute("data-step")) || 0 : 0; }
-  var NICE = { mode: "Kind of campaign", stoprule: "When someone responds", respdir: "Responder track direction", list: "Mailing list", emaillist: "Email list", inhome: "Start date (day 0)", respdetail: "Responder track details" };
+  var NICE = { mode: "Kind of campaign", stoprule: "When someone responds", respdir: "What the follow-up plan does", list: "Mailing list", emaillist: "Email list", inhome: "Start date (day 0)", respdetail: "Follow-up plan details" };
   function labelOf(e) {
     if (NICE[e.name]) return NICE[e.name];
     var lab = e.closest("label"), t = "";
@@ -111,12 +111,12 @@
     if (!done.length) return;
     done.forEach(function (c) { var t = c.el.closest("label") || c.el; t.classList.add("mmh-filled"); setTimeout(function () { t.classList.remove("mmh-filled"); }, 2600); });
     var note = el("div", "mmh-fillnote"), steps = {};
-    note.appendChild(el("b", "", "✅ Filled in for you"));
+    note.appendChild(el("b", "", "Filled in for you"));
     var ul = el("ul");
     done.forEach(function (c) { steps[stepOf(c.el)] = 1; var li = el("li"); li.appendChild(el("span", "", labelOf(c.el) + ": ")); var sh = c.shown || c.after; li.appendChild(el("i", "", sh.length > 70 ? sh.slice(0, 70) + "..." : sh)); ul.appendChild(li); });
     note.appendChild(ul);
     var acts = el("div", "mmh-fillacts"), undo = el("button", "", "Undo"); undo.type = "button";
-    undo.addEventListener("click", function () { done.forEach(restore); note.classList.add("undone"); note.querySelector("b").textContent = "↩ Undone"; acts.remove(); });
+    undo.addEventListener("click", function () { done.forEach(restore); note.classList.add("undone"); note.querySelector("b").textContent = "Undone"; acts.remove(); });
     acts.appendChild(undo);
     var here = Number((document.querySelector(".wstep:not([hidden])") || {}).getAttribute ? document.querySelector(".wstep:not([hidden])").getAttribute("data-step") : 0);
     Object.keys(steps).map(Number).filter(function (n) { return n && n !== here && !(window.MMEasy && MMEasy.on()); }).forEach(function (n) {
