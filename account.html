@@ -80,6 +80,12 @@ header.nav .wrap { max-width: none; padding: 12px 32px; display: flex; flex-wrap
 #dash .bars.wide li .track { grid-column: 1 / -1; order: 3; }
 .panel .bizbox { margin-top: 16px; background: var(--soft); border-color: transparent; border-radius: 16px; }
 .panel .bizbox .biz-row:first-child { border-top: 0; }
+#p-dash > .bizbox.drafts { margin: 20px 32px; }
+@media (max-width: 700px) { #p-dash > .bizbox.drafts { margin: 16px; } }
+.panel .drafts { margin: 0 0 22px; background: var(--sky, #dce7fd); }
+.panel .drafts h2 { font-size: 20px; margin: 4px 0 0; }
+.panel .drafts h2 + .biz-row { border-top: 0; }
+.panel .drafts .biz-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 /* Sign-in: brand panel and form side by side */
 body[data-view="v-signin"] header.nav { display: none; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
@@ -134,7 +140,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     <button type="button" role="tab" id="t-biz" data-tab="biz" aria-controls="p-biz" aria-selected="false">Company profiles <span class="count" id="n-biz">0</span></button>
     <button type="button" role="tab" id="t-acct" data-tab="acct" aria-controls="p-acct" aria-selected="false">Account and help</button>
   </nav>
-  <a class="cta" id="b-new" href="start.html" hidden>Start a new campaign</a>
+  <a class="cta" id="b-new" href="start.html?new=1" hidden>Start a new campaign</a>
 </div></header>
 <main>
   <section id="v-wait" class="narrow"><h1>One moment...</h1></section>
@@ -203,6 +209,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     <div id="s-home" role="status" aria-live="polite"></div>
 
     <section class="panel" id="p-dash" role="tabpanel" aria-labelledby="t-dash">
+      <div class="bizbox drafts" id="draft-top" hidden></div>
       <div class="dash2 solo" id="dash2">
         <aside class="side" id="side" aria-label="Your campaigns" hidden>
           <h2>Your campaigns</h2>
@@ -271,6 +278,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     <section class="panel" id="p-hist" role="tabpanel" aria-labelledby="t-hist" hidden><div class="pagewrap">
       <h2 class="sec">Campaign history</h2>
       <p class="headline" id="hist-line"></p>
+      <div class="bizbox drafts" id="draft-list" hidden></div>
       <ul class="how2" id="hist-how">
         <li><b>Use as a starting point</b>Opens the builder at step 1 with that campaign's answers filled in. Change only what you want, then generate.</li>
         <li><b>Run it again</b>Keeps everything the same and takes you straight to picking new dates.</li>
@@ -327,7 +335,8 @@ body[data-view="v-signin"] header.nav { display: none; }
           <li><b>Print proofs:</b> after you deploy a campaign, the team emails you when its print proof is ready. Nothing prints until you approve it, and answering by the date shown keeps your in-home date.</li>
           <li><b>Responded</b> means a person used their personal link at least once. <b>Visits</b> counts every time a link was used.</li>
           <li>Email security tools sometimes open links by themselves, which can add a few extra email visits.</li>
-          <li><b>Reusing a campaign</b> brings back your answers, schedule and print choices. Mailing lists and uploaded files are never saved, so you add those again, and MailMind makes fresh designs from the same answers.</li>
+          <li><b>Reusing a campaign</b> brings back your answers, schedule and print choices. Your list and uploaded files do not carry over to the new campaign, so you add those again, and MailMind makes fresh designs from the same answers.</li>
+          <li><b>Unfinished campaigns</b> are saved here with your answers, list, pictures and designs until you order or delete them. Press Continue to finish one, on any phone or computer. After you order, your designs stay and the copy of your list saved with them is deleted.</li>
           <li>Your designs are kept in your MailMind campaign folder. Ask your MailMind contact if you need a file again.</li>
         </ul></div>
       </details>
@@ -495,7 +504,9 @@ body[data-view="v-signin"] header.nav { display: none; }
     var top = el("div", "camp-top");
     top.appendChild(el("h3", "", c.n || "Campaign"));
     if (TYPES[c.t]) top.appendChild(el("span", "tag", TYPES[c.t]));
-    if (inHist) top.appendChild(el("span", "tag" + (active ? " live" : ""), active ? "Running now" : "Finished"));
+    var draft = draftFor(c), unsent = notOrdered(c);
+    if (unsent) top.appendChild(el("span", "tag", "Not ordered yet"));
+    else if (inHist) top.appendChild(el("span", "tag" + (active ? " live" : ""), active ? "Running now" : "Finished"));
     if (c.sample) top.appendChild(el("span", "tag sample", "Sample"));
     box.appendChild(top);
     var line = el("p", "camp-line quiet", "No tracking page: no CSV mailing list was uploaded with this campaign.");
@@ -529,6 +540,8 @@ body[data-view="v-signin"] header.nav { display: none; }
       inner.appendChild(steps); mapBox.appendChild(inner); box.appendChild(mapBox);
     }
     var row = el("div", "row");
+    if (unsent) row.appendChild(openDraft(draft, "Finish and order"));
+    else if (draft) { var seen = openDraft(draft, "See my designs"); seen.className += " reuse"; row.appendChild(seen); }
     if (c.k && !c.sample) {
       var open = el("a", "btn small", "Open tracking page");
       open.href = "results.html#" + c.k + "." + c.r; open.target = "_blank"; open.rel = "noopener";
@@ -758,13 +771,14 @@ body[data-view="v-signin"] header.nav { display: none; }
     return c.m.split(",").map(function (pair) {
       var bits = pair.split(":"), n = Number(bits[1]) || 0, email = bits[0].indexOf("em") === 0, t = 0;
       if (c.s) { var d = new Date(c.s + "T12:00:00"); d.setDate(d.getDate() + n); t = d.getTime(); }
-      return { linked: /^pc[123]$/.test(bits[0]), num: bits[0].slice(2), email: email, name: touchName(bits[0]), day: n, t: t, out: t ? dayStart(t) <= now : true };
+      return { linked: /^pc[123]$/.test(bits[0]), num: bits[0].slice(2), email: email, name: touchName(bits[0]), day: n, t: t, out: !notOrdered(c) && (t ? dayStart(t) <= now : true) };
     });
   }
   // A print proof that still needs the customer's answer.
   function waiting(c) { return !!c.ps && ["approved", "changes", "cancelled"].indexOf(c.ps) < 0; }
   function statusLine(c, now, active) {
     if (waiting(c)) return "Print proof is ready for your OK";
+    if (notOrdered(c)) return "Not ordered yet";
     if (!active) return "Finished" + (c.x ? " " + shortDay(c.x) : "");
     var next = pieces(c, now).filter(function (p) { return p.t && !p.out; })[0];
     if (next) return "Running. " + next.name + (next.email ? " goes out " : " lands ") + shortDay(next.t);
@@ -805,7 +819,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     var s = c.k ? stats[c.k] : null, head = el("div", "d-head"), left = el("div", ""), bits = [];
     left.appendChild(el("h1", "", c.n || "Campaign"));
     if (TYPES[c.t]) bits.push(TYPES[c.t]);
-    bits.push((active ? "Running since " : "Started ") + shortDay(c.c));
+    bits.push((notOrdered(c) ? "Not ordered yet. Made " : active ? "Running since " : "Started ") + shortDay(c.c));
     if (c.x) bits.push((c.x + GRACE >= now ? "Offer ends " : "Offer ended ") + shortDay(c.x));
     left.appendChild(el("p", "sub", bits.join(". ") + "."));
     head.appendChild(left); box.appendChild(head);
@@ -898,9 +912,10 @@ body[data-view="v-signin"] header.nav { display: none; }
     var h = $("l-hist");
     h.innerHTML = "";
     // Campaign History: every campaign, newest first.
+    var unsent = active.filter(notOrdered).length;
     var shownList = hist === "run" ? active : hist === "done" ? past : list;
     [["all", "hf-all"], ["run", "hf-run"], ["done", "hf-done"]].forEach(function (x) { $(x[1]).className = "btn small" + (hist === x[0] ? "" : " ghost"); $(x[1]).setAttribute("aria-pressed", String(hist === x[0])); });
-    $("hist-line").textContent = list.length ? "You have run " + count(list.length, "campaign", "campaigns") + ": " + active.length + " running now and " + past.length + " finished. Reuse any of them to save time." : "No campaigns yet. After you build one, it is kept here with its results.";
+    $("hist-line").textContent = list.length ? "You have made " + count(list.length, "campaign", "campaigns") + ": " + (unsent ? unsent + " not ordered yet, " : "") + (active.length - unsent) + " running now and " + past.length + " finished. Reuse any of them to save time." : "No campaigns yet. After you build one, it is kept here with its results.";
     if (!shownList.length) h.appendChild(el("div", "empty", !list.length ? "Your campaigns will show here after you build one." : hist === "run" ? "No campaigns are running right now." : "No finished campaigns yet."));
     shownList.forEach(function (c) { h.appendChild(card(c, now, isActive(c, now), "hist")); });
     $("n-hist").textContent = list.length;
@@ -925,7 +940,7 @@ body[data-view="v-signin"] header.nav { display: none; }
     scope = ""; hist = "all"; sel = "";
     var wait = useData();
     draw(); tab("dash"); window.scrollTo(0, 0);
-    wait.then(draw);
+    drawDrafts(); wait.then(draw);
   }
   $("b-sample-on").addEventListener("click", function () { setSample(true); });
   $("b-sample-off").addEventListener("click", function () { setSample(false); });
@@ -942,11 +957,43 @@ body[data-view="v-signin"] header.nav { display: none; }
       say("s-home", "", "");
       view("v-home");
       var wait = useData();
-      draw(); loadBiz();
+      draw(); loadBiz(); loadDrafts();
       return wait.then(draw);
     }).catch(function () { loading = false; view(data ? "v-home" : "v-signin"); say(data ? "s-home" : "s-signin", "err", OFFLINE); }).then(function () { $("b-refresh").disabled = false; });
   }
   $("b-refresh").addEventListener("click", load);
+  // Unfinished campaigns, saved while the customer works on them. One that was ordered keeps its designs with the campaign.
+  var drafts = [];
+  function draftFor(c) { return c.sample ? null : drafts.filter(function (d) { return d.r && d.r === c.id; })[0] || null; }
+  function notOrdered(c) { var d = draftFor(c); return !!d && d.st !== "ordered" && !c.dp && !c.ps; }
+  function openDraft(d, text) { var a = el("a", "btn small", text); a.href = "start.html?draft=" + encodeURIComponent(d.id); return a; }
+  function draftRow(d) {
+    var row = el("div", "biz-row"), info = el("div", ""), acts = el("div", "row"), del = el("button", "btn ghost small", "Delete"), armed = false;
+    info.appendChild(el("b", "", d.n || "Campaign"));
+    info.appendChild(el("span", "small", (d.o ? " · " + d.o : "") + " · " + ({ looks: "Pick your look", designs: "Designs ready, not ordered yet" }[d.st] || "Answers saved") + " · last changed " + day(d.up)));
+    acts.appendChild(openDraft(d, "Continue"));
+    del.type = "button"; del.setAttribute("aria-label", "Delete " + (d.n || "campaign"));
+    del.addEventListener("click", function () {
+      if (!armed) { armed = true; del.removeAttribute("aria-label"); del.textContent = "Yes, delete " + (d.n || "it") + " for good"; return; }
+      del.disabled = true;
+      MMAuth.post("?my=draftdel", { id: d.id }).then(function (r) { if (!r.ok) throw 0; drafts = drafts.filter(function (x) { return x !== d; }); drawDrafts(); if (data) draw(); }).catch(function () { del.disabled = false; say("s-home", "err", "That campaign was not deleted. Please try again."); });
+    });
+    acts.appendChild(del); row.appendChild(info); row.appendChild(acts);
+    return row;
+  }
+  function drawDrafts() {
+    var ordered = {}; ((real && real.campaigns) || []).forEach(function (c) { if (c.dp || c.ps) ordered[c.id] = 1; });
+    var open = sample ? [] : drafts.filter(function (d) { return d.st !== "ordered" && !ordered[d.r]; }).sort(function (a, b) { return b.up - a.up; });
+    [["draft-top", open.slice(0, 1), "Pick up where you left off"], ["draft-list", open, "Not finished yet"]].forEach(function (x) {
+      var box = $(x[0]); box.innerHTML = ""; box.hidden = !x[1].length;
+      if (!x[1].length) return;
+      box.appendChild(el("h2", "", x[2])); x[1].forEach(function (d) { box.appendChild(draftRow(d)); });
+      if (x[0] === "draft-top" && open.length > 1) { var more = el("button", "btn ghost small", "See all " + open.length + " unfinished campaigns"); more.type = "button"; more.addEventListener("click", function () { tab("hist"); window.scrollTo(0, 0); }); box.appendChild(more); }
+    });
+  }
+  function loadDrafts() {
+    return MMAuth.post("?my=drafts").then(function (res) { drafts = res.ok && Array.isArray(res.body.drafts) ? res.body.drafts : []; drawDrafts(); if (data) draw(); }).catch(function () {});
+  }
   // Business profiles: start a campaign for one, or delete it.
   function loadBiz() {
     MMAuth.post("?my=biz").then(function (res) {

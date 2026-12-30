@@ -1,0 +1,13 @@
+/* The line at the top of Start a campaign that says what is saved. Made by drafts.js. */
+.draft-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 14px 0 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
+.draft-bar[hidden] { display: none; }
+.draft-bar b { color: var(--navy); }
+.draft-bar a, .draft-bar .linkbtn { display: inline-flex; align-items: center; min-height: 32px; margin: 0; padding: 0; font-size: 16px; font-weight: 600; color: var(--navy); }
+.draft-bar.back, .draft-bar.warn, .draft-bar.err { padding: 12px 16px 10px; border-radius: 10px; color: var(--ink); }
+.draft-bar.back { background: var(--sky); }
+.draft-bar.warn { background: var(--glow); }
+.draft-bar.err { background: #fde4e4; }
+body.easy .draft-bar { max-width: 680px; margin-left: auto; margin-right: auto; }
+/* A campaign that was already ordered is only to look at. */
+.draft-ordered #easy, .draft-ordered .build-head, .draft-ordered #f, .draft-ordered .piece-head .tools .btn:nth-child(-n+3), .draft-ordered .pers-check { display: none; }
+@media (max-width: 700px) { .draft-bar a, .draft-bar .linkbtn { min-height: 44px; } }
